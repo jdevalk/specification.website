@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # Publish DNS-AID (DNS for AI Discovery) records on specification.website.
-# Reference: draft-mozleywilliams-dnsop-dnsaid (IETF) + RFC 9460 (SVCB/HTTPS).
+# Reference: draft-mozleywilliams-dawn-dnsaid (IETF) + RFC 9460 (SVCB/HTTPS).
 #
 # Records managed (idempotent — created on first run, updated on later runs):
 #   _index._agents.specification.website  HTTPS  1 specification.website. alpn="h3,h2" port=443
