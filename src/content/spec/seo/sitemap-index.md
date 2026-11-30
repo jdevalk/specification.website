@@ -7,7 +7,7 @@ status: recommended
 order: 30
 appliesTo: [all]
 relatedSlugs: [xml-sitemaps, image-sitemaps, robots-txt]
-updated: "2026-05-29T19:18:37.253Z"
+updated: "2026-11-30T07:30:00.000Z"
 sources:
   - title: "Sitemaps XML format — sitemap index files"
     url: "https://www.sitemaps.org/protocol.html#index"
@@ -62,12 +62,15 @@ Rules:
 
 - Up to **50,000 child sitemaps** per index, and the index itself is capped at 50 MB uncompressed.
 - Every child sitemap must be on the same host as the index, with limited cross-host exceptions.
+- **An index lists sitemaps, never other indexes.** The protocol defines `<sitemap>` entries as pointing at sitemap files, and Google states outright that a sitemap index referencing another sitemap index is not supported. If one index is not enough, publish several flat indexes side by side — the protocol allows more than one — and list each in `robots.txt`.
+- Google additionally only accepts child sitemaps in the same directory as the index or deeper, so keep the index at the highest level it needs to cover.
 - `<lastmod>` on the index entry should reflect the newest `<lastmod>` inside the child sitemap. This lets crawlers skip refetching unchanged sections.
 - Reference the index from `robots.txt` and submit only the index in Search Console — do not also submit each child individually.
 
 ## Common mistakes
 
 - Pointing the index at child sitemaps on a different host.
+- Nesting indexes: an index whose `<loc>` points at another `<sitemapindex>`. It looks like a tidy hierarchy, but the nested index is not read as one, so the URLs beneath it are never discovered through it.
 - Stale `<lastmod>` on the index while the child sitemap has fresh URLs.
 - Splitting arbitrarily (sitemap-1, sitemap-2) so the reporting buckets are meaningless.
 - Submitting both the index and each child sitemap, causing duplicate reports.
