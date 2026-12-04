@@ -48,22 +48,22 @@
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "@cloudflare/workers-types": "^5.20261120.1",
+    "@cloudflare/workers-types": "^5.20261129.1",
     "@eslint/js": "^10.0.1",
-    "@sentry/browser": "^11.15.0",
-    "@types/node": "^26.6.6",
+    "@sentry/browser": "^11.21.0",
+    "@types/node": "^26.6.11",
     "esbuild": "^0.28.2",
-    "eslint": "^10.15.0",
-    "eslint-plugin-astro": "^3.2.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-astro": "^3.2.3",
     "globals": "^17.14.0",
     "linkinator": "8.1.0",
     "pagefind": "^1.6.0",
     "prettier": "^3.10.1",
     "prettier-plugin-astro": "^1.1.2",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.73.0",
-    "webmcp-types": "^0.1.11"
+    "typescript-eslint": "^8.74.0",
+    "webmcp-types": "^0.2.1"
   },
   "overrides": {
     "esbuild": "$esbuild"
