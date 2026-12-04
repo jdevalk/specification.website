@@ -7,7 +7,7 @@ status: recommended
 order: 20
 appliesTo: [all]
 relatedSlugs: [llms-full-txt, markdown-source-endpoints, link-headers, agent-readiness-overview, robots-for-ai-crawlers, content-signals, agent-skills-discovery, schemamap]
-updated: "2026-12-01T00:00:00.000Z"
+updated: "2026-12-04T00:00:00.000Z"
 sources:
   - title: "The /llms.txt proposal (v2.1)"
     url: "https://llmstxt.org/"
