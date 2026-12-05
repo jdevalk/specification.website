@@ -7,11 +7,14 @@ status: avoid
 order: 70
 appliesTo: [all]
 relatedSlugs: [redirects, url-structure, server-side-rendering]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-11-30T07:30:00.000Z"
 sources:
   - title: "How HTTP status codes affect Google's crawlers"
     url: "https://developers.google.com/crawling/docs/troubleshooting/http-status-codes"
     publisher: "Google Crawling Infrastructure"
+  - title: "Troubleshoot Google Search crawling errors"
+    url: "https://developers.google.com/search/docs/crawling-indexing/troubleshoot-crawling-errors"
+    publisher: "Google Search Central"
   - title: "RFC 9110 — 404 Not Found"
     url: "https://www.rfc-editor.org/rfc/rfc9110.html#name-404-not-found"
     publisher: "IETF"
@@ -51,6 +54,8 @@ It is also an accessibility and user-experience problem. Screen readers and brow
 - **For SPAs**, configure the server or edge to return the correct status before serving the fallback HTML. The same shell can render, but the response must be `404`.
 - **For empty category and search pages**, decide whether the URL should exist at all. If it should, return a useful page (suggestions, related products) but keep `200`. If it should not, return `404`.
 - **Do not redirect missing pages to the home page.** That is the worst of both worlds — Google treats it as a soft 404 anyway, and users get no signal about what went wrong.
+- **Do not block removed URLs in `robots.txt`.** A crawler has to fetch the URL to see the `404` or `410`; disallow it and the status code is never seen, so the stale entry can linger in the index. Blocking is not needed to save crawl capacity either: Google says `404` and `410` responses, unlike `5xx` and `429`, do not reduce it.
+- **Take removed URLs out of the sitemap.** A sitemap that still lists a URL returning `404` contradicts the status code.
 
 ## Verification
 
