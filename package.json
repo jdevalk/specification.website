@@ -66,6 +66,8 @@
     "webmcp-types": "^0.2.1"
   },
   "overrides": {
-    "esbuild": "$esbuild"
+    "esbuild": "$esbuild",
+    "glob": "^14.0.7",
+    "minimatch": "^11.0.10"
   }
 }
