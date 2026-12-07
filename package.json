@@ -39,10 +39,10 @@
   },
   "dependencies": {
     "@astrojs/mdx": "^8.1.6",
-    "@astrojs/rss": "^4.0.19",
+    "@astrojs/rss": "^4.0.20",
     "@google-cloud/bigquery": "^9.6.1",
     "@tailwindcss/vite": "^4.3.5",
-    "astro": "^7.4.13",
+    "astro": "^7.4.14",
     "dompurify": "^3.5.0",
     "tailwindcss": "^4.3.0"
   },
