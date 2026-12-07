@@ -16,7 +16,7 @@
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261127.1",
+    "@cloudflare/workers-types": "^5.20261202.1",
     "esbuild": "0.28.2",
     "miniflare": "5.20261118.0-beta",
     "typescript": "^7.0.2",
