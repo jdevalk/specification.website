@@ -49,7 +49,7 @@ Adoption is early. Treat it as a low-cost bet, not a settled standard.
 ## How to implement
 
 - Author one or more `SKILL.md` files. Each MUST start with YAML frontmatter containing `name` (lowercase, hyphens, 1–64 chars) and `description` (≤1024 chars, written so an agent can decide whether to load the full body).
-- Host each skill at `/.well-known/agent-skills/<name>/SKILL.md`, the conventional location, and serve it as `text/markdown`. The draft only fixes the index location: an entry's `url` may point anywhere, a CDN or a versioned docs path, resolved against the index URL per RFC 3986 §5.
+- Serve each `SKILL.md` as `text/markdown`. For example, you can host it at the conventional path `/.well-known/agent-skills/<name>/SKILL.md`, on a CDN, or under a versioned docs path. Clients resolve the entry's `url` against the index URL per RFC 3986 §5.
 - Publish `/.well-known/agent-skills/index.json` with `$schema` set to `https://schemas.agentskills.io/discovery/0.2.0/schema.json` and a `skills` array. Each entry needs `name`, `type`, `description`, `url`, and `digest`.
 - Compute the digest as `sha256:<hex>` over the raw bytes of the artefact. Recompute and update the index every time the artefact changes.
 - Advertise the index in [`/.well-known/api-catalog`](/spec/well-known/api-catalog/) and as a [`Link`](/spec/agent-readiness/link-headers/) header: `rel="agent-skills"; type="application/json"`.
