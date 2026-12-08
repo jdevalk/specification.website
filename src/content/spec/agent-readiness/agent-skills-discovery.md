@@ -7,7 +7,7 @@ status: recommended
 order: 85
 appliesTo: [all]
 relatedSlugs: [mcp-and-tool-discovery, llms-txt, link-headers, markdown-source-endpoints, api-catalog, a2a-agent-cards]
-updated: "2026-05-29T11:27:49.000Z"
+updated: "2026-12-08T14:56:00.000Z"
 sources:
   - title: "Agent Skills Discovery via Well-Known URIs (RFC draft)"
     url: "https://github.com/cloudflare/agent-skills-discovery-rfc"
@@ -49,7 +49,7 @@ Adoption is early. Treat it as a low-cost bet, not a settled standard.
 ## How to implement
 
 - Author one or more `SKILL.md` files. Each MUST start with YAML frontmatter containing `name` (lowercase, hyphens, 1–64 chars) and `description` (≤1024 chars, written so an agent can decide whether to load the full body).
-- Host each skill at `/.well-known/agent-skills/<name>/SKILL.md`. Serve as `text/markdown`.
+- Host each skill at `/.well-known/agent-skills/<name>/SKILL.md`, the conventional location, and serve it as `text/markdown`. The draft only fixes the index location: an entry's `url` may point anywhere, a CDN or a versioned docs path, resolved against the index URL per RFC 3986 §5.
 - Publish `/.well-known/agent-skills/index.json` with `$schema` set to `https://schemas.agentskills.io/discovery/0.2.0/schema.json` and a `skills` array. Each entry needs `name`, `type`, `description`, `url`, and `digest`.
 - Compute the digest as `sha256:<hex>` over the raw bytes of the artefact. Recompute and update the index every time the artefact changes.
 - Advertise the index in [`/.well-known/api-catalog`](/spec/well-known/api-catalog/) and as a [`Link`](/spec/agent-readiness/link-headers/) header: `rel="agent-skills"; type="application/json"`.
@@ -67,5 +67,5 @@ Adoption is early. Treat it as a low-cost bet, not a settled standard.
 
 - `curl -sI https://example.com/.well-known/agent-skills/index.json` — confirm `200`, `Content-Type: application/json`.
 - Parse the JSON and verify `$schema` matches the v0.2.0 URI.
-- For each entry, fetch the `url`, hash the bytes, and confirm the result equals the `digest`.
+- For each entry, resolve its `url` against the index URL (do not construct the conventional path), fetch it, hash the bytes, and confirm the result equals the `digest`.
 - Validate with [isitagentready.com](https://isitagentready.com/) — `checks.discovery.agentSkills.status` should report `pass`.
