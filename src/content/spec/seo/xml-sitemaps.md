@@ -7,7 +7,7 @@ status: recommended
 order: 20
 appliesTo: [all]
 relatedSlugs: [sitemap-index, image-sitemaps, robots-txt, canonical-url, schemamap]
-updated: "2026-09-10T00:00:00.000Z"
+updated: "2026-12-09T00:00:00.000Z"
 sources:
   - title: "Sitemaps XML format"
     url: "https://www.sitemaps.org/protocol.html"
@@ -56,7 +56,7 @@ Follow the spec:
 - **URL must be absolute.** Include the scheme and host. The sitemap must live on the same host as the URLs it lists, with limited exceptions.
 - **One sitemap, 50,000 URLs and 50 MB uncompressed maximum.** Past that, split into multiple sitemaps and add a [sitemap index](/spec/seo/sitemap-index/).
 - **List canonical URLs only.** A URL that redirects, returns 404, or has a different canonical confuses crawlers.
-- **Set `<lastmod>` honestly.** Use ISO 8601 / W3C date format. Google uses it as a hint when scheduling recrawls; touching it on every deploy degrades that signal.
+- **Set `<lastmod>` honestly, in W3C Datetime.** A bare date (`2026-05-12`) is valid. Once you add a time, the format requires a time zone designator as well (`2026-05-12T18:00:15+00:00`, or `Z`); Google treats a time with no offset as an invalid date rather than assuming UTC. Google uses the value as a hint when scheduling recrawls; touching it on every deploy degrades that signal.
 - **`<changefreq>` and `<priority>` are ignored by Google.** Other crawlers may use them, but do not spend effort tuning them.
 - **Gzip is allowed.** Serve as `application/xml` (`.xml`) or `application/x-gzip` (`.xml.gz`).
 - **Reference it from `robots.txt`** with `Sitemap: https://example.com/sitemap.xml` and submit it in Search Console / Bing Webmaster Tools.
@@ -82,6 +82,7 @@ XML itself and XML styled with CSS remain supported; this removal concerns nativ
 - Listing non-canonical URLs (parameters, session IDs, alternate-case paths).
 - Including URLs that return 3xx, 4xx, or 5xx — crawlers will drop trust in the whole sitemap.
 - Updating `<lastmod>` on every build even when content has not changed.
+- A `<lastmod>` with a time but no time zone offset (`2026-05-12T18:00:15`). It is not valid W3C Datetime, so the value is discarded.
 - Splitting by URL hash for no reason. Split by content type or section so each sitemap is meaningful on its own.
 
 ## Verification
