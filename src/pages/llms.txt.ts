@@ -1,6 +1,6 @@
 import type { APIRoute } from "astro";
 import { getCollection } from "astro:content";
-import { categories, site } from "~/lib/site";
+import { agentSearch, categories, site } from "~/lib/site";
 
 export const GET: APIRoute = async () => {
   const entries = await getCollection("spec", ({ data }) => !data.draft);
@@ -40,6 +40,10 @@ export const GET: APIRoute = async () => {
     "For the full content of every spec page concatenated into one file, see " +
       site.url +
       "/llms-full.txt.",
+  );
+  lines.push("");
+  lines.push(
+    `Search the public spec with \`GET ${agentSearch.endpoint}\`. URL-encode the keywords. Results include summaries and links to the full Markdown source.`,
   );
   lines.push("");
   lines.push("For richer access, two named surfaces are available:");

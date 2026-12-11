@@ -35,6 +35,7 @@
     "test:adoption": "node --test scripts/adoption/*.test.mjs",
     "test:diagnostics": "node scripts/test-diagnostics.mjs",
     "webmcp:schema": "node scripts/emit-webmcp-schema.mjs",
+    "test:agent-search": "node --import ./mcp/ts-resolve-hook.mjs --test scripts/test-agent-search.mjs",
     "test:webmcp": "node --test scripts/test-webmcp.mjs"
   },
   "dependencies": {

@@ -6,8 +6,8 @@ summary: "The /.well-known/ path prefix is a standardised place to publish site-
 status: recommended
 order: 10
 appliesTo: [all]
-relatedSlugs: [change-password, openid-configuration, oauth-authorization-server, oauth-protected-resource, webfinger, apple-app-site-association, assetlinks-json, nodeinfo, api-catalog, webauthn, gpc-json, web-bot-auth, agentic-commerce-protocol]
-updated: "2026-11-25T00:00:00.000Z"
+relatedSlugs: [change-password, openid-configuration, oauth-authorization-server, oauth-protected-resource, webfinger, apple-app-site-association, assetlinks-json, nodeinfo, api-catalog, webauthn, gpc-json, web-bot-auth, agentic-commerce-protocol, search-for-agents]
+updated: "2026-12-11T00:00:00.000Z"
 sources:
   - title: "RFC 8615 — Well-Known Uniform Resource Identifiers (URIs)"
     url: "https://www.rfc-editor.org/rfc/rfc8615"
@@ -31,7 +31,7 @@ https://example.com/.well-known/webfinger?resource=acct:user@example.com
 
 The names allowed under `/.well-known/` are not arbitrary. IANA maintains a public registry; new names go through a review process. If you publish at a name that is not registered, you are claiming a path that may later be assigned to someone else.
 
-Some deployed protocols use names before registration. This specification documents [ACP discovery](/spec/agent-readiness/agentic-commerce-protocol/) as one such convention, with its unregistered status explicit. That records implementation practice; it does not make the name registered or remove the allocation risk. Assess that risk when adopting such a protocol, and use registered names when designing a new discovery mechanism.
+Some deployed protocols use names before registration. This specification documents [ACP discovery](/spec/agent-readiness/agentic-commerce-protocol/) and [search for agents](/spec/agent-readiness/search-for-agents/) as two examples, with its unregistered status explicit. That records implementation practice; it does not make the name registered or remove the allocation risk. Assess that risk when adopting such a protocol, and use registered names when designing a new discovery mechanism.
 
 ## Why it matters
 

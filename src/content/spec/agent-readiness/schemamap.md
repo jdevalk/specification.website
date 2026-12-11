@@ -7,7 +7,7 @@ status: optional
 order: 90
 appliesTo: [all]
 relatedSlugs: [structured-data-for-agents, structured-data, markdown-source-endpoints, link-headers, xml-sitemaps, llms-txt]
-updated: "2026-05-29T14:13:42.000Z"
+updated: "2026-12-11T00:00:00.000Z"
 sources:
   - title: "JSON-LD 1.1 Specification"
     url: "https://www.w3.org/TR/json-ld11/"
@@ -29,6 +29,8 @@ sources:
 ## What it is
 
 Schemamap is a convention this site proposes. It has no external standard, no IANA-registered link relation, and no second implementer at the time of writing. It is documented here as a worked proposal — not as settled web infrastructure. Treat the status as `optional` and adopt it because the design fits your needs, not because anyone else expects you to ship it.
+
+[EntityMap v1.0](https://www.entitymap.org/spec/v1.0) starts from a different question. Given an entity, which passages on the site describe it? Its `/entitymap.json` groups source passages by entity and can record relationships between entities. [TNC’s file](https://tnc.io/entitymap.json) shows how a publisher links a company to the products it offers. Given a page URL, Schemamap points to the JSON-LD that page already publishes. Choose the index that answers the question your client actually asks.
 
 The shape:
 

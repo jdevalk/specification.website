@@ -27,6 +27,7 @@
  * so it is readable from PerformanceServerTiming without Timing-Allow-Origin.
  */
 
+import { agentSearch } from "./_shared/agent-search";
 import { logBot } from "./_shared/bot-detect";
 import { logTrafficSource } from "./_shared/traffic-sources";
 
@@ -300,6 +301,12 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   } else if (url.pathname === AI_TXT_PATH) {
     response = goneAiTxt();
     repr = "gone";
+  } else if (url.pathname === "/.well-known/search") {
+    response = await agentSearch(request, env.ASSETS);
+    if (response.ok && request.method === "GET") {
+      response = await withDigestedMarkdown(response, algo);
+    }
+    repr = "search";
     // Site root: agents asking for Markdown get llms.txt (the site index).
   } else if (url.pathname === "/" || url.pathname === "") {
     if (wantsMarkdown) {

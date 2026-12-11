@@ -7,7 +7,7 @@ status: optional
 order: 84
 appliesTo: [all]
 relatedSlugs: [mcp-and-tool-discovery, a2a-agent-cards, web-bot-auth, structured-data-for-agents, well-known-overview, cache-control, agent-readiness-overview, agentic-commerce-protocol]
-updated: "2026-11-25T00:00:00.000Z"
+updated: "2026-12-11T00:00:00.000Z"
 sources:
   - title: "IANA — Well-Known URIs registry (ucp)"
     url: "https://www.iana.org/assignments/well-known-uris/well-known-uris.xhtml"
@@ -59,6 +59,14 @@ The status is `optional` because it only applies to sites that sell something. F
 - **Authenticate the agents that call you.** Businesses SHOULD verify the platform before acting on its requests. UCP supports API keys, OAuth 2.0, mTLS, and HTTP Message Signatures (RFC 9421). The signature route works with [Web Bot Auth](/spec/agent-readiness/web-bot-auth/), so a business that already verifies signed crawlers can reuse that verification.
 - **Bound the cost of discovery.** Fetching the profile of an unknown platform is outbound work you do on demand. The spec suggests a fixed-size cache, a global rate limit, and backoff on failing profile URLs.
 
+### When a buyer needs to approve the order
+
+Verifying the platform tells the store who called. The buyer may still need to approve this particular order. For example, a store might require review above a spending limit even when every address and payment field is complete.
+
+In the [UCP checkout flow](https://ucp.dev/latest/specification/shopping/checkout/), return `requires_escalation` with a `requires_buyer_review` message and a `continue_url` for the buyer. Use `requires_buyer_input` when information is missing. The platform resolves any recoverable errors first, then hands the session to the buyer. Keep the order pending until the required approval arrives.
+
+After purchase, stores that support the [order capability](https://ucp.dev/latest/specification/shopping/order/) can report a refund as an adjustment against the original order. A shipped item can later be refunded. Fulfilment status alone cannot tell the buyer how much money came back.
+
 ## Common mistakes
 
 - **Treating the profile as an SEO or discovery asset.** It is a capability manifest. Publishing it does nothing for whether an agent finds or recommends your products.
@@ -73,3 +81,5 @@ The status is `optional` because it only applies to sites that sell something. F
 - The body parses as JSON and contains `ucp.version`, `ucp.services` and `ucp.payment_handlers`. The two registries must be present even when empty.
 - Every endpoint listed under `services` responds. A REST or MCP endpoint answering with an HTML error page is a broken profile.
 - Every capability in the profile has been exercised end to end, with a real checkout on a test order, from at least one UCP-speaking platform.
+- Trigger buyer review on a test checkout. Follow `continue_url` and check the items and total. Abandon the review and verify that no order was placed. Repeat with approval and verify that exactly one order exists.
+- If the store supports order adjustments, issue a partial refund in the test environment. Check the original order ID, the amount returned and the affected line item.

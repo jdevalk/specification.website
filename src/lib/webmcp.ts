@@ -556,7 +556,7 @@ export function webmcpIntegrity(): Promise<string> {
 }
 
 /** The spec manifest served at /webmcp-manifest.json. */
-export async function webmcpManifest() {
+export async function webmcpManifest(includeBody = false) {
   const entries = await getCollection("spec", ({ data }) => !data.draft);
 
   const pages = entries
@@ -568,6 +568,7 @@ export async function webmcpManifest() {
         category: e.data.category,
         status: e.data.status,
         summary: e.data.summary,
+        ...(includeBody && { body: e.body?.trim() ?? "" }),
         order: e.data.order,
         url: `${site.url}/spec/${e.data.category}/${slug}/`,
         mdUrl: `/spec/${e.data.category}/${slug}.md`,

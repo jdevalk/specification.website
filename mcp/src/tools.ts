@@ -1,65 +1,8 @@
+import { rankPages } from './search';
 import { REPORT_FEEDBACK_TOOL } from './feedback';
 import type { Category, Page, Manifest, Status, ChangelogEntry } from './types';
 
 // --- helpers ------------------------------------------------------------
-
-function tokenise(s: string): string[] {
-  return s
-    .toLowerCase()
-    .replace(/[^a-z0-9\s/_.-]/g, ' ')
-    .split(/\s+/)
-    .filter((t) => t.length >= 2);
-}
-
-interface Scored {
-  page: Page;
-  score: number;
-  matches: { field: string; snippet: string }[];
-}
-
-function snippet(body: string, query: string, radius = 80): string {
-  const lower = body.toLowerCase();
-  const q = query.toLowerCase();
-  const idx = lower.indexOf(q);
-  if (idx < 0) return '';
-  const start = Math.max(0, idx - radius);
-  const end = Math.min(body.length, idx + q.length + radius);
-  const pre = start > 0 ? '…' : '';
-  const post = end < body.length ? '…' : '';
-  return (pre + body.slice(start, end) + post).replace(/\s+/g, ' ').trim();
-}
-
-function rankPages(pages: Page[], rawQuery: string, limit: number): Scored[] {
-  const tokens = tokenise(rawQuery);
-  if (tokens.length === 0) return [];
-  const scored: Scored[] = [];
-  for (const page of pages) {
-    const fields = {
-      title: page.title.toLowerCase(),
-      slug: page.slug.toLowerCase(),
-      summary: page.summary.toLowerCase(),
-      body: page.body.toLowerCase(),
-    };
-    let score = 0;
-    const matches: { field: string; snippet: string }[] = [];
-    for (const t of tokens) {
-      if (fields.title.includes(t)) score += 8;
-      if (fields.slug.includes(t)) score += 6;
-      if (fields.summary.includes(t)) score += 4;
-      const bodyHits = fields.body.split(t).length - 1;
-      if (bodyHits > 0) {
-        score += Math.min(bodyHits, 6);
-        const s = snippet(page.body, t);
-        if (s && matches.length < 2) matches.push({ field: 'body', snippet: s });
-      }
-    }
-    // Phrase bonus
-    if (fields.title.includes(rawQuery.toLowerCase())) score += 12;
-    if (score > 0) scored.push({ page, score, matches });
-  }
-  scored.sort((a, b) => b.score - a.score || a.page.order - b.page.order);
-  return scored.slice(0, limit);
-}
 
 function filterPages(
   pages: Page[],

@@ -29,6 +29,14 @@ export const site = {
   },
 } as const;
 
+export const agentSearch = {
+  endpoint: site.url + "/.well-known/search?q={query}",
+  method: "GET",
+  instructions:
+    "Search the public specification by keyword for ranked Markdown results and source links.",
+  documentation: site.url + "/spec/agent-readiness/search-for-agents/",
+} as const;
+
 export const categories = [
   {
     slug: "foundations",

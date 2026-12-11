@@ -1,5 +1,5 @@
 ---
-import { site } from "~/lib/site";
+import { agentSearch, site } from "~/lib/site";
 
 interface Props {
   title: string;
@@ -114,6 +114,15 @@ const ogImage = new URL(
   title="Agentic Resource Discovery catalog"
   href="/.well-known/ai-catalog.json"
 />
+<link
+  rel="search"
+  type="text/markdown"
+  href={site.url + "/.well-known/search"}
+  title="Search the specification"
+/>
+{Object.entries(agentSearch).map(([field, value]) => (
+  <meta name={`agent:${field}`} content={value} />
+))}
 <link rel="sitemap" href="/sitemap-index.xml" />
 <link
   rel="schemamap"

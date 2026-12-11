@@ -75,6 +75,9 @@ jobs:
         env:
           NODE_ENV: production
 
+      - name: Test Markdown search against built pages
+        run: npm run test:agent-search
+
       - name: Test generated WebMCP tools
         run: npm run test:webmcp
 

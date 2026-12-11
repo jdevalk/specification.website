@@ -5,7 +5,7 @@ description: Query and apply The Website Specification — a platform-agnostic s
 
 # specification.website
 
-The Website Specification is a single source of truth for what a good website does. Ten categories, 187 pages, every item tagged with a status. It ships in three machine-readable forms: per-page Markdown, llms.txt / llms-full.txt, and an MCP server.
+The Website Specification is a single source of truth for what a good website does. Ten categories, 188 pages, every item tagged with a status. Agents can use keyword search, per-page Markdown, llms.txt / llms-full.txt and an MCP server.
 
 ## When to use this skill
 
@@ -37,6 +37,8 @@ Tools:
 Prompt: `audit_url(url, focus?)` — generates an audit plan for a target URL against the spec, optionally narrowed to one category.
 
 ## Without MCP — fetch Markdown directly
+
+Search with `GET https://specification.website/.well-known/search?q=llms.txt`. URL-encode up to 12 keywords (200 characters total). Follow the Markdown link in a result to read the full guidance and its sources. Keep private data out of search URLs.
 
 Every spec page has a canonical HTML URL and a Markdown variant.
 

@@ -6,8 +6,8 @@ summary: "Expose every documentation page's raw Markdown source at a predictable
 status: recommended
 order: 35
 appliesTo: [all]
-relatedSlugs: [llms-txt, llms-full-txt, machine-readable-formats, structured-data-for-agents, agent-readiness-overview, agent-skills-discovery, schemamap, conditional-requests, vary, digest-fields]
-updated: "2026-07-01T00:00:00.000Z"
+relatedSlugs: [llms-txt, llms-full-txt, machine-readable-formats, structured-data-for-agents, agent-readiness-overview, agent-skills-discovery, schemamap, conditional-requests, vary, digest-fields, search-for-agents]
+updated: "2026-12-11T00:00:00.000Z"
 sources:
   - title: "RFC 9110 — HTTP Semantics §12 (Content Negotiation), §8.7 (Vary), §8.7.1 (Content-Location)"
     url: "https://www.rfc-editor.org/rfc/rfc9110.html#name-content-negotiation"

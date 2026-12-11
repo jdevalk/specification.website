@@ -32,6 +32,13 @@
           "title": "WebSub hub for this site's feeds"
         }
       ],
+      "search": [
+        {
+          "href": "https://specification.website/.well-known/search",
+          "type": "text/markdown",
+          "title": "Search the specification with GET and the q parameter"
+        }
+      ],
       "sitemap": [
         {
           "href": "https://specification.website/sitemap-index.xml",
@@ -76,6 +83,15 @@
         {
           "href": "https://github.com/jdevalk/specification.website/blob/main/LICENSE",
           "title": "Code licence (MIT)"
+        }
+      ]
+    },
+    {
+      "anchor": "https://specification.website/.well-known/search",
+      "service-doc": [
+        {
+          "href": "https://specification.website/spec/agent-readiness/search-for-agents/",
+          "type": "text/html"
         }
       ]
     },

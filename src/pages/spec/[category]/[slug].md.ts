@@ -1,6 +1,6 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
-import { site } from "~/lib/site";
+import { agentSearch, site } from "~/lib/site";
 
 export const getStaticPaths: GetStaticPaths = async () => {
   const all = await getCollection("spec", ({ data }) => !data.draft);
@@ -34,6 +34,10 @@ export const GET: APIRoute = async ({ props }) => {
       fm.push(`    url: ${JSON.stringify(s.url)}`);
       if (s.publisher) fm.push(`    publisher: ${JSON.stringify(s.publisher)}`);
     }
+  }
+  fm.push("agent:");
+  for (const [field, value] of Object.entries(agentSearch)) {
+    fm.push(`  ${field}: ${JSON.stringify(value)}`);
   }
   fm.push(`source_repo: ${site.repo}`);
   fm.push(`licence: CC-BY-4.0`);
