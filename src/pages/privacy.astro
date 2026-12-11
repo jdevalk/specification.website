@@ -171,11 +171,12 @@ const updated = "2026-10-15";
       <ul>
         <li>
           <strong>Crawler / AI-agent traffic:</strong> when a request matches a
-          known AI / LLM / search crawler User-Agent, carries a{" "}
-          <code>Signature-Agent</code> header, is verified-bot per Cloudflare,
-          or asks for <code>text/markdown</code>, we record the bot name, path,
-          country, method, referer, and User-Agent (truncated). No IP address is
-          stored.
+          known AI / LLM / search crawler User-Agent, presents Web Bot Auth
+          headers, is classified as a bot by Cloudflare, or asks for{" "}
+          <code>text/markdown</code>, we record the bot name, path, country,
+          method, referer, and User-Agent (truncated). We also record the
+          claimed <code>Signature-Agent</code> identity and Cloudflare's bot
+          classification when available. No IP address is stored.
         </li>
         <li>
           <strong>MCP / A2A calls</strong> to{" "}

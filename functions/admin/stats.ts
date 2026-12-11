@@ -125,6 +125,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       WHERE timestamp > NOW() - INTERVAL '7' DAY ${agentFilter}
       GROUP BY source ORDER BY count DESC
     `,
+    agent_webBotAuth: `
+      SELECT blob1 AS claim, blob3 AS bot, blob11 AS classification, SUM(_sample_interval) AS count
+      FROM ${AGENT}
+      WHERE timestamp > NOW() - INTERVAL '7' DAY
+        AND blob9 = 'web-bot-auth-claim' ${agentFilter}
+      GROUP BY claim, bot, classification ORDER BY count DESC LIMIT 50
+    `,
     agent_topPaths: `
       SELECT index1 AS bot, blob4 AS path, ${AGENT_MIME} AS mime, SUM(_sample_interval) AS count
       FROM ${AGENT}
@@ -740,6 +747,29 @@ function renderDashboard(
 
     <h2>Detection source — last 7d</h2>
     ${renderTable(["source", "count"], rowsOrEmpty(results.agent_sources), countCol)}
+
+    <h2>Web Bot Auth claims — last 7d</h2>
+    <p class="sub">Requests carrying Signature-Agent, Signature and Signature-Input. The claimed identity and bot name come from request headers. Cloudflare’s classification describes the request.</p>
+    ${
+      errors.agent_webBotAuth
+        ? '<p class="empty">Web Bot Auth claims could not be loaded.</p>'
+        : renderTable(
+            ["claim", "bot", "classification", "count"],
+            rowsOrEmpty(results.agent_webBotAuth),
+            {
+              numeric: ["count"],
+              formatters: {
+                count: fmtNum,
+                classification: (value) =>
+                  value === "signed-agent"
+                    ? "Cloudflare signed agent"
+                    : value === "verified"
+                      ? "Cloudflare verified bot"
+                      : "No Cloudflare classification",
+              },
+            },
+          )
+    }
 
     <h2>Requests per hour — last 24h</h2>
     ${renderHourlyStacked(rowsOrEmpty(results.agent_hourly))}

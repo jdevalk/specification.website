@@ -7,7 +7,7 @@
 // the /admin/stats dashboard queries.
 //
 // Detection uses four signals, in precedence order:
-//   1. signature-agent  — Web Bot Auth signed request (strongest)
+//   1. web-bot-auth-claim — request presents all three Web Bot Auth headers
 //   2. ua-match         — User-Agent matches a known crawler pattern
 //   3. cf-verified      — Cloudflare verified the bot, but we don't know which
 //   4. accept-markdown  — request asked for text/markdown (agent-only on this
@@ -111,25 +111,39 @@ export function logBot(context: { request: Request; env: BotEnv }): void {
     if ((req.headers.get("sec-purpose") || "").includes("prefetch")) return;
 
     const cf = (req as Request & { cf?: IncomingRequestCfProperties }).cf;
-    const sigAgent = req.headers.get("signature-agent") || "";
-    const verified = cf?.verifiedBot ? "verified" : "";
+    const sigAgent = req.headers.get("signature-agent")?.trim() ?? "";
+    const webBotAuthClaim =
+      sigAgent &&
+      /^[ -~]{1,512}$/.test(sigAgent) &&
+      req.headers.get("signature")?.trim() &&
+      req.headers.get("signature-input")?.trim()
+        ? sigAgent
+        : "";
+    const botManagement = cf?.botManagement;
+    // The Workers runtime documents signedAgent, but its type omits it.
+    const signedAgent =
+      botManagement != null &&
+      "signedAgent" in botManagement &&
+      botManagement.signedAgent === true;
+    const verified =
+      cf?.verifiedBot || botManagement?.verifiedBot || signedAgent
+        ? "verified"
+        : "";
     const ua = req.headers.get("user-agent") || "";
     const matchedBot = matchBotName(ua);
     const wantsMarkdown = (req.headers.get("accept") || "")
       .toLowerCase()
       .includes("text/markdown");
 
-    if (!sigAgent && !verified && !matchedBot && !wantsMarkdown) return;
+    if (!webBotAuthClaim && !verified && !matchedBot && !wantsMarkdown) return;
 
-    // Precedence: a named identity beats an anonymous one. For anonymous
-    // requests (cf-verified or accept-markdown only) we use the raw UA as
-    // identity so the dashboard can attribute them, rather than bucketing
-    // everything into "markdown-client" / "verified-other".
+    // Keep known crawlers grouped under their usual name. The full claim
+    // goes in blob1 because Analytics Engine indexes are limited to 96 bytes.
     let source: string;
     let identity: string;
-    if (sigAgent) {
-      source = "signature-agent";
-      identity = sigAgent;
+    if (webBotAuthClaim) {
+      source = "web-bot-auth-claim";
+      identity = matchedBot || webBotAuthClaim.slice(0, 96);
     } else if (matchedBot) {
       source = "ua-match";
       identity = matchedBot;
@@ -143,7 +157,7 @@ export function logBot(context: { request: Request; env: BotEnv }): void {
 
     dataset.writeDataPoint({
       blobs: [
-        sigAgent, // blob1
+        webBotAuthClaim, // blob1
         verified, // blob2
         matchedBot, // blob3
         path, // blob4
@@ -153,6 +167,7 @@ export function logBot(context: { request: Request; env: BotEnv }): void {
         req.method, // blob8
         source, // blob9
         wantsMarkdown ? "markdown" : "html", // blob10 (requested mime)
+        signedAgent ? "signed-agent" : verified, // blob11 (Cloudflare classification)
       ],
       indexes: [identity],
     });
