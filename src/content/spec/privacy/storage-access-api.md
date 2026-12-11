@@ -19,7 +19,7 @@ sources:
     url: "https://developer.mozilla.org/en-US/docs/Web/API/Document/requestStorageAccess"
     publisher: "MDN"
   - title: "Next steps for Privacy Sandbox and tracking protections in Chrome"
-    url: "https://privacysandbox.com/news/privacy-sandbox-next-steps/"
+    url: "https://privacysandbox.google.com/blog/privacy-sandbox-next-steps"
     publisher: "Google"
 ---
 
