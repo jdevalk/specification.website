@@ -4,9 +4,8 @@
 //   sw_agent_log — AI/search crawler hits, written by functions/_shared/bot-detect.ts
 //   sw_mcp_log   — calls to the mcp.specification.website Worker, written by mcp/src/index.ts
 //
-// Access to /admin/* is gated by Cloudflare Access at the edge, so this
-// function assumes the caller is already authenticated. It queries the
-// Analytics Engine SQL API with a token stored as a Pages secret.
+// The dashboard is public. It queries the Analytics Engine SQL API
+// with a token stored as a Pages secret.
 
 type Env = {
   CF_ACCOUNT_ID?: string;
@@ -14,6 +13,7 @@ type Env = {
 };
 
 const AGENT = "sw_agent_log";
+const TRAFFIC = "sw_traffic_sources";
 const MCP = "sw_mcp_log";
 const REPORT = "sw_report_log";
 
@@ -36,7 +36,7 @@ const HISTORY_DAYS = [7, 30, 90] as const;
 interface DashboardFilters {
   markdownOnly: boolean;
   days: number;
-  section: "crawlers" | "mcp";
+  section: "crawlers" | "mcp" | "traffic";
 }
 
 // Deprecation/intervention reports fire for any in-page script, including
@@ -78,15 +78,22 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   }
 
   const params = new URL(context.request.url).searchParams;
+  const section = params.get("section");
   const requestedDays = Number(params.get("days"));
   const filters: DashboardFilters = {
     markdownOnly: params.get("format") === "markdown",
     days: HISTORY_DAYS.find((days) => days === requestedDays) ?? 30,
-    section: params.get("section") === "mcp" ? "mcp" : "crawlers",
+    section: section === "mcp" || section === "traffic" ? section : "crawlers",
   };
   const agentFilter = filters.markdownOnly ? `AND ${AGENT_MARKDOWN}` : "";
 
   const queries: Record<string, string> = {
+    traffic_sources: `
+      SELECT blob1 AS kind, blob2 AS source, SUM(_sample_interval) AS count
+      FROM ${TRAFFIC}
+      WHERE timestamp > NOW() - INTERVAL '7' DAY
+      GROUP BY kind, source ORDER BY count DESC
+    `,
     // --- Crawlers ---------------------------------------------------------
     agent_hourly: `
       SELECT toStartOfHour(timestamp) AS hour, index1 AS bot, SUM(_sample_interval) AS count
@@ -634,6 +641,20 @@ function renderDashboard(
       .map((r) => String(r.type || ""))
       .filter(Boolean),
   );
+  const trafficSources = rowsOrEmpty(results.traffic_sources);
+  const landings = trafficSources.filter((row) => row.kind === "landing");
+  const landingCount = sumCounts({ data: landings });
+  const identifiedCount = sumCounts({
+    data: landings.filter((row) => row.source !== "Unknown or direct"),
+  });
+  const landingShares = landings.map((row) => ({
+    ...row,
+    share: `${((Number(row.count) / landingCount) * 100).toFixed(1)}%`,
+  }));
+  const trafficCountColumns = {
+    numeric: ["count"],
+    formatters: { count: fmtNum },
+  };
 
   return `<!doctype html>
 <html lang="en">
@@ -699,8 +720,38 @@ function renderDashboard(
 
   <div class="section-nav tabs" data-tabs="sections">
     <button type="button" class="tab${filters.section === "crawlers" ? " active" : ""}" data-tab="section-crawlers">Crawlers</button>
+    <button type="button" class="tab${filters.section === "traffic" ? " active" : ""}" data-tab="section-traffic">Traffic sources</button>
     <button type="button" class="tab${filters.section === "mcp" ? " active" : ""}" data-tab="section-mcp">MCP / A2A usage</button>
     <button type="button" class="tab" data-tab="section-reports">Browser reports</button>
+  </div>
+
+  <div id="section-traffic" class="tab-pane"${filters.section === "traffic" ? "" : " hidden"}>
+    <h2>Traffic sources — last 7d</h2>
+    <p class="sub">Counts are successful HTML requests observed by the site. Landing requests exclude known automation and identifiable internal navigation.</p>
+    ${
+      errors.traffic_sources
+        ? '<p class="empty">Traffic sources are unavailable until the dataset receives its first request, or if the query fails.</p>'
+        : `
+        <h2>Landing requests</h2>
+        <p class="sub">${fmtNum(landingCount)} landings. ${landingCount ? `${((identifiedCount / landingCount) * 100).toFixed(1)}% had a recognizable source.` : "Collection starts at deployment."} Google Search rows count requests with a matching referrer.</p>
+        ${renderTable(["source", "count", "share"], landingShares, { ...trafficCountColumns, numeric: ["count", "share"] })}
+
+        <h2>Link preview fetches</h2>
+        <p class="sub">Platforms can reuse a cached preview and may fetch the same page more than once.</p>
+        ${renderTable(
+          ["source", "count"],
+          trafficSources.filter((row) => row.kind === "preview"),
+          trafficCountColumns,
+        )}
+
+        <h2>Crawler and agent requests</h2>
+        ${renderTable(
+          ["source", "count"],
+          trafficSources.filter((row) => row.kind === "crawler"),
+          trafficCountColumns,
+        )}
+      `
+    }
   </div>
 
   <div id="section-crawlers" class="tab-pane"${filters.section === "crawlers" ? "" : " hidden"}>

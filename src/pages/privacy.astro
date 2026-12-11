@@ -158,17 +158,23 @@ const updated = "2026-10-15";
         . We do not receive a copy of that data and do not use it for analytics.
       </p>
       <p>
-        We do record aggregate request metadata for three request streams in
+        We record request metadata in
         <a
           href="https://developers.cloudflare.com/analytics/analytics-engine/"
           rel="external"
         >
           Cloudflare Analytics Engine
         </a>
-        — an internal dashboard at <code>/admin/stats</code> (gated by
-        Cloudflare Access) reads it:
+        . The public dashboard at <code>/admin/stats</code> reports from these
+        datasets.
       </p>
       <ul>
+        <li>
+          <strong>Traffic sources:</strong> for successful HTML requests, we
+          record a fixed source label inferred from the request, such as Google
+          Search or Slack link preview. This dataset stores no IP addresses,
+          referrer URLs, requested paths, or raw User-Agent strings.
+        </li>
         <li>
           <strong>Crawler / AI-agent traffic:</strong> when a request matches a
           known AI / LLM / search crawler User-Agent, presents an HTTP signature

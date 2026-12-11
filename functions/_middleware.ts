@@ -28,10 +28,12 @@
  */
 
 import { logBot } from "./_shared/bot-detect";
+import { logTrafficSource } from "./_shared/traffic-sources";
 
 type Env = {
   ASSETS: Fetcher;
   AGENT_LOG?: AnalyticsEngineDataset;
+  TRAFFIC_LOG?: AnalyticsEngineDataset;
 };
 
 const SPEC_PAGE = /^\/spec\/([^/]+)\/([^/]+)\/?$/;
@@ -340,5 +342,6 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     }
   }
 
+  logTrafficSource(request, response, env.TRAFFIC_LOG);
   return withServerTiming(response, Date.now() - started, repr);
 };
