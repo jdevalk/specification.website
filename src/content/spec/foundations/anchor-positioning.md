@@ -59,7 +59,7 @@ Three pieces do the work:
 Use it to position non-blocking UI relative to its trigger. Treat it as progressive enhancement: give the element a sensible static position first, then layer anchor positioning on top.
 
 ```css
-@supports (anchor-name: --x) {
+@supports (anchor-name: --x) and (position-area: bottom span-right) and (position-try-fallbacks: flip-block, flip-inline) {
   .menu {
     position: absolute;
     position-anchor: --menu-button;
@@ -80,7 +80,7 @@ Use it to position non-blocking UI relative to its trigger. Treat it as progress
 
 ## Verification
 
-- `@supports (anchor-name: --x)` gates the enhancement; confirm the fallback layout is acceptable on its own.
+- Disable the `@supports` block and check that the menu remains usable. Testing `anchor-name` alone lets older browsers through even when they ignore `position-area`.
 - In DevTools, inspect the anchored element and confirm its inset values resolve against the anchor.
 - Scroll and resize the viewport: the element should follow its anchor and flip via fallbacks rather than clipping.
-- Support: Baseline newly available since 8 December 2026, when Firefox 162 shipped the renamed `position-visibility` values, after Safari 27 (September 2026) and Chrome 157 (November 2026). The core (`anchor-name`, `anchor()`, `position-area`, `@position-try`) has been in every engine since Firefox 147 (13 January 2026), after Chrome 125 and Safari 26. Newly available is not widely available: keep the fallback.
+- Support: Baseline newly available since 8 December 2026, when Firefox 162 shipped the renamed `position-visibility` values, after Safari 27 (September 2026) and Chrome 157 (November 2026). Chrome 125 shipped anchor positioning with `inset-area`. The current `position-area` spelling arrived in Chrome 129, Safari 26 and Firefox 147 (13 January 2026). Keep the fallback for older browsers.

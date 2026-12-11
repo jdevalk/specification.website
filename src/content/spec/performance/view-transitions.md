@@ -30,13 +30,15 @@ sources:
 
 The View Transitions API animates the change from one DOM state to another — or from one document to the next — by taking a snapshot of the old state, applying the change, taking a snapshot of the new state, and cross-fading between them. There are two flavours.
 
-**Same-document (JS-driven).** A single-page-app pattern. Wrap any DOM mutation in `document.startViewTransition()`:
+**Same-document (JS-driven).** A single-page-app pattern. Pass the DOM update to `document.startViewTransition()` when the browser supports it. Otherwise, run the update directly.
 
 ```js
-document.startViewTransition(() => {
-  // any DOM update — render new view, swap routes, etc.
-  app.navigate(targetUrl);
-});
+const navigate = () => app.navigate(targetUrl);
+if (document.startViewTransition) {
+  document.startViewTransition(navigate);
+} else {
+  navigate();
+}
 ```
 
 **Cross-document (declarative).** Two normal HTML pages opt into a shared transition with a single CSS rule on each:
@@ -94,7 +96,7 @@ if (!document.startViewTransition) {
 document.startViewTransition(() => updateDom());
 ```
 
-Feature-detect — older browsers run the callback synchronously without the transition.
+The explicit call to `updateDom()` keeps the page working when the API is missing.
 
 **Tag persistent elements** so they morph instead of cross-fading:
 
@@ -129,6 +131,6 @@ The same name on both old and new DOM signals "this is the same conceptual eleme
 ## Verification
 
 - DevTools → Animations panel. Records every view transition with timing.
-- Support: same-document transitions are Baseline newly available since 14 October 2025 (Firefox 144, after Chrome 111 and Safari 18). Cross-document transitions are Baseline newly available since 8 December 2026 (Firefox 162, after Chrome 126 and Safari 18.2). Neither is widely available yet, so older browsers simply navigate without the animation.
+- Support: same-document transitions are Baseline newly available since 14 October 2025 (Firefox 144, after Chrome 111 and Safari 18). Cross-document transitions are Baseline newly available since 8 December 2026 (Firefox 162, after Chrome 126 and Safari 18.2). Browsers that ignore `@view-transition` still navigate normally. For same-document transitions, call the DOM update directly if `document.startViewTransition` is missing.
 - Toggle `prefers-reduced-motion: reduce` in DevTools → Rendering. The transition must disappear, not just shorten.
 - Run a Lighthouse audit on the destination page — adding view transitions must not regress LCP or INP. If it does, your animation is too long or too expensive.
