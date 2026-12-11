@@ -703,12 +703,11 @@ function renderDashboard(
     .tab:hover { color:var(--green); background:#e4efe7 }
     .tab.active,.filter-row button { background:var(--green); color:white }
     :focus-visible { outline:3px solid #399967; outline-offset:3px }
-    .section-nav { border-bottom:1px solid #cad8ce; margin-bottom:26px; gap:clamp(14px,3vw,36px) }
-    .section-nav .tab { padding:10px 0 14px; border-radius:0; border-bottom:3px solid transparent; font-size:16px }
+    .section-nav { border-bottom:1px solid #cad8ce; margin-bottom:26px; gap:clamp(4px,1vw,12px) }
+    .section-nav .tab { padding:10px 12px 14px; border-radius:0; border-bottom:3px solid transparent; font-size:16px }
     .section-nav .tab.active,.section-nav .tab:hover { background:transparent; color:var(--green); border-color:currentColor }
     .filter-row { font-size:14px; gap:10px; margin-bottom:14px }
     .filter-row label { font-weight:600 }
-    .filter-row label:not(:first-child) { margin-left:10px }
     .filter-row input,.filter-row select,.filter-row button { padding:9px 14px; border-radius:8px; min-height:40px; max-width:100%; font:inherit }
     .filter-row input,.filter-row select { background:white; border:1px solid #c7d4ca; color:inherit }
     .filter-row select {
@@ -773,9 +772,8 @@ function renderDashboard(
       .stat-num { font-size:clamp(19px,4vw,30px) }
       header { flex-wrap:wrap; gap:8px; padding:18px 0 }
       .section-nav { display:grid; grid-template-columns:1fr 1fr; gap:0 12px }
-      .section-nav .tab { font-size:14px; padding:12px 0 }
+      .section-nav .tab { font-size:14px; padding:12px 8px }
       form.filter-row { display:grid; grid-template-columns:auto minmax(0,1fr) }
-      .filter-row label:not(:first-child) { margin:0 }
       form.filter-row button { grid-column:2 }
       td,th { padding:10px }
     }
