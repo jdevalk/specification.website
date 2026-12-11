@@ -349,7 +349,7 @@ function renderTable(
       return `<tr>${cells}</tr>`;
     })
     .join("");
-  return `<table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+  return `<div class="table-wrap" tabindex="0"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
 }
 
 const countCol: TableOptions = {
@@ -490,10 +490,10 @@ function renderHourLineChart(
   const max = Math.max(...grid.map((p) => p.value), 1);
   const W = 600,
     H = 200,
-    padL = 40,
-    padR = 8,
-    padT = 12,
-    padB = 26;
+    padL = 68,
+    padR = 32,
+    padT = 18,
+    padB = 36;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const xFor = (i: number) => padL + (plotW * i) / Math.max(1, grid.length - 1);
@@ -507,8 +507,8 @@ function renderHourLineChart(
   const gridLines = yTicks
     .map(
       (v) =>
-        `<line x1="${padL}" x2="${W - padR}" y1="${yFor(v).toFixed(1)}" y2="${yFor(v).toFixed(1)}" stroke="#1c2025" />` +
-        `<text x="${padL - 6}" y="${(yFor(v) + 3).toFixed(1)}" text-anchor="end" fill="#9bb" font-size="10" font-family="ui-monospace,monospace">${fmtNum(v)}</text>`,
+        `<line x1="${padL}" x2="${W - padR}" y1="${yFor(v).toFixed(1)}" y2="${yFor(v).toFixed(1)}" stroke="#dce6df" />` +
+        `<text x="${padL - 6}" y="${(yFor(v) + 3).toFixed(1)}" text-anchor="end" fill="#51685d" font-size="10" font-family="ui-monospace,monospace">${fmtNum(v)}</text>`,
     )
     .join("");
 
@@ -517,7 +517,7 @@ function renderHourLineChart(
     .filter(({ i }) => i % 4 === 0 || i === grid.length - 1)
     .map(
       ({ i, t }) =>
-        `<text x="${xFor(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9bb" font-size="10" font-family="ui-monospace,monospace">${t.toISOString().slice(11, 13)}</text>`,
+        `<text x="${xFor(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#51685d" font-size="10" font-family="ui-monospace,monospace">${t.toISOString().slice(11, 13)}</text>`,
     )
     .join("");
 
@@ -528,7 +528,7 @@ function renderHourLineChart(
     )
     .join("");
 
-  return `<svg class="line-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(ariaLabel)}">${gridLines}<polyline points="${linePts}" fill="none" stroke="${colour}" stroke-width="1.5" stroke-linejoin="round" />${dots}${xLabels}</svg>`;
+  return `<svg class="line-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(ariaLabel)}">${gridLines}<polygon points="${padL},${H - padB} ${linePts} ${W - padR},${H - padB}" fill="${colour}" opacity=".09" /><polyline points="${linePts}" fill="none" stroke="${colour}" stroke-width="2.25" stroke-linejoin="round" />${dots}${xLabels}</svg>`;
 }
 
 // Daily counterpart of renderHourLineChart: one point per UTC
@@ -558,12 +558,12 @@ function renderDayLineChart(
   }
 
   const max = Math.max(...grid.map((p) => p.value), 1);
-  const W = 600,
-    H = 200,
-    padL = 40,
-    padR = 8,
-    padT = 12,
-    padB = 26;
+  const W = 960,
+    H = 208,
+    padL = 68,
+    padR = 32,
+    padT = 18,
+    padB = 36;
   const plotW = W - padL - padR;
   const plotH = H - padT - padB;
   const xFor = (i: number) => padL + (plotW * i) / Math.max(1, grid.length - 1);
@@ -577,8 +577,8 @@ function renderDayLineChart(
   const gridLines = yTicks
     .map(
       (v) =>
-        `<line x1="${padL}" x2="${W - padR}" y1="${yFor(v).toFixed(1)}" y2="${yFor(v).toFixed(1)}" stroke="#1c2025" />` +
-        `<text x="${padL - 6}" y="${(yFor(v) + 3).toFixed(1)}" text-anchor="end" fill="#9bb" font-size="10" font-family="ui-monospace,monospace">${fmtNum(v)}</text>`,
+        `<line x1="${padL}" x2="${W - padR}" y1="${yFor(v).toFixed(1)}" y2="${yFor(v).toFixed(1)}" stroke="#dce6df" />` +
+        `<text x="${padL - 6}" y="${(yFor(v) + 3).toFixed(1)}" text-anchor="end" fill="#51685d" font-size="12" font-family="ui-monospace,monospace">${fmtNum(v)}</text>`,
     )
     .join("");
 
@@ -591,7 +591,7 @@ function renderDayLineChart(
     )
     .map(
       ({ i, t }) =>
-        `<text x="${xFor(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#9bb" font-size="10" font-family="ui-monospace,monospace">${t.toISOString().slice(5, 10)}</text>`,
+        `<text x="${xFor(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="#51685d" font-size="12" font-family="ui-monospace,monospace">${t.toISOString().slice(5, 10)}</text>`,
     )
     .join("");
 
@@ -602,7 +602,7 @@ function renderDayLineChart(
     )
     .join("");
 
-  return `<svg class="line-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(ariaLabel)}">${gridLines}<polyline points="${linePts}" fill="none" stroke="${colour}" stroke-width="1.5" stroke-linejoin="round" />${dots}${xLabels}</svg>`;
+  return `<svg class="line-chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="${esc(ariaLabel)}">${gridLines}<polygon points="${padL},${H - padB} ${linePts} ${W - padR},${H - padB}" fill="${colour}" opacity=".09" /><polyline points="${linePts}" fill="none" stroke="${colour}" stroke-width="2.25" stroke-linejoin="round" />${dots}${xLabels}</svg>`;
 }
 
 function statCard(label: string, value: number): string {
@@ -662,59 +662,103 @@ function renderDashboard(
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
-  <title>Stats — admin</title>
+  <title>Site statistics · The Website Specification</title>
   <style>
-    :root { color-scheme: dark; }
-    body { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; background:#0b0d10; color:#e6e6e6; margin:0; padding:2rem; max-width:1100px; margin-inline:auto; }
-    h1 { font-size:1.4rem; margin:0 0 .25rem; }
-    h2 { font-size:1.05rem; margin:2rem 0 .75rem; color:#9bb; border-bottom:1px solid #233; padding-bottom:.25rem; }
-    .sub { color:#777; margin-bottom:1.5rem; font-size:.85rem; }
-    table { width:100%; border-collapse:collapse; font-size:.85rem; }
-    th, td { text-align:left; padding:.4rem .6rem; border-bottom:1px solid #1c2025; }
-    th { color:#9bb; font-weight:normal; text-transform:uppercase; font-size:.7rem; letter-spacing:.05em; }
-    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
-    .cols { display:grid; grid-template-columns:1fr 1fr; gap:2rem; }
-    @media (max-width:800px) { .cols { grid-template-columns:1fr; } }
-    .empty { color:#666; font-style:italic; font-size:.85rem; }
-    .bars { display:flex; flex-direction:column; gap:.15rem; }
-    .bar-row { display:grid; grid-template-columns:6em 1fr 5em; gap:.5rem; align-items:center; font-size:.75rem; }
-    .bar-label { color:#9bb; }
-    .bar { background:#1c2025; height:1rem; border-radius:2px; overflow:hidden; }
-    .bar-stack { display:flex; height:100%; }
-    .bar-seg { display:block; height:100%; }
-    .bar-count { text-align:right; color:#bbb; font-variant-numeric:tabular-nums; }
-    .legend { display:flex; flex-wrap:wrap; gap:.5rem 1rem; margin-top:.75rem; font-size:.75rem; }
-    .legend-item { display:inline-flex; align-items:center; gap:.4rem; color:#bbd; }
-    .legend-swatch { display:inline-block; width:.7rem; height:.7rem; border-radius:2px; }
-    .legend-count { color:#888; font-variant-numeric:tabular-nums; }
-    .filter-row { display:flex; gap:.5rem; align-items:center; margin:0 0 .75rem; flex-wrap:wrap; }
-    .filter-row input, .filter-row select { padding:.35rem .6rem; border:1px solid #1c2025; border-radius:3px; background:#0b0d10; color:#e6e6e6; font:inherit; font-size:.8rem; min-width:12rem; }
-    .filter-row input:focus, .filter-row select:focus { outline:none; border-color:#3b82f6; }
-    .filter-stats { color:#888; font-size:.75rem; }
+    @font-face { font-family:Archivo; src:url(/fonts/archivo-extrabold.ttf); font-weight:800; font-display:swap }
+    :root { --ink:#142d27; --muted:#546961; --line:#dce5df; --green:#126838; --paper:#fff; }
+    * { box-sizing:border-box }
+    body { margin:auto; padding:0 clamp(16px,4vw,56px) 80px; max-width:1280px; background:#f6f8f5; color:var(--ink); font:15px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }
+    header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:25px 0; border-bottom:1px solid var(--line) }
+    header a { display:flex; align-items:center; gap:10px; font:800 18px Archivo,system-ui; color:inherit; text-decoration:none; letter-spacing:-.04em }
+    header a:hover { color:var(--green) }
+    header span { font-size:13px; color:var(--muted) }
+    h1,h2,.stat-num { font-family:Archivo,system-ui; font-weight:800; letter-spacing:-.045em; line-height:1.15 }
+    h1 { margin:32px 0 20px; font-size:clamp(34px,4vw,52px) }
+    h2 { margin:34px 0 14px; font-size:21px; letter-spacing:-.032em }
+    .sub,.empty,.filter-stats { color:var(--muted); font-size:14px; margin:10px 0 18px }
+    .empty { padding:24px; border:1px dashed #b6c8bc; border-radius:12px; text-align:center }
+    .tabs,.filter-row,.panel-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px }
+    .tab { cursor:pointer; padding:7px 12px; color:var(--muted); background:transparent; border:0; border-radius:7px; font:600 14px system-ui }
+    .tab:hover { color:var(--green); background:#e4efe7 }
+    .tab.active,.filter-row button { background:var(--green); color:white }
+    :focus-visible { outline:3px solid #399967; outline-offset:3px }
+    .section-nav { border-bottom:1px solid #cad8ce; margin-bottom:26px; gap:clamp(14px,3vw,36px) }
+    .section-nav .tab { padding:10px 0 14px; border-radius:0; border-bottom:3px solid transparent; font-size:16px }
+    .section-nav .tab.active,.section-nav .tab:hover { background:transparent; color:var(--green); border-color:currentColor }
+    .filter-row { font-size:14px; gap:10px; margin-bottom:14px }
+    .filter-row label { font-weight:600 }
+    .filter-row label:not(:first-child) { margin-left:10px }
+    .filter-row input,.filter-row select,.filter-row button { padding:9px 14px; border-radius:8px; min-height:40px; max-width:100%; font:inherit }
+    .filter-row input,.filter-row select { background:white; border:1px solid #c7d4ca; color:inherit }
+    .filter-row button:hover { background:#084c29 }
+    .stats-row,.cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+    .cols { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:26px }
+    .stat,.table-wrap,.bars,.line-chart { border:1px solid var(--line); background:var(--paper); border-radius:14px; box-shadow:0 2px 3px #183e2905 }
+    .stat { display:flex; flex-direction:column-reverse; gap:8px; padding:22px 24px; align-items:start }
+    .stat:first-child { background:#104c36; color:white; border-color:#104c36 }
+    .stat-num { font-size:clamp(28px,3.3vw,44px); overflow-wrap:anywhere; max-width:100% }
+    .stat-label { font-weight:550; color:var(--muted) }
+    .stat:first-child .stat-label { color:#c2f0d7 }
+    .panel-head { justify-content:space-between; margin:28px 0 10px }
+    .panel-title { margin:0 }
+    .panel-head .tabs { gap:2px }
+    .table-wrap { overflow:auto; max-height:32rem }
+    table { width:100%; border-spacing:0; font-size:14px }
+    th,td { padding:12px 16px; text-align:left; overflow-wrap:anywhere; min-width:7rem }
+    th { position:sticky; top:0; z-index:1; background:#ecf2ed; color:#4e655a; text-transform:uppercase; font-size:11px; letter-spacing:.075em }
+    td { border-top:1px solid #e8eee9 }
+    td:first-child { font-weight:550 }
+    tr:hover td { background:#f0f8f3 }
+    .num { text-align:right; min-width:5rem; white-space:nowrap }
+    .path,.args { font:13px/1.55 ui-monospace,monospace; color:#36574a }
+    .line-chart { width:100%; height:auto; display:block; padding:16px }
+    .line-chart circle:hover { stroke:#103a29; stroke-width:3 }
+    .bars { padding:18px; display:grid; gap:5px }
+    .bar-row { display:grid; grid-template-columns:5em 1fr 5em; gap:10px; align-items:center; font-size:13px }
+    .bar { background:#eef2ee; height:12px; border-radius:3px; overflow:hidden }
+    .bar-stack { display:flex; height:100% }
+    .bar-seg { display:block; height:100% }
+    .bar-count { text-align:right }
+    .legend { display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:14px; font-size:13px }
+    .legend-item { display:inline-flex; align-items:center; gap:6px; overflow-wrap:anywhere }
+    .legend-swatch { flex:none; width:10px; height:10px; border-radius:3px }
+    .legend-count { color:var(--muted) }
+    .err-flag { color:#ac3629 }
+    @media(max-width:600px) {
+      .line-chart text { font-size:16px }
+      .line-chart text[font-size="12"] { font-size:24px }
+      .line-chart text[text-anchor="middle"]:last-child { text-anchor:end }
+      .line-chart text[text-anchor="end"] { font-size:15px }
+      .line-chart text[font-size="12"][text-anchor="end"] { font-size:19px }
+      .line-chart polyline { stroke-width:4 }
+    }
+    @media(max-width:800px) {
+      .cols { grid-template-columns:minmax(0,1fr); gap:0 }
+      .line-chart { padding:8px }
+      .stats-row { gap:8px }
+      .stat { padding:14px 10px; justify-content:space-between }
+      .stat-label { font-size:12px }
+      .stat-num { font-size:clamp(19px,4vw,30px) }
+      header { flex-wrap:wrap; gap:8px; padding:18px 0 }
+      .section-nav { display:grid; grid-template-columns:1fr 1fr; gap:0 12px }
+      .section-nav .tab { font-size:14px; padding:12px 0 }
+      form.filter-row { display:grid; grid-template-columns:auto minmax(0,1fr) }
+      .filter-row label:not(:first-child) { margin:0 }
+      form.filter-row button { grid-column:2 }
+      td,th { padding:10px }
+    }
     .errors { background:#2a1010; border:1px solid #5a2020; padding:1rem; border-radius:4px; margin:1.5rem 0; }
     .errors h3 { margin:0 0 .25rem; font-size:.9rem; }
     .errors-note { color:#caa; font-size:.75rem; margin:0 0 .5rem; }
     .errors pre { white-space:pre-wrap; word-break:break-word; font-size:.72rem; color:#fbb; margin:0; }
-    .path, .args { color:#bbd; word-break:break-all; }
-    .line-chart { width:100%; height:auto; max-height:220px; display:block; }
-    .panel-head { display:flex; align-items:baseline; justify-content:space-between; gap:1rem; border-bottom:1px solid #233; padding-bottom:.25rem; margin:2rem 0 .75rem; }
-    .panel-head h2.panel-title { border:none; margin:0; padding:0; font-size:1.05rem; color:#9bb; text-transform:none; letter-spacing:0; }
-    .tabs { display:inline-flex; gap:.25rem; }
-    .tab { background:transparent; color:#9bb; border:1px solid #1c2025; padding:.2rem .55rem; border-radius:3px; font:inherit; font-size:.7rem; cursor:pointer; }
-    .tab:hover { background:#1c2025; }
-    .tab.active { background:#3b82f6; color:#fff; border-color:#3b82f6; }
-    .section-nav { display:flex; gap:.4rem; margin:0 0 1rem; }
-    .section-nav .tab { font-size:.85rem; padding:.4rem 1rem; }
-    .stats-row { display:flex; flex-wrap:wrap; gap:1rem; margin:0 0 .5rem; }
-    .stat { background:#11141a; border:1px solid #1c2025; border-radius:4px; padding:.6rem 1rem; min-width:7rem; }
-    .stat-num { display:block; font-size:1.3rem; font-variant-numeric:tabular-nums; }
-    .stat-label { display:block; color:#9bb; font-size:.68rem; text-transform:uppercase; letter-spacing:.05em; margin-top:.15rem; }
-    .err-flag { color:#f87171; }
   </style>
 </head>
 <body>
-  <h1>Stats</h1>
-  <p class="sub">All times UTC. Counts are Analytics Engine sample-adjusted totals.</p>
+  <header>
+    <a href="/"><img src="/favicon.svg" width="32" height="32" alt="">The Website Specification</a>
+    <span>UTC · Counts adjusted for sampling</span>
+  </header>
+  <h1>Site statistics</h1>
 
   ${errorBlock}
 
@@ -732,8 +776,13 @@ function renderDashboard(
       errors.traffic_sources
         ? '<p class="empty">Traffic sources are unavailable until the dataset receives its first request, or if the query fails.</p>'
         : `
+        <div class="stats-row">
+          ${statCard("Landing requests", landingCount)}
+          ${statCard("Link previews", sumCounts({ data: trafficSources.filter((row) => row.kind === "preview") }))}
+          ${statCard("Crawler requests", sumCounts({ data: trafficSources.filter((row) => row.kind === "crawler") }))}
+        </div>
         <h2>Landing requests</h2>
-        <p class="sub">${fmtNum(landingCount)} landings. ${landingCount ? `${((identifiedCount / landingCount) * 100).toFixed(1)}% had a recognizable source.` : "Collection starts at deployment."} Google Search rows count requests with a matching referrer.</p>
+        <p class="sub">${landingCount ? `${((identifiedCount / landingCount) * 100).toFixed(1)}% had a recognizable source.` : "Collection starts at deployment."} Google Search rows count requests with a matching referrer.</p>
         ${renderTable(["source", "count", "share"], landingShares, { ...trafficCountColumns, numeric: ["count", "share"] })}
 
         <h2>Link preview fetches</h2>
@@ -775,13 +824,13 @@ function renderDashboard(
     </div>
 
     <h2>Requests per day — last ${filters.days} days${filters.markdownOnly ? " · Markdown only" : ""}</h2>
-    ${errors.agent_daily ? '<p class="empty">Request history could not be loaded.</p>' : renderDayLineChart(rowsOrEmpty(results.agent_daily), filters.days, "#3b82f6", `Crawler requests per day, last ${filters.days} days${filters.markdownOnly ? ", Markdown only" : ""}`)}
+    ${errors.agent_daily ? '<p class="empty">Request history could not be loaded.</p>' : renderDayLineChart(rowsOrEmpty(results.agent_daily), filters.days, "#158044", `Crawler requests per day, last ${filters.days} days${filters.markdownOnly ? ", Markdown only" : ""}`)}
     <p class="sub">Daily totals in UTC; today is incomplete. Days without recorded requests show zero.</p>
 
     <div class="cols">
       <div>
         <h2>Crawls per hour — last 24h</h2>
-        ${renderHourLineChart(rowsOrEmpty(results.agent_hourly), "#3b82f6", "Crawls per hour, last 24h")}
+        ${renderHourLineChart(rowsOrEmpty(results.agent_hourly), "#158044", "Crawls per hour, last 24h")}
       </div>
       <div>
         <div class="panel-head">
