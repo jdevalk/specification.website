@@ -7,7 +7,7 @@
 // the /admin/stats dashboard queries.
 //
 // Detection uses four signals, in precedence order:
-//   1. web-bot-auth-claim — request presents all three Web Bot Auth headers
+//   1. web-bot-auth-claim or http-signature-headers — request presents signature headers
 //   2. ua-match         — User-Agent matches a known crawler pattern
 //   3. cf-verified      — Cloudflare verified the bot, but we don't know which
 //   4. accept-markdown  — request asked for text/markdown (agent-only on this
@@ -112,13 +112,12 @@ export function logBot(context: { request: Request; env: BotEnv }): void {
 
     const cf = (req as Request & { cf?: IncomingRequestCfProperties }).cf;
     const sigAgent = req.headers.get("signature-agent")?.trim() ?? "";
-    const webBotAuthClaim =
-      sigAgent &&
-      /^[ -~]{1,512}$/.test(sigAgent) &&
-      req.headers.get("signature")?.trim() &&
-      req.headers.get("signature-input")?.trim()
-        ? sigAgent
-        : "";
+    const claim = /^[ -~]{1,512}$/.test(sigAgent) ? sigAgent : "";
+    const signatureHeaders = [
+      sigAgent && "Signature-Agent",
+      req.headers.get("signature")?.trim() && "Signature",
+      req.headers.get("signature-input")?.trim() && "Signature-Input",
+    ].filter(Boolean);
     const botManagement = cf?.botManagement;
     // The Workers runtime documents signedAgent, but its type omits it.
     const signedAgent =
@@ -135,15 +134,19 @@ export function logBot(context: { request: Request; env: BotEnv }): void {
       .toLowerCase()
       .includes("text/markdown");
 
-    if (!webBotAuthClaim && !verified && !matchedBot && !wantsMarkdown) return;
+    if (!signatureHeaders.length && !verified && !matchedBot && !wantsMarkdown)
+      return;
 
     // Keep known crawlers grouped under their usual name. The full claim
     // goes in blob1 because Analytics Engine indexes are limited to 96 bytes.
     let source: string;
     let identity: string;
-    if (webBotAuthClaim) {
-      source = "web-bot-auth-claim";
-      identity = matchedBot || webBotAuthClaim.slice(0, 96);
+    if (signatureHeaders.length) {
+      source =
+        signatureHeaders.length === 3
+          ? "web-bot-auth-claim"
+          : "http-signature-headers";
+      identity = matchedBot || claim.slice(0, 96) || "unknown-signature-client";
     } else if (matchedBot) {
       source = "ua-match";
       identity = matchedBot;
@@ -157,7 +160,7 @@ export function logBot(context: { request: Request; env: BotEnv }): void {
 
     dataset.writeDataPoint({
       blobs: [
-        webBotAuthClaim, // blob1
+        claim, // blob1
         verified, // blob2
         matchedBot, // blob3
         path, // blob4
@@ -168,6 +171,7 @@ export function logBot(context: { request: Request; env: BotEnv }): void {
         source, // blob9
         wantsMarkdown ? "markdown" : "html", // blob10 (requested mime)
         signedAgent ? "signed-agent" : verified, // blob11 (Cloudflare classification)
+        signatureHeaders.join(", "), // blob12 (header names only)
       ],
       indexes: [identity],
     });
