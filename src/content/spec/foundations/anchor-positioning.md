@@ -7,7 +7,7 @@ status: recommended
 order: 140
 appliesTo: [all]
 relatedSlugs: [popover-api, native-interactive-elements, scroll-driven-animations, container-queries]
-updated: "2026-11-22T00:00:00.000Z"
+updated: "2026-12-11T00:00:00.000Z"
 sources:
   - title: "CSS Anchor Positioning Module Level 1"
     url: "https://drafts.csswg.org/css-anchor-position-1/"
@@ -69,13 +69,13 @@ Use it to position non-blocking UI relative to its trigger. Treat it as progress
 }
 ```
 
-`position-try-fallbacks` lists alternatives the browser tries in order until the element fits. `position-visibility: anchor-visible` hides the element when its anchor scrolls out of view, so a detached tooltip does not linger. It is the property's initial value in the specification, so you rarely need to write it. If you do, note that it was spelled `anchors-visible` until the specification renamed it in 2026: Chrome 157 and Safari 27 accept the new spelling, Firefox so far only the old one, and all three still accept the old one as a legacy alias.
+`position-try-fallbacks` lists alternatives the browser tries in order until the element fits. `position-visibility: anchor-visible` hides the element when its anchor scrolls out of view, so a detached tooltip does not linger. It is the property's initial value in the specification, so you rarely need to write it. If you do, note that it was spelled `anchors-visible` until the specification renamed it in 2026: Chrome 157, Safari 27 and Firefox 162 accept the new spelling, and all three still accept the old one as a legacy alias.
 
 ## Common mistakes
 
 - **Forgetting to position the element.** `position-anchor` and `anchor()` only apply to an element with `position: absolute` or `fixed`. Without it, nothing moves.
 - **No fallbacks.** An anchored element with a single fixed side will overflow the viewport near screen edges. Provide `position-try-fallbacks`.
-- **Making it the only mechanism.** Until anchor positioning is universally available, keep a usable static fallback for browsers without support rather than leaving the overlay unpositioned.
+- **Making it the only mechanism.** Anchor positioning only became Baseline in December 2026, so browsers released before then are still in use. Keep a usable static fallback for them rather than leaving the overlay unpositioned.
 - **Anchoring across documents.** Anchor and anchored element must be in the same document and not separated by certain layout containers — check the association actually resolves.
 
 ## Verification
@@ -83,4 +83,4 @@ Use it to position non-blocking UI relative to its trigger. Treat it as progress
 - `@supports (anchor-name: --x)` gates the enhancement; confirm the fallback layout is acceptable on its own.
 - In DevTools, inspect the anchored element and confirm its inset values resolve against the anchor.
 - Scroll and resize the viewport: the element should follow its anchor and flip via fallbacks rather than clipping.
-- Support: the core of anchor positioning (`anchor-name`, `anchor()`, `position-area`, `@position-try`) has shipped in every engine since Firefox 147 (13 January 2026), after Chrome 125 and Safari 26. It is not yet Baseline: as of November 2026 the feature is still listed as limited availability, because Firefox has not shipped the renamed `position-visibility` values. Keep the fallback.
+- Support: Baseline newly available since 8 December 2026, when Firefox 162 shipped the renamed `position-visibility` values, after Safari 27 (September 2026) and Chrome 157 (November 2026). The core (`anchor-name`, `anchor()`, `position-area`, `@position-try`) has been in every engine since Firefox 147 (13 January 2026), after Chrome 125 and Safari 26. Newly available is not widely available: keep the fallback.

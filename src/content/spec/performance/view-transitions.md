@@ -7,7 +7,7 @@ status: optional
 order: 105
 appliesTo: [all]
 relatedSlugs: [speculation-rules, core-web-vitals, critical-css]
-updated: "2026-07-06T00:00:00.000Z"
+updated: "2026-12-11T00:00:00.000Z"
 sources:
   - title: "MDN — View Transition API"
     url: "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API"
@@ -129,6 +129,6 @@ The same name on both old and new DOM signals "this is the same conceptual eleme
 ## Verification
 
 - DevTools → Animations panel. Records every view transition with timing.
-- `caniuse.com/view-transitions` — current browser support matrix. Same-document is broadly available; cross-document still rolling out (Chromium first, WebKit shipping, Gecko in progress).
+- Support: same-document transitions are Baseline newly available since 14 October 2025 (Firefox 144, after Chrome 111 and Safari 18). Cross-document transitions are Baseline newly available since 8 December 2026 (Firefox 162, after Chrome 126 and Safari 18.2). Neither is widely available yet, so older browsers simply navigate without the animation.
 - Toggle `prefers-reduced-motion: reduce` in DevTools → Rendering. The transition must disappear, not just shorten.
 - Run a Lighthouse audit on the destination page — adding view transitions must not regress LCP or INP. If it does, your animation is too long or too expensive.
