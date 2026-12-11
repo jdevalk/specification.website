@@ -2,7 +2,7 @@ import { matchBotName } from "./bot-detect";
 
 const PREVIEW_CLIENTS: ReadonlyArray<readonly [string, RegExp]> = [
   ["Slack", /\bSlackbot-LinkExpanding\b/i],
-  ["Facebook / Messenger / Instagram", /\bfacebookexternalhit\b/i],
+  ["Meta (shared link previews)", /\bfacebookexternalhit\b/i],
   ["LinkedIn", /\bLinkedInBot\b/i],
   ["WhatsApp", /^WhatsApp\//i],
   ["Telegram", /\bTelegramBot\b/i],

@@ -93,7 +93,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
 
   const queries: Record<string, string> = {
     traffic_sources: `
-      SELECT blob1 AS kind, blob2 AS source, SUM(_sample_interval) AS count
+      SELECT blob1 AS kind,
+        if(blob2 = 'Facebook / Messenger / Instagram', 'Meta (shared link previews)', blob2) AS source,
+        SUM(_sample_interval) AS count
       FROM ${TRAFFIC}
       WHERE timestamp > NOW() - INTERVAL '${filters.trafficDays}' DAY
       GROUP BY kind, source ORDER BY count DESC
