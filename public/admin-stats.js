@@ -1,6 +1,10 @@
 // Dashboard interaction for /admin/stats — extracted from the inline page
 // because the site's CSP disallows inline scripts (see public/_headers).
 
+document.querySelectorAll("form.filter-row").forEach((form) => {
+  form.addEventListener("change", () => form.requestSubmit());
+});
+
 // Tab groups: clicking a .tab toggles .active and shows its data-tab pane.
 document.querySelectorAll(".tabs").forEach((group) => {
   const buttons = group.querySelectorAll(".tab");

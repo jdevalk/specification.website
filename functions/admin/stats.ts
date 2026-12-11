@@ -21,7 +21,7 @@ const REPORT = "sw_report_log";
 // render); scripts/check-integrity.mjs verifies it matches public/admin-stats.js
 // on every build.
 const ADMIN_STATS_SRI =
-  "sha384-XUWxtbHAb/brkCdgXgjE9OLsRhBFCUFd5U2oRGnojav+W3oVhEbH80w/ji0pEn44";
+  "sha384-jdUElbvB0rZ3J3LGxvnojnfKRZgGdqSGUjlInU1S/KIamh0MAZdkkz9e2w561wxJ";
 
 /** Cache-busting slice of an SRI hash; mirrors hashVersion() in src/lib/integrity.ts. */
 function hashVersion(integrity: string): string {
@@ -36,6 +36,7 @@ const HISTORY_DAYS = [7, 30, 90] as const;
 interface DashboardFilters {
   markdownOnly: boolean;
   days: number;
+  trafficDays: number;
   section: "crawlers" | "mcp" | "traffic";
 }
 
@@ -81,6 +82,9 @@ export const onRequest: PagesFunction<Env> = async (context) => {
   const section = params.get("section");
   const requestedDays = Number(params.get("days"));
   const filters: DashboardFilters = {
+    trafficDays:
+      HISTORY_DAYS.find((days) => days === Number(params.get("trafficDays"))) ??
+      7,
     markdownOnly: params.get("format") === "markdown",
     days: HISTORY_DAYS.find((days) => days === requestedDays) ?? 30,
     section: section === "mcp" || section === "traffic" ? section : "crawlers",
@@ -91,13 +95,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
     traffic_sources: `
       SELECT blob1 AS kind, blob2 AS source, SUM(_sample_interval) AS count
       FROM ${TRAFFIC}
-      WHERE timestamp > NOW() - INTERVAL '7' DAY
+      WHERE timestamp > NOW() - INTERVAL '${filters.trafficDays}' DAY
       GROUP BY kind, source ORDER BY count DESC
     `,
     traffic_automated: `
       SELECT blob3 AS product, SUM(_sample_interval) AS count
       FROM ${TRAFFIC}
-      WHERE timestamp > NOW() - INTERVAL '7' DAY
+      WHERE timestamp > NOW() - INTERVAL '${filters.trafficDays}' DAY
         AND blob2 = 'Other automated client'
       GROUP BY product ORDER BY count DESC LIMIT 100
     `,
@@ -810,7 +814,17 @@ function renderDashboard(
   </div>
 
   <div id="section-traffic" class="tab-pane"${filters.section === "traffic" ? "" : " hidden"}>
-    <h2>Traffic sources — last 7d</h2>
+    <form class="filter-row" method="get" action="/admin/stats">
+      <input type="hidden" name="section" value="traffic">
+      <input type="hidden" name="format" value="${filters.markdownOnly ? "markdown" : "all"}">
+      <input type="hidden" name="days" value="${filters.days}">
+      <label for="traffic-days">Reporting period</label>
+      <select id="traffic-days" name="trafficDays">
+        ${HISTORY_DAYS.map((days) => `<option value="${days}"${filters.trafficDays === days ? " selected" : ""}>Last ${days} days</option>`).join("")}
+      </select>
+      <noscript><button type="submit" class="tab">Apply</button></noscript>
+    </form>
+    <h2>Traffic sources — last ${filters.trafficDays} days</h2>
     <p class="sub">Counts are successful HTML requests observed by the site. Landing requests exclude known automation and identifiable internal navigation.</p>
     ${
       errors.traffic_sources
@@ -860,7 +874,7 @@ function renderDashboard(
 
   <div id="section-crawlers" class="tab-pane"${filters.section === "crawlers" ? "" : " hidden"}>
     <form class="filter-row" method="get" action="/admin/stats">
-      <label for="crawler-format">Requests</label>
+      <label for="crawler-format">Content type</label>
       <select id="crawler-format" name="format">
         <option value="all"${filters.markdownOnly ? "" : " selected"}>All requests</option>
         <option value="markdown"${filters.markdownOnly ? " selected" : ""}>Markdown only</option>
@@ -869,7 +883,8 @@ function renderDashboard(
       <select id="crawler-days" name="days">
         ${HISTORY_DAYS.map((days) => `<option value="${days}"${filters.days === days ? " selected" : ""}>Last ${days} days</option>`).join("")}
       </select>
-      <button type="submit" class="tab">Apply</button>
+      <input type="hidden" name="trafficDays" value="${filters.trafficDays}">
+      <noscript><button type="submit" class="tab">Apply</button></noscript>
     </form>
     <p class="sub">${filters.markdownOnly ? "Showing Markdown requests across all crawler charts and tables: .md URLs or requests accepting text/markdown." : "Showing all logged crawler requests."}</p>
     <div class="stats-row">
@@ -967,7 +982,8 @@ function renderDashboard(
       <select id="mcp-days" name="days">
         ${HISTORY_DAYS.map((days) => `<option value="${days}"${filters.days === days ? " selected" : ""}>Last ${days} days</option>`).join("")}
       </select>
-      <button type="submit" class="tab">Apply</button>
+      <input type="hidden" name="trafficDays" value="${filters.trafficDays}">
+      <noscript><button type="submit" class="tab">Apply</button></noscript>
     </form>
     <div class="stats-row">
       ${statCard("Calls 24h", sumCounts(results.mcp_hourly))}
