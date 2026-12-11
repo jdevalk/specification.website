@@ -119,6 +119,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       WHERE timestamp >= toStartOfDay(NOW()) - INTERVAL '${filters.days - 1}' DAY ${agentFilter}
       GROUP BY day ORDER BY day ASC
     `,
+    agent_totals: `
+      SELECT SUM(_sample_interval) AS count,
+        SUM(if(timestamp > NOW() - INTERVAL '1' DAY, _sample_interval, 0)) AS recent, index1 AS bot
+      FROM ${AGENT}
+      WHERE timestamp > NOW() - INTERVAL '7' DAY ${agentFilter}
+      GROUP BY bot
+    `,
     agent_top24h: `
       SELECT index1 AS bot, ${AGENT_MIME} AS mime, SUM(_sample_interval) AS count
       FROM ${AGENT}
@@ -632,6 +639,7 @@ function renderDashboard(
       ? ""
       : `<div class="errors"><h3>Query errors</h3><p class="errors-note">A "table not found" error is expected until the matching dataset has received its first write.</p><pre>${esc(JSON.stringify(errors, null, 2))}</pre></div>`;
 
+  const crawlerTotals = rowsOrEmpty(results.agent_totals);
   const crawlerBots = new Set(
     rowsOrEmpty(results.agent_topPaths)
       .map((r) => String(r.bot || ""))
@@ -888,9 +896,12 @@ function renderDashboard(
     </form>
     <p class="sub">${filters.markdownOnly ? "Showing Markdown requests across all crawler charts and tables: .md URLs or requests accepting text/markdown." : "Showing all logged crawler requests."}</p>
     <div class="stats-row">
-      ${statCard("Crawls 24h", sumCounts(results.agent_top24h))}
-      ${statCard("Crawls 7d", sumCounts(results.agent_top7d))}
-      ${statCard("Distinct bots 7d", new Set(rowsOrEmpty(results.agent_top7d).map((r) => r.bot)).size)}
+      ${statCard(
+        "Crawls 24h",
+        crawlerTotals.reduce((total, row) => total + Number(row.recent), 0),
+      )}
+      ${statCard("Crawls 7d", sumCounts(results.agent_totals))}
+      ${statCard("Distinct bots 7d", crawlerTotals.length)}
     </div>
 
     <h2>Requests per day — last ${filters.days} days${filters.markdownOnly ? " · Markdown only" : ""}</h2>
