@@ -172,8 +172,10 @@ const updated = "2026-10-15";
         <li>
           <strong>Traffic sources:</strong> for successful HTML requests, we
           record a fixed source label inferred from the request, such as Google
-          Search or Slack link preview. This dataset stores no IP addresses,
-          referrer URLs, requested paths, or raw User-Agent strings.
+          Search or Slack link preview. For other automated clients we also
+          record the matching product name and numeric version from the
+          User-Agent. This dataset stores no IP addresses, referrer URLs,
+          requested paths, or raw User-Agent strings.
         </li>
         <li>
           <strong>Crawler / AI-agent traffic:</strong> when a request matches a

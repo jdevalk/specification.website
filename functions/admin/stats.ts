@@ -94,6 +94,13 @@ export const onRequest: PagesFunction<Env> = async (context) => {
       WHERE timestamp > NOW() - INTERVAL '7' DAY
       GROUP BY kind, source ORDER BY count DESC
     `,
+    traffic_automated: `
+      SELECT blob3 AS product, SUM(_sample_interval) AS count
+      FROM ${TRAFFIC}
+      WHERE timestamp > NOW() - INTERVAL '7' DAY
+        AND blob2 = 'Other automated client'
+      GROUP BY product ORDER BY count DESC LIMIT 100
+    `,
     // --- Crawlers ---------------------------------------------------------
     agent_hourly: `
       SELECT toStartOfHour(timestamp) AS hour, index1 AS bot, SUM(_sample_interval) AS count
@@ -810,6 +817,21 @@ function renderDashboard(
           trafficSources.filter((row) => row.kind === "crawler"),
           trafficCountColumns,
         )}
+
+        <h2>Other automated client by User-Agent</h2>
+        <p class="sub">Top 100 self-reported product names and versions. Earlier requests appear as “Unrecorded”.</p>
+        ${
+          errors.traffic_automated
+            ? '<p class="empty">User-Agent breakdown could not be loaded.</p>'
+            : renderTable(
+                ["product", "count"],
+                rowsOrEmpty(results.traffic_automated).map((row) => ({
+                  ...row,
+                  product: row.product || "Unrecorded",
+                })),
+                trafficCountColumns,
+              )
+        }
       `
     }
   </div>

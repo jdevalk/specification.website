@@ -50,6 +50,7 @@ const OTHER_SEARCH_HOSTS = new Map([
 type TrafficSource = {
   kind: "landing" | "preview" | "crawler";
   source: string;
+  product?: string;
 };
 
 function parseReferrer(value: string | null): URL | null {
@@ -113,8 +114,25 @@ export function classifyTrafficSource(
   if (headers.get("signature-agent")?.trim()) {
     return { kind: "crawler", source: "Signature-Agent claim" };
   }
-  if (/\b(?:[a-z]+bot|crawler|spider|curl|wget|uptimerobot)\b/i.test(ua)) {
-    return { kind: "crawler", source: "Other automated client" };
+  const automated =
+    /\b(?:[a-z]+bot|crawler|spider|curl|wget|uptimerobot)\b/i.exec(ua);
+  if (automated) {
+    // Keep the identifying product (including names like example-crawler)
+    // and numeric version, dropping browser details, URLs and comments.
+    const prefix =
+      ua
+        .slice(0, automated.index)
+        .slice(-64)
+        .match(/[a-z][a-z0-9-]*-$/i)?.[0] ?? "";
+    const version =
+      ua
+        .slice(automated.index + automated[0].length)
+        .match(/^\/\d+(?:\.\d+)*/)?.[0] ?? "";
+    return {
+      kind: "crawler",
+      source: "Other automated client",
+      product: (prefix + automated[0] + version).slice(0, 96),
+    };
   }
 
   const destination = headers.get("sec-fetch-dest");
@@ -155,10 +173,9 @@ export function logTrafficSource(
   try {
     const traffic = classifyTrafficSource(request, response);
     if (traffic) {
-      // Only fixed labels leave the request handler.
       dataset.writeDataPoint({
         indexes: [`${traffic.kind}:${traffic.source}`],
-        blobs: [traffic.kind, traffic.source],
+        blobs: [traffic.kind, traffic.source, traffic.product ?? ""],
       });
     }
   } catch {
