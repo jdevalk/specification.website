@@ -670,6 +670,8 @@ function renderDashboard(
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
   <title>Site statistics · The Website Specification</title>
+  <script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.createElement("meta");m.name="theme-color";m.id="theme-color-meta";m.content=t==="dark"?"#0e0e13":"#15803d";document.head.appendChild(m)}catch(e){}})();</script>
+  <script src="/theme-toggle.js" defer integrity="sha384-g3Tyri38WB7taCWP0tLpgW4HCLdo1EoPNu6tO0eDX2GytYHQVFIrZaJLmfAAjt5G" crossorigin="anonymous"></script>
   <style>
     @font-face { font-family:Archivo; src:url(/fonts/archivo-extrabold.ttf); font-weight:800; font-display:swap }
     :root { --ink:#142d27; --muted:#546961; --line:#dce5df; --green:#126838; --paper:#fff; }
@@ -769,12 +771,32 @@ function renderDashboard(
     .errors h3 { margin:0 0 .25rem; font-size:.9rem; }
     .errors-note { color:#caa; font-size:.75rem; margin:0 0 .5rem; }
     .errors pre { white-space:pre-wrap; word-break:break-word; font-size:.72rem; color:#fbb; margin:0; }
+    .theme-switch { border:1px solid var(--line); background:var(--paper); color:var(--ink); padding:8px 14px; border-radius:9px; font:inherit; cursor:pointer }
+    header span { margin-left:auto }
+    .theme-switch::after { content:"Dark mode" }
+    [data-theme="dark"] .theme-switch::after { content:"Light mode" }
+    :root[data-theme="dark"] { color-scheme:dark; --ink:#e7f2ec; --muted:#aec1b9; --line:#31433d; --paper:#16241f; --green:#77dda2 }
+    [data-theme="dark"] body { background:#0d1714 }
+    [data-theme="dark"] :is(.filter-row input,.filter-row select) { background-color:var(--paper); border-color:var(--line) }
+    [data-theme="dark"] :is(.section-nav,td,.empty) { border-color:var(--line) }
+    [data-theme="dark"] :is(th,.bar,.tab:hover,tr:hover td) { background:#20362e; color:var(--ink) }
+    [data-theme="dark"] :is(.path,.args) { color:#b5d8c6 }
+    [data-theme="dark"] :is(.filter-row button,.panel-head .tab.active) { background:#17653f; color:white }
+    [data-theme="dark"] .line-chart text { fill:var(--muted) }
+    [data-theme="dark"] .line-chart line { stroke:var(--line) }
+    [data-theme="dark"] .line-chart polyline { stroke:var(--green) }
+    [data-theme="dark"] .line-chart :is(circle,polygon) { fill:var(--green) }
+    @media(max-width:600px) {
+      header span { order:3; width:100%; margin:0 }
+      .theme-switch { padding:6px 8px; font-size:13px }
+    }
   </style>
 </head>
 <body>
   <header>
     <a href="/"><img src="/favicon.svg" width="32" height="32" alt="">The Website Specification</a>
     <span>UTC · Counts adjusted for sampling</span>
+    <button class="theme-switch" type="button" data-theme-toggle role="switch" aria-checked="false" aria-label="Dark mode"></button>
   </header>
   <h1>Site statistics</h1>
 
