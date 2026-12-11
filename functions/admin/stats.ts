@@ -690,6 +690,17 @@ function renderDashboard(
     .filter-row label:not(:first-child) { margin-left:10px }
     .filter-row input,.filter-row select,.filter-row button { padding:9px 14px; border-radius:8px; min-height:40px; max-width:100%; font:inherit }
     .filter-row input,.filter-row select { background:white; border:1px solid #c7d4ca; color:inherit }
+    .filter-row select {
+      appearance:none;
+      padding-right:38px;
+      background-image:linear-gradient(45deg,transparent 38%,currentColor 38% 62%,transparent 62%),linear-gradient(135deg,transparent 38%,currentColor 38% 62%,transparent 62%);
+      background-position:right 19px center,right 14px center;
+      background-size:5px 5px;
+      background-repeat:no-repeat;
+    }
+    @media(forced-colors:active) {
+      .filter-row select { appearance:auto; background-image:none; padding-right:14px }
+    }
     .filter-row button:hover { background:#084c29 }
     .stats-row,.cols { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
     .cols { grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:26px }
