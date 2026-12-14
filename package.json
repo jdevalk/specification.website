@@ -41,7 +41,7 @@
   "dependencies": {
     "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
-    "@google-cloud/bigquery": "^9.6.1",
+    "@google-cloud/bigquery": "^9.7.1",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.14",
     "dompurify": "^3.5.1",
