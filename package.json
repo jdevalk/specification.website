@@ -39,7 +39,7 @@
     "test:webmcp": "node --test scripts/test-webmcp.mjs"
   },
   "dependencies": {
-    "@astrojs/mdx": "^8.1.6",
+    "@astrojs/mdx": "^8.2.0",
     "@astrojs/rss": "^4.0.20",
     "@google-cloud/bigquery": "^9.6.1",
     "@tailwindcss/vite": "^4.3.5",
