@@ -7,7 +7,7 @@ status: recommended
 order: 130
 appliesTo: [all]
 relatedSlugs: [semantic-html, aria-usage, keyboard-navigation, focus-indicators, anchor-positioning, invoker-commands, customizable-select, dialog-element]
-updated: "2026-11-13T00:00:00.000Z"
+updated: "2026-12-15T00:00:00.000Z"
 sources:
   - title: "HTML Standard — Popover"
     url: "https://html.spec.whatwg.org/multipage/popover.html"
@@ -43,7 +43,7 @@ The Popover API turns any element into a top-layer overlay using three HTML attr
 </div>
 ```
 
-The `auto` value gives you light-dismiss (click outside to close) and auto-close on Escape. `manual` requires an explicit dismiss control. `hint` is for tooltip-style transient overlays that close when another `hint` opens.
+The `auto` value gives you light-dismiss (click outside to close) and auto-close on Escape. `manual` requires an explicit dismiss control. `hint` is for tooltip-style transient overlays: opening one closes other hints but leaves an open `auto` popover alone, so a tooltip does not close the menu it explains.
 
 CSS hooks: `:popover-open` matches an open popover, `::backdrop` styles the layer behind it, and [CSS **Anchor Positioning**](/spec/foundations/anchor-positioning/) (`position-anchor`, `anchor()`) can position a popover relative to its trigger where supported.
 
@@ -56,7 +56,7 @@ CSS hooks: `:popover-open` matches an open popover, `::backdrop` styles the laye
 
 ## How to implement
 
-Use `popover` (`auto`) for menus, share sheets, command palettes, and any overlay where clicking outside should dismiss. Use `popover="manual"` only when you have an explicit close affordance and a reason the user shouldn't dismiss by clicking away. Use `hint` for tooltips.
+Use `popover` (`auto`) for menus, share sheets, command palettes, and any overlay where clicking outside should dismiss. Use `popover="manual"` only when you have an explicit close affordance and a reason the user shouldn't dismiss by clicking away. Use `hint` for tooltips, with a fallback in mind: a browser that does not know the value treats it as `manual`, so the tooltip opens but neither Escape nor an outside click closes it. Close it from the same script that opened it.
 
 ```html
 <button popovertarget="share">Share</button>
@@ -87,4 +87,4 @@ For programmatic control, the element exposes `showPopover()`, `hidePopover()`, 
 - DevTools accessibility tree shows the popover as an exposed overlay tied to its trigger.
 - Pressing Escape closes an `auto` popover; clicking outside dismisses it; focus returns to the trigger.
 - The popover renders above every transformed and `overflow: hidden` ancestor — proof it is in the top layer.
-- Support: the `popover` attribute has shipped in every engine since Firefox 125 (April 2024), after Chrome 114 and Safari 17, and has been Baseline newly available since January 2025. Check `caniuse.com/mdn-html_global_attributes_popover` for the current picture.
+- Support: the `popover` attribute has shipped in every engine since Firefox 125 (April 2024), after Chrome 114 and Safari 17, and has been Baseline newly available since January 2025. The `hint` value is newer: Chrome and Edge 151 and Firefox 153 shipped its current behaviour in July 2026, and Safari 27.3 followed on 14 December 2026. Check `caniuse.com/mdn-html_global_attributes_popover` for the current picture.

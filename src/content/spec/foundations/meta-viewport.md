@@ -7,7 +7,7 @@ status: required
 order: 40
 appliesTo: [all]
 relatedSlugs: [doctype, meta-charset, theme-color, dynamic-viewport-units, mobile-form-inputs]
-updated: "2026-09-22T00:00:00.000Z"
+updated: "2026-12-15T00:00:00.000Z"
 sources:
   - title: "MDN — Viewport meta tag"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport"
@@ -54,7 +54,7 @@ That is it. Do not add anything else unless you have a specific reason.
 You may occasionally see additional keys:
 
 - `viewport-fit=cover` — lets the page draw edge to edge, into the rounded corners and notch/Dynamic Island area. Add it only together with the `env()` handling below.
-- `interactive-widget=resizes-content` — controls how the on-screen keyboard interacts with the viewport.
+- `interactive-widget` — controls what resizes when the on-screen keyboard opens. The default, `resizes-visual`, leaves the layout alone and lets the keyboard cover the bottom of it. `resizes-content` shrinks the layout instead, which keeps a fixed bottom bar, such as a chat input, above the keyboard. Chrome for Android has supported it since version 108 (November 2022), Firefox for Android since 133 (November 2024), and Safari since 27.3 (14 December 2026). Desktop Chrome and Firefox ignore it.
 
 What you must **never** do is disable user zooming:
 
