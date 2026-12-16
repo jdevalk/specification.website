@@ -7,7 +7,7 @@ status: optional
 order: 140
 appliesTo: [all]
 relatedSlugs: [compression, cache-control, http3]
-updated: "2026-06-10T00:00:00.000Z"
+updated: "2026-12-16T00:00:00.000Z"
 sources:
   - title: "RFC 9842 — Compression Dictionary Transport"
     url: "https://www.rfc-editor.org/rfc/rfc9842.html"
@@ -69,4 +69,4 @@ Most deploys change a few lines in a large bundle. Against the previous build as
 
 - `curl -H "Accept-Encoding: dcb, dcz, br" -H "Available-Dictionary: :<hash>:" -I https://example.com/app.js` — check for `Content-Encoding: dcb`.
 - DevTools → Network → response headers: look for `Use-As-Dictionary` on the seed response and `dcb`/`dcz` on the follow-up.
-- Browser support is still limited (Chromium-led); confirm your real audience benefits before investing in dedicated dictionaries.
+- Support is not Baseline: Chrome and Edge have shipped it since version 130 (October 2024) and Firefox since 161 (November 2026), but Safari has not as of December 2026. Safari visitors simply get the ordinary `br` or `gzip` response, so check your audience mix before investing in dedicated dictionaries.
