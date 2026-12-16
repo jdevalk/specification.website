@@ -7,7 +7,7 @@ status: recommended
 order: 90
 appliesTo: [all]
 relatedSlugs: [content-security-policy, https-tls, x-content-type-options, trusted-types, reporting-endpoints, digest-fields]
-updated: "2026-07-02T00:00:00.000Z"
+updated: "2026-12-16T00:00:00.000Z"
 sources:
   - title: "Subresource Integrity (W3C Working Draft)"
     url: "https://www.w3.org/TR/SRI/"
@@ -75,7 +75,7 @@ Integrity-Policy: blocked-destinations=(script)
 Integrity-Policy-Report-Only: blocked-destinations=(script), endpoints=(integrity-endpoint)
 ```
 
-Start in report-only mode. `Integrity-Policy-Report-Only` enforces nothing but sends an `IntegrityViolationReport` to a named [Reporting API](/spec/security/reporting-endpoints/) endpoint for every resource that _would_ be blocked, so you can find un-hashed scripts before you turn enforcement on. The header is supported across Chromium, Firefox, and Safari, though Firefox currently logs violations to the console rather than delivering them to the endpoint.
+Start in report-only mode. `Integrity-Policy-Report-Only` enforces nothing but sends an `IntegrityViolationReport` to a named [Reporting API](/spec/security/reporting-endpoints/) endpoint for every resource that _would_ be blocked, so you can find un-hashed scripts before you turn enforcement on. Script blocking works in Chrome and Edge since version 138, Firefox since 145 and Safari since 26. Firefox has delivered reports to the endpoint since version 149 (March 2026); before that it only logged violations to the console. Safari does not deliver reports at all, so report-only mode there tells you nothing. One more Safari gap remains as of December 2026: it blocks module scripts even when an import map supplies their `integrity` metadata, so test module-heavy pages there before you enforce.
 
 This site ships `Integrity-Policy-Report-Only: blocked-destinations=(script)` (see its `_headers`) as a regression tripwire: every first-party script carries integrity — computed at build time — so a clean report stream is the signal that enforcing `Integrity-Policy` is safe. Because a script served from a mutable third-party URL cannot be pinned, the analytics loader here is self-hosted as a frozen, hashed copy (refreshed daily) rather than loaded live; anything you truly cannot pin must be dropped before you enforce.
 
