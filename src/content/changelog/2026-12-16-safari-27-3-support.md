@@ -1,6 +1,6 @@
 ---
 title: "Safari 27.3 completes support for closedby, hint popovers and interactive-widget"
-date: "2026-12-15"
+date: "2026-12-16"
 type: changed
 relatedSlugs: [dialog-element, popover-api, meta-viewport, color-scheme]
 ---
