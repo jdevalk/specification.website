@@ -1,6 +1,6 @@
 ---
 title: "Global Privacy Control arrives in Safari and Chrome"
-date: "2026-12-15"
+date: "2026-12-16"
 type: changed
 relatedSlugs: [global-privacy-control]
 ---
