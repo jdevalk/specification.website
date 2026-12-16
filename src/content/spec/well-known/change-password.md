@@ -6,7 +6,7 @@ summary: "A standard redirect endpoint that points password managers and users a
 status: optional
 order: 20
 appliesTo: [all]
-relatedSlugs: [well-known-overview, webauthn]
+relatedSlugs: [well-known-overview, webauthn, passkey-endpoints]
 updated: "2026-07-09T00:00:00.000Z"
 sources:
   - title: "A Well-Known URL for Changing Passwords"
