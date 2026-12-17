@@ -13,7 +13,7 @@ sources:
     url: "https://ansinfo.ai/docs/"
     publisher: "Agent Name Service (Linux Foundation)"
   - title: "ANS-6 — Agent authentication"
-    url: "https://github.com/agentnameservice/ans-spec/blob/main/spec/ans-6-agent-authentication.md"
+    url: "https://github.com/agentnameservice/ans-spec/blob/spec-v0.1/spec/ans-6-agent-authentication.md"
     publisher: "Agent Name Service (Linux Foundation)"
   - title: "draft-narajala-courtney-ansv2 — Agent Name Service v2 (ANS): A Domain-Anchored Identity Layer for Autonomous AI Agents"
     url: "https://datatracker.ietf.org/doc/draft-narajala-courtney-ansv2/"
