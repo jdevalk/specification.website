@@ -7,7 +7,7 @@ status: optional
 order: 42
 appliesTo: [all]
 relatedSlugs: [robots-for-ai-crawlers, robots-txt, tdmrep, agent-readiness-overview, web-bot-auth]
-updated: "2026-11-02T00:00:00.000Z"
+updated: "2026-12-17T00:00:00.000Z"
 sources:
   - title: "IETF AI Preferences WG (aipref) — drafts"
     url: "https://datatracker.ietf.org/wg/aipref/documents/"
@@ -51,9 +51,11 @@ This is **not yet a settled standard**. The work is split across two efforts:
 - The **IETF AI Preferences working group ([aipref](https://datatracker.ietf.org/wg/aipref/documents/))** is defining both the vocabulary and the mechanism that attaches it to content.
 - The **IAB Tech Lab Content Signals project** has published a parallel specification aimed at industry adoption.
 
-Both IETF documents are currently active. [draft-ietf-aipref-vocab](https://datatracker.ietf.org/doc/draft-ietf-aipref-vocab/) reached revision 08 on 14 September 2026; [draft-ietf-aipref-attach](https://datatracker.ietf.org/doc/draft-ietf-aipref-attach/), which defines how a preference binds to content over HTTP, lapsed in mid-2026 and was reposted as revision 05 on 19 August 2026. Neither has been handed to the IESG, so neither is near publication as an RFC.
+Both IETF documents are currently active. [draft-ietf-aipref-vocab](https://datatracker.ietf.org/doc/draft-ietf-aipref-vocab/) reached revision 09 on 14 December 2026; [draft-ietf-aipref-attach](https://datatracker.ietf.org/doc/draft-ietf-aipref-attach/), which defines how a preference binds to content over HTTP, lapsed in mid-2026 and was reposted as revision 05 on 19 August 2026. Neither has been handed to the IESG, so neither is near publication as an RFC.
 
 The part worth knowing is that **the IETF vocabulary does not use the names you put in `robots.txt`.** The draft labels its three usage categories `train-ai`, `ai-use` and `search`; the directive that validators and [Cloudflare's published policy](https://contentsignals.org/) actually read spells the first two `ai-train` and `ai-input`. So the line you can deploy today rests on the IAB Tech Lab specification and on validator convention, and the two vocabularies will have to converge before an RFC lands.
+
+**The meanings differ too, not only the names.** Revision 09 takes "user-chosen input" out of `ai-use`: when a person uploads a page to an assistant, or points it at a specific URL, the preference does not apply. The draft is also explicit that preferences say nothing about how content is obtained, which stays the job of `Disallow`. So under the IETF definition, a "no" to AI use would cover an assistant that picks your page to ground an answer, but not one whose user pasted in the link.
 
 That is not a reason to avoid it, but it is a concrete reason to expect the syntax to move. Treat Content Signals as recommended-to-experiment-with, not as a finalised standard. The directive will be ignored by every crawler that does not yet parse it — which today is most of them.
 
