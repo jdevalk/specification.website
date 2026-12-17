@@ -46,11 +46,12 @@ async function execute({ query }, { signal } = {}) {
   return res.text();
 }
 
-const legacy = document.modelContext ?? navigator.modelContext;
-if (window.toolManager?.registerTool) {
+const legacy = [document.modelContext, navigator.modelContext]
+  .find((context) => typeof context?.registerTool === 'function');
+if (typeof window.toolManager?.registerTool === 'function') {
   // Current draft
   await window.toolManager.registerTool({ name, naturalLanguageProperties: forModel, execute });
-} else if (legacy?.registerTool) {
+} else if (legacy) {
   // Origin-trial shape
   await legacy.registerTool({ name, ...forModel, execute });
 }
@@ -91,7 +92,7 @@ Treat WebMCP as `optional`, because the API is still changing. Chrome's [Decembe
 
 ## Verification
 
-- In a console on a supporting browser, `window.toolManager?.registerTool ?? document.modelContext?.registerTool` returns a function.
+- In a console on a browser that supports tool registration, `[window.toolManager, document.modelContext, navigator.modelContext].some((context) => typeof context?.registerTool === 'function')` returns `true`.
 - On a browser *without* the API, the network panel shows no request for the tool bundle at all — not a request whose script returns early.
 - The browser's agent UI lists your registered tools by name and description.
 - Calling a registered tool from a test agent returns a JSON-serialisable result. The tool's `execute()` can resolve a string, object, array, or another JSON-serialisable value; `document.modelContext.executeTool()` returns that value serialised as JSON. An MCP-shaped `{ content: [...] }` envelope is not required.
