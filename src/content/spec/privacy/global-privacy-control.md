@@ -7,7 +7,7 @@ status: recommended
 order: 30
 appliesTo: [all]
 relatedSlugs: [cookie-consent, privacy-policy, analytics-privacy, gpc-json]
-updated: "2026-12-15T00:00:00.000Z"
+updated: "2026-12-18T00:00:00.000Z"
 sources:
   - title: "Global Privacy Control (GPC) — W3C Working Draft"
     url: "https://www.w3.org/TR/gpc/"
@@ -45,6 +45,8 @@ The signal is also about to become much more common. Until late 2026 it came mos
 - **Firefox** has had a GPC setting since version 120 (November 2023).
 - **Safari** 27.3 (14 December 2026) [added one](https://webkit.org/blog/18661/webkit-features-for-safari-27-3/) to its advanced settings.
 - **Chrome** is [rolling one out](https://support.google.com/chrome/answer/18797212), as of December 2026 only to people it judges to live in California.
+
+With those releases the mechanism itself, the `Sec-GPC` header and `navigator.globalPrivacyControl`, has been Baseline newly available since 14 December 2026 (Chrome and Edge 159, Firefox 120, Safari 27.3). That describes what browsers can send, not what they do send: the setting is off by default in all of them, so most requests still arrive without the header.
 
 California is also tightening the rules for sites. [Regulations proposed on 4 December 2026](https://cppa.ca.gov/regulations/oops.html) would name GPC explicitly and require a business to honour the signal before it deploys trackers used to sell or share personal information. They are not final: comments are open until 20 January 2027.
 
