@@ -7,7 +7,7 @@ status: recommended
 order: 130
 appliesTo: [all]
 relatedSlugs: [semantic-html, aria-usage, keyboard-navigation, focus-indicators, anchor-positioning, invoker-commands, customizable-select, dialog-element]
-updated: "2026-12-15T00:00:00.000Z"
+updated: "2026-12-18T00:00:00.000Z"
 sources:
   - title: "HTML Standard — Popover"
     url: "https://html.spec.whatwg.org/multipage/popover.html"
@@ -87,4 +87,4 @@ For programmatic control, the element exposes `showPopover()`, `hidePopover()`, 
 - DevTools accessibility tree shows the popover as an exposed overlay tied to its trigger.
 - Pressing Escape closes an `auto` popover; clicking outside dismisses it; focus returns to the trigger.
 - The popover renders above every transformed and `overflow: hidden` ancestor — proof it is in the top layer.
-- Support: the `popover` attribute has shipped in every engine since Firefox 125 (April 2024), after Chrome 114 and Safari 17, and has been Baseline newly available since January 2025. The `hint` value is newer: Chrome and Edge 151 and Firefox 153 shipped its current behaviour in July 2026, and Safari 27.3 followed on 14 December 2026. Check `caniuse.com/mdn-html_global_attributes_popover` for the current picture.
+- Support: the `popover` attribute has shipped in every engine since Firefox 125 (April 2024), after Chrome 114 and Safari 17, and has been Baseline newly available since January 2025. The `hint` value is newer: Chrome and Edge 151 and Firefox 153 shipped its current behaviour in July 2026, and Safari 27.3 followed on 14 December 2026, which makes `popover="hint"` Baseline newly available from that date. Check `caniuse.com/mdn-html_global_attributes_popover` for the current picture.
