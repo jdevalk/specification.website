@@ -7,7 +7,7 @@ status: recommended
 order: 135
 appliesTo: [all]
 relatedSlugs: [popover-api, invoker-commands, inert-attribute, native-interactive-elements, focus-indicators]
-updated: "2026-12-15T00:00:00.000Z"
+updated: "2026-12-18T00:00:00.000Z"
 sources:
   - title: "HTML Standard — The dialog element"
     url: "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"
@@ -31,7 +31,7 @@ Modal dialogs are where hand-rolled overlays fail hardest and most accessibly: k
 
 - **Choose modal deliberately.** `showModal()` for anything that must be answered before continuing (confirmation, destructive actions, required input); `show()` or a popover for dismissible, non-blocking UI.
 - **Open and close declaratively where you can.** [Invoker commands](/spec/foundations/invoker-commands/) (`commandfor` + `command="show-modal"` / `"close"`) wire buttons to a dialog without script; the browser handles the wiring and the button's expanded state.
-- **Set the dismissal policy with `closedby`.** `closedby="any"` adds backdrop-click light dismiss to Esc; `"closerequest"` keeps platform close requests (Esc, device back) only; `"none"` forces an explicit choice. The attribute has only just become cross-browser: Chrome and Edge 134 shipped it in March 2025, Firefox 141 in July 2025, and Safari 27.3 on 14 December 2026. Older versions ignore it and keep the default, so treat `closedby="any"` as an enhancement and never as the only way out.
+- **Set the dismissal policy with `closedby`.** `closedby="any"` adds backdrop-click light dismiss to Esc; `"closerequest"` keeps platform close requests (Esc, device back) only; `"none"` forces an explicit choice. The attribute has been Baseline newly available since 14 December 2026: Chrome and Edge 134 shipped it in March 2025, Firefox 141 in July 2025, and Safari 27.3 completed the set. Older versions ignore it and keep the default, so treat `closedby="any"` as an enhancement and never as the only way out.
 - **Let focus follow the platform.** On open, focus lands on the first focusable element (or the element with `autofocus`); on close, it returns to the invoker. Do not hand-manage a focus trap around a modal dialog — the inert background ([the inert attribute](/spec/accessibility/inert-attribute/) is the same mechanism, exposed) already constrains it.
 - **Contain the scroll.** A modal blocks interaction with the page, not its scroll chaining: give the dialog's scroll container `overscroll-behavior: contain` so a long dialog does not scroll the page behind it.
 - **Style the backdrop, keep the semantics.** `::backdrop` is the styling hook for the overlay behind a modal dialog. Animating entry and exit is fine — `@starting-style` with `transition-behavior: allow-discrete` covers the top-layer case — provided `prefers-reduced-motion` is respected (see [reduced motion](/spec/accessibility/reduced-motion/)).

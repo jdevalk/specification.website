@@ -7,7 +7,7 @@ status: recommended
 order: 70
 appliesTo: [all]
 relatedSlugs: [preload-prefetch-preconnect, critical-css, core-web-vitals, text-wrap]
-updated: "2026-08-01T00:00:00.000Z"
+updated: "2026-12-18T00:00:00.000Z"
 sources:
   - title: "CSS Fonts Module Level 4"
     url: "https://www.w3.org/TR/css-fonts-4/"
@@ -63,7 +63,7 @@ Fonts can also be heavy. A single weight of a Latin font is ~30KB in WOFF2; a fu
 
 **Use variable fonts when you need multiple weights.** A variable font replaces several weight + style files, but each variable file is itself heavier than a single static weight — a Latin-subsetted Inter variable runs ~80–120KB; a single static Inter weight is ~30KB. Break-even is roughly three weights, or a weight plus its italic. Below that, ship the specific static weights.
 
-**Match metrics to reduce shift.** Use `size-adjust`, `ascent-override`, and `descent-override` on the fallback `@font-face` so the swap doesn't reflow the layout.
+**Match metrics to reduce shift.** Use `size-adjust`, `ascent-override`, `descent-override`, and `line-gap-override` on the fallback `@font-face` so the swap doesn't reflow the layout. The three override descriptors have been Baseline newly available since 14 December 2026: Chrome 87 and Firefox 89 have had them since 2020–2021, but Safari only added them in 27.3, having supported `size-adjust` alone since Safari 17 (September 2023). In older Safari the overrides are ignored, so the fallback matches in width but can still shift vertically when the font swaps.
 
 ## Common mistakes
 
