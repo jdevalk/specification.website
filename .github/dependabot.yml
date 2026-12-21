@@ -48,6 +48,13 @@ updates:
       - dependency-name: "@cloudflare/workers-types"
         update-types: ["version-update:semver-major"]
 
+  - package-ecosystem: npm
+    directory: "/scanner"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+
   - package-ecosystem: github-actions
     directory: "/"
     schedule:

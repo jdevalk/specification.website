@@ -54,10 +54,19 @@ export default [
       "scripts/**/*.{js,mjs}",
       "*.config.{js,mjs,ts}",
       "astro-okf-tarball.mjs",
+      "scanner/**/*.mjs",
     ],
     languageOptions: {
       sourceType: "module",
       globals: globals.node,
+    },
+  },
+
+  // Holds functions that are serialised and run inside the scanned page.
+  {
+    files: ["scanner/src/browser.mjs"],
+    languageOptions: {
+      globals: { ...globals.node, ...globals.browser },
     },
   },
 

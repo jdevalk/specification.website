@@ -60,7 +60,8 @@ The dev server runs on port `31337` by convention (because of course it does).
 2. Copy an existing `.md` file — for example, `src/content/spec/foundations/title.md`.
 3. Fill in the front matter (see schema in [`src/content.config.ts`](src/content.config.ts)). At minimum: `title`, `summary`, `category`, `status`, `order`, and `sources`.
 4. Write the body. Sections: `## What it is`, `## Why it matters`, `## How to implement`, `## Common mistakes`, `## Verification`.
-5. Open a PR.
+5. Decide how the scanner checks it: add an entry for the page in `scanner/src/checks/<category>.mjs`. CI fails without one.
+6. Open a PR.
 
 The build will fail if the schema is invalid — that is intentional.
 
@@ -92,6 +93,10 @@ Every page cites at least one source. The site draws on:
 ## MCP server
 
 A separate Cloudflare Worker in [`mcp/`](mcp/) exposes the spec to MCP-aware agents. See [`mcp/README.md`](mcp/README.md) for tools, the connection config, and how to deploy.
+
+## Scanner
+
+A command-line tool in [`scanner/`](scanner/) checks a live website against the spec, driven by the same content. See [`scanner/README.md`](scanner/README.md).
 
 ## Licence
 

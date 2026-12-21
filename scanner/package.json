@@ -1,0 +1,29 @@
+{
+  "name": "specification-website-scanner",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Checks a live website against every topic in The Website Specification.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.22.3"
+  },
+  "bin": {
+    "spec-scan": "bin/scan.mjs"
+  },
+  "scripts": {
+    "scan": "node bin/scan.mjs",
+    "coverage": "node bin/scan.mjs --coverage",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "axe-core": "^4.14.1",
+    "cheerio": "^1.2.0",
+    "playwright-core": "^1.63.0",
+    "undici": "^8.14.1",
+    "yaml": "^2.9.1"
+  },
+  "overrides": {
+    "css-what": "^8.1.0"
+  }
+}

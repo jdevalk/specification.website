@@ -1,0 +1,62 @@
+# Scan sites against the specification, on demand: Actions → Scan → Run workflow.
+name: Scan
+
+on:
+  workflow_dispatch:
+    inputs:
+      sites:
+        description: URLs, separated by spaces
+        required: true
+        default: https://specification.website
+      pages:
+        description: Pages to look at per site
+        default: "5"
+      fail_on:
+        description: Fail the run on
+        type: choice
+        options: [never, required, recommended]
+        default: never
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        working-directory: scanner
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: scanner/package-lock.json
+
+      - run: npm ci
+
+      # Inputs go through the environment, never into the script text.
+      - name: Scan
+        env:
+          SITES: ${{ inputs.sites }}
+          PAGES: ${{ inputs.pages }}
+          FAIL_ON: ${{ inputs.fail_on }}
+          SPEC_SCAN_BROWSER: /usr/bin/google-chrome
+        run: |
+          printf '%s\n' "$SITES" | tr -s '[:space:]' '\n' > "$RUNNER_TEMP/sites.txt"
+          node bin/scan.mjs --sites "$RUNNER_TEMP/sites.txt" --pages="$PAGES" --fail-on="$FAIL_ON" --out reports
+
+      - name: Summary
+        if: always()
+        run: cat reports/*.md >> "$GITHUB_STEP_SUMMARY" || true
+
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: scan-reports
+          path: scanner/reports
+          retention-days: 30

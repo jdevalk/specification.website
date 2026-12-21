@@ -37,6 +37,38 @@ jobs:
       - name: Test MCP protocol
         run: npm test
 
+  scanner:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: scanner
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: scanner/package-lock.json
+
+      - name: Install scanner dependencies
+        run: npm ci
+
+      - name: Audit scanner dependencies
+        run: npm audit
+
+      # Fails when a spec page has no decision on how it is checked, or a check
+      # outlives its page.
+      - name: Every spec topic is accounted for
+        run: npm run coverage
+
+      - name: Test
+        run: npm test
+        env:
+          # Preinstalled on the runner, so no browser download is needed.
+          SPEC_SCAN_BROWSER: /usr/bin/google-chrome
+
   build:
     runs-on: ubuntu-latest
     steps:
