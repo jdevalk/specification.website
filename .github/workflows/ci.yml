@@ -75,6 +75,19 @@ jobs:
         env:
           NODE_ENV: production
 
+      # The build regenerates public/vendor/ (DOMPurify, the Sentry bundle) from
+      # node_modules, so a dependency bump that skips the committed copies would
+      # otherwise go unnoticed. Not extended to public/og/: PNG output varies by
+      # platform.
+      - name: Vendored scripts match installed dependencies
+        run: |
+          changes="$(git status --porcelain -- public/vendor)"
+          if [ -n "$changes" ]; then
+            echo "$changes"
+            echo "::error::public/vendor/ is stale. Run 'npm ci && npm run assets' and commit public/vendor/."
+            exit 1
+          fi
+
       - name: Test Markdown search against built pages
         run: npm run test:agent-search
 
