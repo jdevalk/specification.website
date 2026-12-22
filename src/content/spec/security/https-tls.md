@@ -6,8 +6,8 @@ summary: "Serve every page over HTTPS using TLS 1.2 or 1.3, redirect plain HTTP 
 status: required
 order: 10
 appliesTo: [all]
-relatedSlugs: [tls-configuration, hsts, caa-records, content-security-policy, mixed-content, dane]
-updated: "2026-10-15T00:00:00.000Z"
+relatedSlugs: [tls-configuration, hsts, cookie-attributes, caa-records, content-security-policy, mixed-content, dane]
+updated: "2026-12-22T00:00:00.000Z"
 sources:
   - title: "RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3"
     url: "https://www.rfc-editor.org/rfc/rfc9846"
@@ -20,6 +20,9 @@ sources:
     publisher: "IETF"
   - title: "RFC 10024 — Post-Quantum Traditional (PQ/T) Hybrid Key Agreement Mechanisms for TLS 1.3"
     url: "https://www.rfc-editor.org/rfc/rfc10024.html"
+    publisher: "IETF"
+  - title: "RFC 10095 — Protecting Credentials with HTTP APIs (BCP 249)"
+    url: "https://www.rfc-editor.org/rfc/rfc10095.html"
     publisher: "IETF"
   - title: "Mozilla SSL Configuration Generator"
     url: "https://ssl-config.mozilla.org/"
@@ -48,7 +51,7 @@ Get a certificate from an ACME-supported certificate authority — Let's Encrypt
 
 Configure your server using the Mozilla SSL Configuration Generator. The "Intermediate" profile is the right default for public sites in 2026 — it supports TLS 1.2 and 1.3 and works on every browser still in use.
 
-Redirect every HTTP request to HTTPS with a 301:
+Redirect every HTTP request for a page to HTTPS with a 301:
 
 ```http
 HTTP/1.1 301 Moved Permanently
@@ -56,6 +59,21 @@ Location: https://example.com/path
 ```
 
 Serve the same redirect on every hostname you own, including the apex, `www`, and any legacy subdomains. After HTTPS works, add [HSTS](/spec/security/hsts/) so browsers stop trying HTTP at all.
+
+### Authenticated APIs: refuse, do not redirect
+
+The redirect is for people who type a bare hostname. It does not protect a request that carries a credential: by the time the server answers `301`, the bearer token, API key or cookie has already crossed the network in plain text. It also hides the mistake, because a client that follows redirects still gets a working response and nobody notices the `http://` in its configuration.
+
+RFC 10095 (BCP 249, December 2026) sets out what an authenticated HTTP API should do instead:
+
+- **Answer `403 Forbidden`** to any plain-HTTP request that includes a credential. The response must be the same whether the credential is valid or not, or an attacker can use it to test guesses.
+- **Revoke the exposed credential**, since anyone on the path may have copied it. Rate-limit these requests, so that guessing over HTTP does not become a way to revoke other people's keys.
+- **Or do not listen on port 80 at all**, where the API has its own hostname. The wrong URL then fails on first use.
+- **Publish HSTS and an HTTPS DNS record** (RFC 9460), so that clients which support them never try HTTP. Mark cookies [`Secure`](/spec/security/cookie-attributes/).
+
+This site has no authenticated API, so it ships only the redirect.
+
+### Protocol and cipher settings
 
 Cipher and protocol checklist:
 
@@ -81,6 +99,7 @@ It is worth being precise about what this protects, because "post-quantum" gets 
 - Leaving TLS 1.0 or 1.1 enabled "for old clients" that no longer exist.
 - Carrying `DHE` or RSA key exchange suites in a TLS 1.2 configuration written before July 2026. Both are now `MUST NOT`.
 - Treating post-quantum readiness as a certificate purchase. Hybrid key agreement is a server configuration change; post-quantum certificates are a separate, later migration.
+- Letting a platform-wide "always use HTTPS" redirect cover an authenticated API. The call succeeds, and the credential leaks on every request.
 - Forgetting to renew. Automate it.
 
 ## Verification
@@ -89,4 +108,5 @@ It is worth being precise about what this protects, because "post-quantum" gets 
 - `curl -vI https://example.com` should report `TLS 1.3` or `TLS 1.2` and a valid chain.
 - Check the negotiated group from a current browser or from SSL Labs; on TLS 1.3 it should read `X25519MLKEM768`, not plain `x25519`.
 - Visit `http://example.com` and confirm it 301s to `https://`.
+- For an authenticated API, send a made-up token with `curl -i -H "Authorization: Bearer test" http://api.example.com/`. Expect a `403` or a refused connection, not a `301`. Never test with a real key.
 - Check the browser console for mixed-content warnings.
