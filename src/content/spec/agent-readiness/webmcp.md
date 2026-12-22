@@ -7,7 +7,7 @@ status: optional
 order: 88
 appliesTo: [all]
 relatedSlugs: [mcp-and-tool-discovery, agent-skills-discovery, agent-readiness-overview, structured-data-for-agents]
-updated: "2026-12-17T00:00:00.000Z"
+updated: "2026-12-22T00:00:00.000Z"
 sources:
   - title: "WebMCP — W3C Web Machine Learning Community Group"
     url: "https://webmachinelearning.github.io/webmcp/"
@@ -26,7 +26,7 @@ WebMCP is an emerging browser API that lets a page register structured tools —
 
 The proposal is incubated in the [W3C Web Machine Learning Community Group](https://webmachinelearning.github.io/webmcp/). A page registers a tool by calling `registerTool()` with a name, a description, schemas and an `execute` function. The browser exposes registered tools to the local agent; the agent calls `execute()` and gets a result back, all without leaving the tab.
 
-**Registration is moving to a new object.** Since 14 December 2026 the draft registers tools on `window.toolManager`, and groups everything written for the model (`title`, `description`, `inputSchema`, `outputSchema`, `annotations`) under `naturalLanguageProperties`. `document.modelContext` stays, but only to _find and run_ tools: `getTools()` and `executeTool()`. Browsers in the field may still implement the earlier shape, where `document.modelContext.registerTool()` takes those fields at the top level, and older builds use `navigator.modelContext`. A portable script supports both shapes, and detects the method rather than the object:
+**Registration is moving to a new object.** Since 14 December 2026 the draft registers tools on `window.toolManager`, and groups everything written for the model (`title`, `description`, `inputSchema`, `outputSchema`, `annotations`) under `naturalLanguageProperties`. `document.modelContext` stays, but only to _find_ tools: `getTools()` returns `Tool` objects, and since 18 December 2026 a caller runs one with its own `execute()` method instead of `document.modelContext.executeTool()`. Browsers in the field may still implement the earlier shape, where `document.modelContext.registerTool()` takes those fields at the top level, and older builds use `navigator.modelContext`. A portable script supports both shapes, and detects the method rather than the object:
 
 ```js
 const name = 'search_docs';
@@ -95,5 +95,5 @@ Treat WebMCP as `optional`, because the API is still changing. Chrome's [Decembe
 - In a console on a browser that supports tool registration, `[window.toolManager, document.modelContext, navigator.modelContext].some((context) => typeof context?.registerTool === 'function')` returns `true`.
 - On a browser *without* the API, the network panel shows no request for the tool bundle at all — not a request whose script returns early.
 - The browser's agent UI lists your registered tools by name and description.
-- Calling a registered tool from a test agent returns a JSON-serialisable result. The tool's `execute()` can resolve a string, object, array, or another JSON-serialisable value; `document.modelContext.executeTool()` returns that value serialised as JSON. An MCP-shaped `{ content: [...] }` envelope is not required.
+- Calling a registered tool from a test agent returns a JSON-serialisable result. The tool's `execute()` can resolve a string, object, array, or another JSON-serialisable value; the caller gets that value serialised as JSON, from the `Tool` object's `execute()` in the current draft or `document.modelContext.executeTool()` in earlier builds. An MCP-shaped `{ content: [...] }` envelope is not required.
 - If you ship a parallel HTTP MCP server, the tool names match across both surfaces.
