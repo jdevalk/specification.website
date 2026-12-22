@@ -9,8 +9,11 @@ on:
         required: true
         default: https://specification.website
       pages:
-        description: Pages to look at per site
+        description: Pages to examine closely per site
         default: "5"
+      crawl:
+        description: Pages to follow links through per site
+        default: "60"
       fail_on:
         description: Fail the run on
         type: choice
@@ -44,11 +47,14 @@ jobs:
         env:
           SITES: ${{ inputs.sites }}
           PAGES: ${{ inputs.pages }}
+          CRAWL: ${{ inputs.crawl }}
           FAIL_ON: ${{ inputs.fail_on }}
+          # Optional: adds Core Web Vitals of real visitors.
+          CRUX_API_KEY: ${{ secrets.CRUX_API_KEY }}
           SPEC_SCAN_BROWSER: /usr/bin/google-chrome
         run: |
           printf '%s\n' "$SITES" | tr -s '[:space:]' '\n' > "$RUNNER_TEMP/sites.txt"
-          node bin/scan.mjs --sites "$RUNNER_TEMP/sites.txt" --pages="$PAGES" --fail-on="$FAIL_ON" --out reports
+          node bin/scan.mjs --sites "$RUNNER_TEMP/sites.txt" --pages="$PAGES" --crawl="$CRAWL" --fail-on="$FAIL_ON" --out reports
 
       - name: Summary
         if: always()

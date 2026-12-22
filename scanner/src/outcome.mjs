@@ -45,6 +45,12 @@ export function verdict({ errors = [], concerns = [], unsure = [], ok }) {
   return pass(ok);
 }
 
+/**
+ * Say what is left for a person on this site, overriding the check's general
+ * "left". Null means the scanner settled it here.
+ */
+export const leaving = (outcome, left) => ({ ...outcome, left: left || null });
+
 /** Collect problems per page as "url: problem". */
 export const perPage = (ctx, fn) =>
   ctx.pages.flatMap((p) =>
@@ -52,20 +58,35 @@ export const perPage = (ctx, fn) =>
   );
 
 /** Statuses that describe how the server treats this client, not the resource. */
-const UNSURE = new Set([401, 403, 407, 408, 425, 429, 502, 503, 504]);
+const UNSURE = new Set([
+  400, 401, 403, 405, 406, 407, 408, 425, 429, 502, 503, 504,
+]);
+
+const CHALLENGE =
+  /<title[^>]*>\s*(just a moment|client challenge|attention required|one moment, please|checking your browser|pardon our interruption|security (check|checkpoint|verification)|(verify|verifying|confirm)[^<]{0,20} human|are you (a )?(human|robot)|robot check|bot verification|vercel security checkpoint|ddos-guard|human verification)/i;
+
+/** A bot check, which many sites send with a status of 200. */
+export const isChallenge = (res) =>
+  res.headers?.["cf-mitigated"] === "challenge" ||
+  (/text\/html/i.test(res.headers?.["content-type"] ?? "") &&
+    CHALLENGE.test(res.text?.slice(0, 20000) ?? ""));
 
 /** "broken", "unsure" (blocked, timed out, unreachable from here) or null. */
 export const trouble = (res) =>
   res.status === 200
-    ? null
+    ? isChallenge(res)
+      ? "unsure"
+      : null
     : !res.status || UNSURE.has(res.status)
       ? "unsure"
       : "broken";
 
 export const answers = (url, res) =>
-  res.status
-    ? `${url} answers ${res.status}`
-    : `${url} could not be reached: ${res.error}`;
+  isChallenge(res)
+    ? `${url} answers with a bot check`
+    : res.status
+      ? `${url} answers ${res.status}`
+      : `${url} could not be reached: ${res.error}`;
 
 /** Fetch URLs and sort them into errors and unsure. "judge" inspects good ones. */
 export async function probe(ctx, urls, { limit = 8, judge, options } = {}) {
@@ -85,7 +106,19 @@ export async function probe(ctx, urls, { limit = 8, judge, options } = {}) {
   return out;
 }
 
-export const count = (n, noun) => `${n} ${noun}${n === 1 ? "" : "s"}`;
+export const count = (n, noun, plural = `${noun}s`) =>
+  `${n} ${n === 1 ? noun : plural}`;
+
+/** For "unless": the reason a topic about forms or accounts does not apply. */
+export const noForm = (ctx) =>
+  !ctx.crawl.pages.some((p) => p.form) &&
+  !ctx.pages.some((p) => p.dom("form textarea, input[type=password]").length) &&
+  `No form beyond a single field on ${count(ctx.crawl.pages.length, "page")}`;
+
+export const noSignIn = (ctx) =>
+  !ctx.crawl.pages.some((p) => p.signIn) &&
+  !ctx.pages.some((p) => p.dom("input[type=password]").length) &&
+  `No sign-in found on ${count(ctx.crawl.pages.length, "page")}`;
 
 /** Fetch a JSON document, telling "absent" apart from "present but broken". */
 export async function json(ctx, path, options = {}) {
@@ -115,11 +148,20 @@ export const jsonDocument =
       return unknown(answers(path, doc.res));
     if (doc.state === "invalid")
       return fail(`${path} exists but is not valid JSON`);
-    const errors = (await validate?.(doc.data, ctx, doc)) ?? [];
-    const concerns = contentType.test(doc.type)
-      ? []
-      : [`${path} is served as "${doc.type || "no Content-Type"}"`];
-    return verdict({ errors, concerns, ok: `${path} is present and valid` });
+    // A validator returns its errors, or { errors, concerns, unsure, ok, left }.
+    const found = (await validate?.(doc.data, ctx, doc)) ?? [];
+    const { left, ...rest } = Array.isArray(found) ? { errors: found } : found;
+    const outcome = verdict({
+      ok: `${path} is present and valid`,
+      ...rest,
+      concerns: [
+        ...(contentType.test(doc.type)
+          ? []
+          : [`${path} is served as "${doc.type || "no Content-Type"}"`]),
+        ...(rest.concerns ?? []),
+      ],
+    });
+    return left === undefined ? outcome : leaving(outcome, left);
   };
 
 export const isObject = (v) =>
@@ -137,6 +179,14 @@ export const feature =
     pattern.test(ctx[source])
       ? pass(`${name} is in use`)
       : na(`${name} was not found; ${whenUnused}`);
+
+/** What a browser probe found on every page, tagged with where. */
+export const fromVisits = (ctx, pick) =>
+  (ctx.browser?.visits ?? []).flatMap((v) =>
+    pick(v).map((problem) => `${v.url}: ${problem}`),
+  );
+
+export const NO_BROWSER = "Run the scan with a browser to cover the rest.";
 
 /** axe-core rules → outcome. */
 export const axe =

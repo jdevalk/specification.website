@@ -1,4 +1,4 @@
-import { RESULTS } from "./outcome.mjs";
+import { RESULTS, count } from "./outcome.mjs";
 
 const TIERS = ["required", "recommended", "optional", "avoid"];
 const LABEL = {
@@ -23,6 +23,14 @@ const headline = ({ summary }) =>
     .map((r) => `${summary.all[r]} ${LABEL[r].toLowerCase()}`)
     .join(", ");
 
+const byHand = (report) =>
+  report.leftForYou
+    ? `${count(report.leftForYou, "thing")} left to check by hand on this site`
+    : "Nothing left to check by hand";
+
+const scale = (report) =>
+  `${count(report.pages.length, "page")} examined, ${report.crawled} crawled, ${report.requests} requests, ${report.seconds} s`;
+
 const evidenceOf = (r) => [
   ...r.evidence,
   ...(r.more ? [`…and ${r.more} more`] : []),
@@ -38,12 +46,16 @@ export function terminal(report, { colour = false, verbose = false } = {}) {
     pass: 32,
     na: 90,
   };
-  const show = verbose ? RESULTS : ["fail", "warn", "unknown"];
+  // "manual" results are in the by-hand list at the end.
+  const show = verbose
+    ? RESULTS.filter((r) => r !== "manual")
+    : ["fail", "warn", "unknown"];
   const lines = [
     "",
     paint(1, report.url),
     headline(report),
-    `${report.pages.length} pages, ${report.requests} requests, ${report.seconds} s`,
+    byHand(report),
+    scale(report),
   ];
   for (const result of show) {
     const group = sorted(report.results).filter((r) => r.result === result);
@@ -59,13 +71,18 @@ export function terminal(report, { colour = false, verbose = false } = {}) {
           lines.push(paint(90, `      ${e}`));
     }
   }
+  const left = sorted(report.results).filter((r) => r.left);
+  if (verbose && left.length) {
+    lines.push("", paint("1;36", `Left to check by hand (${left.length})`));
+    for (const r of left) lines.push(`  ${r.slug}: ${r.left}`);
+  }
   if (report.diff) lines.push("", ...diffLines(report.diff));
   if (!verbose)
     lines.push(
       "",
       paint(
         90,
-        "Use --verbose for passes and the by-hand list, or --format html for a full report.",
+        "Use --verbose for passes and what is left to check by hand, or --format html for a full report.",
       ),
     );
   return `${lines.join("\n")}\n`;
@@ -96,7 +113,9 @@ export function markdown(report) {
   const lines = [
     `# Website Specification scan: ${md(report.url)}`,
     "",
-    `${headline(report)}. Scanned ${report.scannedAt}, ${report.pages.length} pages.`,
+    `${headline(report)}. ${byHand(report)}.`,
+    "",
+    `Scanned ${report.scannedAt}: ${scale(report)}.`,
     "",
     `| Tier | ${RESULTS.map((r) => LABEL[r]).join(" | ")} |`,
     `| --- | ${RESULTS.map(() => "---:").join(" | ")} |`,
@@ -112,7 +131,7 @@ export function markdown(report) {
       "",
       ...diffLines(report.diff).map((l) => `- ${md(l.trim())}`),
     );
-  for (const result of ["fail", "warn", "unknown", "manual"]) {
+  for (const result of ["fail", "warn", "unknown"]) {
     const group = sorted(report.results).filter((r) => r.result === result);
     if (!group.length) continue;
     lines.push("", `## ${LABEL[result]} (${group.length})`, "");
@@ -122,6 +141,14 @@ export function markdown(report) {
       );
       for (const e of evidenceOf(r)) lines.push(`  - ${md(e)}`);
     }
+  }
+  const left = sorted(report.results).filter((r) => r.left);
+  if (left.length) {
+    lines.push("", `## Left to check by hand (${left.length})`, "");
+    for (const r of left)
+      lines.push(
+        `- **[${md(r.title)}](${r.url})** (${r.status}): ${md(r.left)}`,
+      );
   }
   return `${lines.join("\n")}\n`;
 }
@@ -137,7 +164,8 @@ ${
         .join("")}</ul>`
     : ""
 }
-${r.left && r.result !== "manual" ? `<p class="left">Still to check by hand: ${esc(r.left)}</p>` : ""}
+${r.left && r.left !== r.message ? `<p class="left">Still to check by hand: ${esc(r.left)}</p>` : ""}
+${r.note ? `<p class="left">Good to know: ${esc(r.note)}</p>` : ""}
 </li>`;
   const section = (result) => {
     const group = sorted(report.results).filter((r) => r.result === result);
@@ -179,7 +207,8 @@ summary { cursor: pointer; padding: .75rem 0; }
 <body>
 <main>
 <h1>${esc(report.url)}</h1>
-<p>${esc(headline(report))}. Scanned ${esc(report.scannedAt)}: ${report.pages.length} pages, ${report.requests} requests.</p>
+<p>${esc(headline(report))}. <strong>${byHand(report)}.</strong></p>
+<p>Scanned ${esc(report.scannedAt)}: ${scale(report)}.</p>
 <div class="scroll" tabindex="0" role="region" aria-label="Results per tier"><table>
 <thead><tr><th scope="col">Tier</th>${RESULTS.map((r) => `<th scope="col">${esc(LABEL[r])}</th>`).join("")}</tr></thead>
 <tbody>${TIERS.filter((t) => report.summary[t])
@@ -197,7 +226,7 @@ ${
     : ""
 }
 ${RESULTS.map(section).join("\n")}
-<details><summary><h2>Pages scanned (${report.pages.length})</h2></summary><ul>${report.pages.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></details>
+<details><summary><h2>Pages examined (${report.pages.length})</h2></summary><ul>${report.pages.map((p) => `<li>${esc(p)}</li>`).join("")}</ul></details>
 </main>
 </body>
 </html>
@@ -208,8 +237,8 @@ export function coverageText(c, total) {
   const share = (n) => `${n} (${Math.round((n / total) * 100)}%)`;
   return [
     `${total} topics in the specification`,
-    `  decided by the scanner:            ${share(c.full.length)}`,
-    `  partly, the rest listed by hand:   ${share(c.partial.length)}`,
+    `  settled by the scanner:            ${share(c.full.length)}`,
+    `  partly; the report says what is left: ${share(c.partial.length)}`,
     `  by hand only:                      ${share(c.manual.length)}`,
     ...c.manual.map((t) => `      ${t.slug}`),
     ...(c.undecided.length

@@ -4,6 +4,8 @@ import {
   count,
   fail,
   feature,
+  leaving,
+  noForm,
   manual,
   na,
   pass,
@@ -43,42 +45,64 @@ export default {
     },
   },
   "cookie-consent": {
-    auto: "partial",
-    left: "Check that refusing is as easy as accepting, and that refusal is honoured. This looked at the home page before any choice was made.",
+    auto: "full",
     needs: "browser",
     run(ctx) {
-      const { cookies, facts } = ctx.browser;
+      const { cookies, facts, consent } = ctx.browser;
       const tracking = cookies.filter((c) => TRACKING_COOKIE.test(c.name));
       const third = cookies.filter(
         (c) => !c.firstParty && !tracking.includes(c),
       );
       const storage = facts.storage.filter((k) => TRACKING_COOKIE.test(k));
+      const errors = [];
+      const concerns = [];
       if (tracking.length || storage.length)
-        return fail(
+        errors.push(
           "Tracking identifiers are stored before the visitor has chosen anything",
-          [
-            ...tracking.map((c) => `cookie ${c.name} (${c.domain})`),
-            ...storage.map((k) => `localStorage ${k}`),
-          ],
+          ...tracking.map((c) => `cookie ${c.name} (${c.domain})`),
+          ...storage.map((k) => `localStorage ${k}`),
         );
+      if (consent?.banner && !consent.refuse)
+        errors.push(
+          `The cookie banner offers "${consent.accept}", but no equally direct way to refuse was found`,
+        );
+      if (consent?.refuse) {
+        const still = [...consent.trackers, ...consent.cookies];
+        if (still.length)
+          errors.push(
+            `Tracking goes on after "${consent.refuse}": ${still.join(", ")}`,
+          );
+        if (consent.asksAgain)
+          concerns.push(
+            `The banner is back on the next page after "${consent.refuse}"`,
+          );
+      }
       if (third.length)
-        return warn(
+        concerns.push(
           "Third-party cookies are set before any choice",
-          third.map((c) => `${c.name} (${c.domain})`),
+          ...third.map((c) => `${c.name} (${c.domain})`),
         );
-      if (cookies.length || facts.storage.length)
+      if (errors.length || concerns.length)
+        return leaving(verdict({ errors, concerns }));
+      const kept = [
+        ...cookies.map((c) => `cookie ${c.name}`),
+        ...facts.storage.map((k) => `localStorage ${k}`),
+      ];
+      if (kept.length)
         return manual(
           "Something is stored before any choice; confirm it is strictly necessary",
-          [
-            ...cookies.map((c) => `cookie ${c.name}`),
-            ...facts.storage.map((k) => `localStorage ${k}`),
-          ],
+          kept,
         );
-      return pass("Nothing is stored on a first visit");
+      return pass(
+        consent?.refuse
+          ? `Nothing is stored on a first visit, and "${consent.refuse}" is honoured`
+          : "Nothing is stored on a first visit",
+      );
     },
   },
   "data-minimization": {
     auto: "manual",
+    unless: noForm,
     left: "Review what each form asks for, what is kept, and for how long. None of that is visible from outside.",
   },
   "global-privacy-control": {

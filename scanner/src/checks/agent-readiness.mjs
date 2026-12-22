@@ -1,4 +1,8 @@
 import { createHash } from "node:crypto";
+import * as cheerio from "cheerio";
+import { parse as parseYaml } from "yaml";
+import { chooseSample } from "../collect.mjs";
+import { a2aAnswers, mcpTools } from "../rpc.mjs";
 import { parseCacheControl } from "../parse.mjs";
 import {
   answers,
@@ -7,7 +11,7 @@ import {
   isObject,
   json,
   jsonDocument,
-  manual,
+  leaving,
   na,
   pass,
   probe,
@@ -18,7 +22,7 @@ import {
   warn,
 } from "../outcome.mjs";
 import { feedsOf } from "./foundations.mjs";
-import { structuredData } from "./seo.mjs";
+import { jsonLd, structuredData } from "./seo.mjs";
 
 const AI_CRAWLERS = [
   "GPTBot",
@@ -81,8 +85,75 @@ const reachable = async (ctx, urls) =>
 const list = (v) => (Array.isArray(v) ? v.filter(isObject) : []);
 const absolute = (v) => (typeof v === "string" && URL.canParse(v) ? v : null);
 
+/** Markdown and HTML versions of a sentence only agree on the letters. */
+const words = (s) =>
+  s
+    .replace(/\]\([^)]*\)/g, "]")
+    .replace(/[^\p{L}\p{N}]+/gu, "")
+    .toLowerCase();
+
+/** The longer paragraphs of a page's main content. */
+function prose(page) {
+  const root = page.$("main, article, [role=main]").first();
+  return (
+    (root.length ? root : page.$("body"))
+      .find("p")
+      .toArray()
+      // Code and symbols are written differently in the two formats.
+      .filter((el) => !page.$(el).find("code,abbr,time,sup,kbd").length)
+      .map((el) => page.$(el).text().trim())
+      .filter((s) => s.length > 60)
+      .slice(0, 12)
+  );
+}
+
+function frontMatter(source) {
+  const block = source.match(/^\uFEFF?---\r?\n([\s\S]*?)\r?\n---/)?.[1];
+  if (!block) return null;
+  try {
+    const data = parseYaml(block);
+    return isObject(data) ? data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Server cards name their endpoint in different places; the drafts moved it. */
+function endpointIn(card, from) {
+  const spots = [
+    ...list(card?.remotes).map((r) => r.url),
+    ...list(card?.transports).map((r) => r.url ?? r.endpoint),
+    card?.transport?.url ?? card?.transport?.endpoint,
+    card?.endpoint,
+    card?.url,
+  ];
+  const found = spots.find((s) => typeof s === "string" && !s.includes("{"));
+  if (!found || !URL.canParse(found, from)) return null;
+  const url = new URL(found, from);
+  return /^https?:$/.test(url.protocol) ? url.href : null;
+}
+
+/** What an agent needs from each type to answer a question; "a|b" is either. */
+const FACTS = {
+  Article: ["headline", "datePublished", "author"],
+  NewsArticle: ["headline", "datePublished", "author"],
+  BlogPosting: ["headline", "datePublished", "author"],
+  TechArticle: ["headline", "dateModified|datePublished", "author"],
+  Product: ["name", "offers|hasVariant|aggregateRating|review"],
+  Offer: ["price|priceSpecification", "priceCurrency|priceSpecification"],
+  Event: ["name", "startDate", "location"],
+  Recipe: ["name", "recipeIngredient", "recipeInstructions"],
+  LocalBusiness: ["name", "address", "openingHoursSpecification|openingHours"],
+  Restaurant: ["name", "address", "openingHoursSpecification|openingHours"],
+  Store: ["name", "address", "openingHoursSpecification|openingHours"],
+  JobPosting: ["title", "datePosted", "hiringOrganization", "description"],
+  Organization: ["name", "url"],
+  VideoObject: ["name", "uploadDate", "thumbnailUrl"],
+};
+
 async function markdownOf(page, ctx) {
   const out = [];
+  let body = null;
   const link = page
     .rel("alternate")
     .find(
@@ -93,15 +164,20 @@ async function markdownOf(page, ctx) {
     );
   if (link) {
     const res = await ctx.http.follow(link.href);
-    if (isMarkdown(res)) out.push("linked with rel=alternate");
-    else if (trouble(res) !== "unsure")
+    if (isMarkdown(res)) {
+      out.push("linked with rel=alternate");
+      body = res.text;
+    } else if (trouble(res) !== "unsure")
       return {
         error: `${page.url}: the Markdown alternate ${link.href} answers ${res.status || res.error} as "${res.headers["content-type"]}"`,
       };
   }
   if (new URL(page.url).pathname !== "/") {
     const res = await ctx.http.get(page.url.replace(/(\/|\.html?)?$/, ".md"));
-    if (isMarkdown(res)) out.push("at .md");
+    if (isMarkdown(res)) {
+      out.push("at .md");
+      body ??= res.text;
+    }
   }
   const res = await ctx.http.get(page.url, {
     fresh: true,
@@ -110,20 +186,22 @@ async function markdownOf(page, ctx) {
   const vary = /\baccept\b(?!-)/i.test(res.headers.vary ?? "");
   if (isMarkdown(res)) {
     out.push("through content negotiation");
+    body ??= res.text;
     if (!vary)
       return {
         found: out,
+        body,
         error: `${page.url}: Accept is negotiated, but Vary does not say so`,
       };
   }
-  return { found: out };
+  return { found: out, body };
 }
 const strip = (href) => (URL.canParse(href) ? new URL(href).pathname : href);
 
 export default {
   "a2a-agent-cards": {
-    auto: "partial",
-    left: "Send a message to the endpoint from an A2A client.",
+    auto: "full",
+    note: "The scanner asks the endpoint for a task that cannot exist; it never sends the agent work.",
     run: jsonDocument({
       path: "/.well-known/agent-card.json",
       absent: "No agent card",
@@ -152,15 +230,40 @@ export default {
               (g) => `skills: ${g}`,
             ),
           );
-        return [
-          ...errors,
+        const interfaces = list(d?.supportedInterfaces).filter((i) =>
+          absolute(i.url),
+        );
+        const unsure = [];
+        let locked = false;
+        let spoke = false;
+        for (const i of interfaces
+          .filter((x) => /^jsonrpc$/i.test(x.protocolBinding ?? ""))
+          .slice(0, 2)) {
+          const r = await a2aAnswers(ctx, i.url);
+          if (r.error) errors.push(`${i.url} ${r.error}`);
+          else if (r.unsure) unsure.push(`${i.url}: ${r.unsure}`);
+          else if (r.auth) locked = true;
+          else spoke = true;
+        }
+        errors.push(
           ...(await reachable(
             ctx,
-            list(d?.supportedInterfaces)
-              .map((i) => absolute(i.url))
-              .filter(Boolean),
+            interfaces.map((i) => i.url),
           )),
-        ];
+        );
+        return {
+          errors: [...new Set(errors)],
+          unsure,
+          ok: spoke
+            ? "The card is valid, and its endpoint speaks A2A"
+            : "The agent card is valid",
+          left:
+            !spoke && !errors.length && !unsure.length
+              ? locked
+                ? "Send a message with an account; the endpoint asks for authorisation."
+                : "Try the endpoint with an A2A client; it offers no JSON-RPC binding."
+              : null,
+        };
       },
     }),
   },
@@ -182,8 +285,8 @@ export default {
     },
   },
   "agent-readiness-overview": {
-    auto: "partial",
-    left: "See the other topics in this category; this one only sums up the basics.",
+    auto: "full",
+    note: "The other topics in this category go deeper; this one only sums up the basics.",
     async run(ctx) {
       const words = ctx.home.$("body").clone();
       words.find("script,style,noscript,template").remove();
@@ -204,8 +307,8 @@ export default {
     },
   },
   "agent-skills-discovery": {
-    auto: "partial",
-    left: "Load a skill in an agent and try it.",
+    auto: "full",
+    note: "Whether a skill helps shows only when an agent uses it.",
     async run(ctx) {
       const path = "/.well-known/agent-skills/index.json";
       const doc = await json(ctx, path);
@@ -245,6 +348,15 @@ export default {
           s.digest
         )
           errors.push(`${s.name}: the digest does not match the file`);
+        else if (s.type === "skill-md") {
+          const data = frontMatter(res.text);
+          if (!data?.name || !data?.description)
+            errors.push(
+              `${s.name}: SKILL.md lacks front matter with a name and a description`,
+            );
+          else if (data.name !== s.name)
+            errors.push(`${s.name}: SKILL.md calls itself "${data.name}"`);
+        }
       }
       return verdict({
         errors,
@@ -254,7 +366,7 @@ export default {
             "No Access-Control-Allow-Origin, so browser-based agents cannot read it",
         ].filter(Boolean),
         unsure,
-        ok: `${count(skills.length, "skill")}, digests match`,
+        ok: `${count(skills.length, "skill")}, digests and front matter match`,
       });
     },
   },
@@ -282,8 +394,7 @@ export default {
     }),
   },
   "agentic-resource-discovery": {
-    auto: "partial",
-    left: "If the catalogue is signed, check where the key lives.",
+    auto: "full",
     run: jsonDocument({
       path: "/.well-known/ai-catalog.json",
       absent: "No AI Catalog",
@@ -297,13 +408,31 @@ export default {
           if (!e.url && !e.data)
             errors.push(`${e.identifier}: neither url nor data`);
         }
-        return [
-          ...errors,
+        errors.push(
           ...(await reachable(
             ctx,
             entries.map((e) => absolute(e.url)).filter(Boolean),
           )),
-        ];
+        );
+        // A key served from the same place as the catalogue is changed by
+        // whoever changes the catalogue, so the signature proves nothing.
+        const signed = [d, ...entries].filter((e) => e?.trustManifest);
+        const own = signed.filter((e) => {
+          const keys =
+            JSON.stringify(e.trustManifest).match(
+              /https:\/\/[^"\\]*(jwks|did\.json|keys?)[^"\\]*/gi,
+            ) ?? [];
+          return keys.length && keys.every((k) => ctx.isFirstParty(k));
+        });
+        return {
+          errors,
+          concerns: own.length
+            ? [
+                "The signature is checked with a key from this same site, so it proves nothing",
+              ]
+            : [],
+          ok: `${count(entries.length, "entry", "entries")}, all reachable`,
+        };
       },
     }),
   },
@@ -346,8 +475,7 @@ export default {
     },
   },
   "dns-aid": {
-    auto: "partial",
-    left: "Connect to the advertised endpoints.",
+    auto: "full",
     needs: "dns",
     async run(ctx) {
       const zone = ctx.host.replace(/^www\./, "");
@@ -361,14 +489,27 @@ export default {
             found.push({
               name: `${label}._agents.${zone}`,
               secure: res.secure,
+              // "1 target.example. alpn=…"; a target of "." is the name itself.
+              target: res.records[0].split(/\s+/)[1]?.replace(/\.$/, ""),
             });
         }
       if (!answered) return unknown("DNS lookup failed");
       if (!found.length) return na("No records under _agents");
-      const open = found.filter((f) => !f.secure);
-      return open.length
-        ? warn(`${open[0].name} is not DNSSEC-signed`)
-        : pass(`${found.map((f) => f.name).join(", ")}, signed`);
+      const targets = [
+        ...new Set(found.map((f) => f.target).filter((t) => t?.includes("."))),
+      ];
+      const tries = await Promise.all(
+        targets.map(async (t) => [t, await ctx.http.get(`https://${t}/`)]),
+      );
+      return verdict({
+        concerns: found
+          .filter((f) => !f.secure)
+          .map((f) => `${f.name} is not DNSSEC-signed`),
+        unsure: tries
+          .filter(([, res]) => !res.status)
+          .map(([t, res]) => answers(t, res)),
+        ok: `${found.map((f) => f.name).join(", ")}, signed${targets.length ? `; ${targets.join(", ")} answers` : ""}`,
+      });
     },
   },
   "link-headers": {
@@ -422,10 +563,18 @@ export default {
       const relative = links.filter(
         (l) => !URL.canParse(l) && !l.startsWith("#"),
       );
-      if (relative.length && !/^Base URL:\s*https?:/im.test(body))
+      const base = body.match(/^Base URL:\s*(https?:\S+)/im)?.[1];
+      if (relative.length && !base)
         errors.push(
           `Relative links without a Base URL line, e.g. ${relative[0]}`,
         );
+      const targets = links
+        .filter((l) => URL.canParse(l, base ?? res.url))
+        .map((l) => new URL(l, base ?? res.url).href.split("#")[0])
+        .filter((l) => /^https?:/.test(l));
+      const sample = chooseSample([...new Set(targets)], 15);
+      const checked = await probe(ctx, sample, { limit: 15 });
+      errors.push(...checked.errors.map((e) => `Dead link: ${e}`));
       return verdict({
         errors,
         concerns: [
@@ -434,101 +583,252 @@ export default {
           !/^text\/(markdown|plain)/i.test(type) && `Served as "${type}"`,
           !link && 'Not advertised with rel="describedby"',
         ].filter(Boolean),
-        ok: `Well-formed, ${count(links.length, "link")}, advertised with rel="describedby"`,
+        ok: `Well-formed, advertised with rel="describedby", ${count(links.length, "link")}; ${sample.length - checked.unsure.length} of the ${sample.length} tried work`,
       });
     },
   },
   "llms-full-txt": {
-    auto: "partial",
-    left: "Check it is complete and current.",
+    auto: "full",
     async run(ctx) {
       const doc = await text(ctx, "/llms-full.txt");
       if (doc?.blocked) return blocked("/llms-full.txt", doc);
       if (!doc) return na("No /llms-full.txt");
       const { res } = doc;
       const size = `${Math.round(res.body.length / 1024)} KB`;
-      return res.truncated
-        ? warn("Larger than 5 MB, more than most agents will read")
-        : /^#\s/m.test(res.text)
-          ? pass(`Markdown, ${size}`)
-          : warn(`${size}, but without Markdown headings`);
+      if (res.truncated)
+        return warn("Larger than 5 MB, more than most agents will read");
+      if (!/^#\s/m.test(res.text))
+        return warn(`${size}, but without Markdown headings`);
+      // The opening words of each article show whether it is in there, and
+      // whether that is the current version.
+      const whole = words(res.text);
+      const gone = ctx.pages.filter((p) => {
+        if (p.url === ctx.home.url) return false;
+        const lines = prose(p);
+        return lines.length > 2 && !lines.some((l) => whole.includes(words(l)));
+      });
+      const inside = ctx.pages.length - 1 - gone.length;
+      // It may be meant to hold only part of the site.
+      if (inside < 1 && gone.length)
+        return leaving(
+          pass(`Markdown, ${size}`),
+          "Check that it is complete and current; none of the sampled pages was recognised in it.",
+        );
+      return verdict({
+        concerns: gone.map(
+          (p) => `The text of ${p.url} is not in /llms-full.txt`,
+        ),
+        ok: `Markdown, ${size}${inside > 0 ? `, holding the current text of ${count(inside, "sampled page")}` : ""}`,
+      });
     },
   },
   "machine-readable-formats": {
-    auto: "partial",
-    left: "Decide which content deserves a typed format.",
+    auto: "full",
+    note: "Which content deserves a typed format is your decision.",
     async run(ctx, t) {
-      const found = new Set(feedsOf(ctx).map((f) => f.params.type));
-      for (const p of ctx.pages)
-        for (const l of p.rel("alternate"))
-          if (/markdown|json|csv|calendar/.test(l.params.type ?? ""))
-            found.add(l.params.type);
-      return found.size
-        ? pass(`Announced: ${[...found].join(", ")}`)
-        : t.missing("No feed, JSON or Markdown alternative is announced");
+      const found = new Map();
+      for (const l of [
+        ...feedsOf(ctx),
+        ...ctx.pages.flatMap((p) => p.rel("alternate")),
+      ])
+        if (/markdown|json|csv|calendar|rss|atom/.test(l.params.type ?? ""))
+          if (!found.has(l.params.type)) found.set(l.params.type, l.href);
+      if (!found.size)
+        return t.missing("No feed, JSON or Markdown alternative is announced");
+      const errors = [];
+      const unsure = [];
+      for (const [type, href] of found) {
+        const res = await ctx.http.follow(href);
+        const problem = trouble(res);
+        if (problem)
+          (problem === "broken" ? errors : unsure).push(answers(href, res));
+        else if (/text\/html/i.test(res.headers["content-type"] ?? ""))
+          errors.push(`${href} is announced as ${type}, but is HTML`);
+        else if (/json/.test(type))
+          try {
+            JSON.parse(res.text);
+          } catch {
+            errors.push(`${href} is not valid JSON`);
+          }
+      }
+      return verdict({
+        errors,
+        unsure,
+        ok: `Announced and readable: ${[...found.keys()].join(", ")}`,
+      });
     },
   },
   "markdown-source-endpoints": {
-    auto: "partial",
-    left: "Compare a Markdown version with its page.",
+    auto: "full",
     async run(ctx, t) {
-      const pages = ctx.pages.length > 1 ? ctx.pages.slice(1, 3) : ctx.pages;
+      const pages = ctx.pages.length > 1 ? ctx.pages.slice(1, 4) : ctx.pages;
       const results = [];
       for (const p of pages) results.push(await markdownOf(p, ctx));
       const errors = results.map((r) => r.error).filter(Boolean);
       const found = new Set(results.flatMap((r) => r.found ?? []));
       if (!errors.length && !found.size)
         return t.missing("No Markdown version of the pages checked");
+      const concerns = pages.flatMap((p, i) => {
+        const body = results[i].body;
+        const lines = prose(p);
+        if (!body || lines.length < 3) return [];
+        const whole = words(body);
+        const gone = lines.filter((l) => !whole.includes(words(l)));
+        return gone.length > lines.length / 3
+          ? [
+              `${p.url}: ${gone.length} of ${lines.length} paragraphs are missing from the Markdown, such as "${gone[0].slice(0, 80)}"`,
+            ]
+          : [];
+      });
       return verdict({
         errors,
-        ok: `Markdown is available ${[...found].join(", ")}`,
+        concerns,
+        ok: `Markdown is available ${[...found].join(", ")}, and says what the page says`,
       });
     },
   },
   "mcp-and-tool-discovery": {
-    auto: "partial",
-    left: "Connect an MCP client and call each tool.",
+    auto: "full",
+    note: "The scanner lists the tools, but never calls one.",
     async run(ctx) {
       const linked = ctx.home.rel("mcp")[0]?.href;
-      const outcome = await jsonDocument({
+      return jsonDocument({
         path: linked ?? "/.well-known/mcp/server-card.json",
         absent: linked ? undefined : "No MCP server card",
-        validate: (d) => requireKeys(d, ["name", "version"]),
+        async validate(d, _, doc) {
+          const errors = requireKeys(d, ["name", "version"]);
+          const concerns = linked
+            ? []
+            : ['The server card is not advertised with rel="mcp"'];
+          const endpoint = endpointIn(d, doc.res.url);
+          if (!endpoint)
+            return {
+              errors,
+              concerns,
+              left: "Connect an MCP client; the card names no HTTP endpoint the scanner could try.",
+            };
+          const r = await mcpTools(ctx, endpoint);
+          if (r.unreachable)
+            return { errors, concerns, unsure: [`${endpoint}: ${r.error}`] };
+          if (r.auth)
+            return {
+              errors,
+              concerns,
+              ok: `${endpoint} asks for authorisation`,
+              left: "Connect an MCP client with an account and list the tools.",
+            };
+          if (r.error) errors.push(`${endpoint}: ${r.error}`);
+          for (const tool of r.tools ?? []) {
+            errors.push(
+              ...requireKeys(tool, ["name", "inputSchema"]).map(
+                (e) => `Tool ${tool?.name}: ${e}`,
+              ),
+            );
+            if (!tool?.description)
+              concerns.push(`Tool ${tool?.name} has no description`);
+          }
+          return {
+            errors,
+            concerns,
+            ok: `${endpoint} speaks MCP ${r.version} and offers ${count(r.tools?.length ?? 0, "tool")}: ${(r.tools ?? []).map((x) => x.name).join(", ")}`,
+          };
+        },
       })(ctx, { missing: fail });
-      if (outcome.result !== "pass" || linked) return outcome;
-      return warn(
-        'The server card is valid, but not advertised with rel="mcp"',
-      );
     },
   },
   nlweb: {
-    auto: "partial",
-    left: "Ask it a question and check the sources it cites.",
+    auto: "full",
     async run(ctx) {
       const link = ctx.pages.flatMap((p) => p.rel("nlweb"))[0];
       if (!link) return na("No NLWeb endpoint advertised");
-      const res = await ctx.http.follow(link.href);
-      if (!res.status) return unknown(answers(link.href, res));
-      return [404, 410].includes(res.status)
-        ? fail(answers(link.href, res))
-        : pass(`Advertised at ${link.href}`);
+      const url = new URL(link.href);
+      url.searchParams.set("query", "What is this site about?");
+      url.searchParams.set("streaming", "false");
+      const res = await ctx.http.follow(url.href);
+      const problem = trouble(res);
+      if (problem)
+        return problem === "broken"
+          ? fail(answers(link.href, res))
+          : unknown(answers(link.href, res));
+      let data;
+      try {
+        data = JSON.parse(res.text);
+      } catch {
+        return fail(
+          `${link.href} answers a question as "${res.headers["content-type"]}", not JSON`,
+        );
+      }
+      const cited = [
+        ...new Set(
+          [...JSON.stringify(data).matchAll(/"(https?:\/\/[^"\\\s]+)"/g)]
+            .map((m) => m[1])
+            .filter((u) => URL.canParse(u) && ctx.isFirstParty(u)),
+        ),
+      ];
+      if (!cited.length)
+        return warn("It answers a question, but cites no page of this site");
+      const { errors, unsure } = await probe(ctx, cited, { limit: 5 });
+      return verdict({
+        errors: errors.map((e) => `A cited source is gone: ${e}`),
+        unsure,
+        ok: `Answers a question in JSON, citing ${count(cited.length, "page")}`,
+      });
     },
   },
   "okf-bundle": {
-    auto: "partial",
-    left: "Check that the concepts' front matter parses.",
+    auto: "full",
     async run(ctx) {
       const doc = await text(ctx, "/okf/index.md");
       if (doc?.blocked) return blocked("/okf/index.md", doc);
       if (!doc) return na("No OKF bundle at /okf/");
-      return /^---\r?\n[\s\S]*?okf_version\s*:/.test(doc.res.text)
-        ? pass("The root index declares its okf_version")
-        : warn("/okf/index.md does not declare an okf_version");
+      const errors = [];
+      const unsure = [];
+      const concerns = [];
+      if (!frontMatter(doc.res.text)?.okf_version)
+        concerns.push("/okf/index.md does not declare an okf_version");
+      const linksIn = (res) =>
+        [...res.text.matchAll(/\]\(([^)\s#]+)/g)]
+          .map((m) => m[1])
+          .filter((l) => URL.canParse(l, res.url))
+          .map((l) => new URL(l, res.url).href)
+          .filter((l) => l.startsWith(`${ctx.origin}/okf/`));
+      // Directories list their concepts in an index of their own.
+      const all = new Set(linksIn(doc.res));
+      for (const dir of [...all]
+        .filter((l) => /\/(index\.md)?$/.test(l))
+        .slice(0, 4)) {
+        const res = await ctx.http.follow(dir.replace(/\/$/, "/index.md"));
+        if (res.status === 200) linksIn(res).forEach((l) => all.add(l));
+      }
+      const concepts = chooseSample(
+        [...all].filter(
+          (l) => l.endsWith(".md") && !/\/(index|log)\.md$/.test(l),
+        ),
+        10,
+      );
+      for (const url of concepts) {
+        const res = await ctx.http.follow(url);
+        const problem = trouble(res);
+        if (problem)
+          (problem === "broken" ? errors : unsure).push(answers(url, res));
+        else {
+          const data = frontMatter(res.text);
+          if (!data) errors.push(`${url}: no readable front matter`);
+          else if (!data.type) errors.push(`${url}: "type" is missing`);
+        }
+      }
+      if (!concepts.length) errors.push("The root index leads to no concept");
+      return verdict({
+        errors,
+        concerns,
+        unsure,
+        ok: `The version is declared, and ${count(concepts.length, "sampled concept")} parse`,
+      });
     },
   },
   "robots-for-ai-crawlers": {
-    auto: "partial",
-    left: "Confirm the choices match your content policy.",
+    auto: "full",
+    note: "Confirm the choices match your content policy.",
     run(ctx, t) {
       if (ctx.robotsRes.status !== 200)
         return t.missing(`No robots.txt (${ctx.robotsRes.status})`);
@@ -540,8 +840,7 @@ export default {
     },
   },
   schemamap: {
-    auto: "partial",
-    left: "Compare a JSON-LD endpoint with its page.",
+    auto: "full",
     async run(ctx) {
       const link = ctx.pages.flatMap((p) => p.rel("schemamap"))[0];
       const doc = await text(ctx, link?.href ?? "/schemamap.xml");
@@ -550,9 +849,54 @@ export default {
           ? fail(`${link.href} is advertised but missing`)
           : na("No schemamap");
       if (doc.blocked) return blocked("schemamap", doc);
-      return /<schemamap\b|<resource\b/.test(doc.res.text)
-        ? pass("A schemamap is published")
-        : fail("The schemamap lists no resources");
+      const $ = cheerio.load(doc.res.text, { xml: true });
+      const entries = $("resource")
+        .toArray()
+        .map((el) => ({
+          loc: $(el).children("loc").text().trim(),
+          jsonld: $(el).children("jsonld").text().trim(),
+        }));
+      if (!entries.length) return fail("The schemamap lists no resources");
+      const errors = [];
+      const unsure = [];
+      const byUrl = new Map(ctx.pages.map((p) => [p.url, p]));
+      const known = entries.filter((e) => byUrl.has(e.loc));
+      const sample = (known.length ? known : entries).slice(0, 5);
+      for (const e of sample) {
+        if (!URL.canParse(e.jsonld)) {
+          errors.push(`${e.loc}: no <jsonld> URL`);
+          continue;
+        }
+        const res = await ctx.http.follow(e.jsonld);
+        const problem = trouble(res);
+        if (problem) {
+          (problem === "broken" ? errors : unsure).push(answers(e.jsonld, res));
+          continue;
+        }
+        try {
+          const types = (v) =>
+            new Set(
+              [...JSON.stringify(v).matchAll(/"@type":"([^"]+)"/g)].map(
+                (m) => m[1],
+              ),
+            );
+          const offered = types(JSON.parse(res.text));
+          const page = byUrl.get(e.loc);
+          const embedded = page ? types(jsonLd(page).nodes) : new Set();
+          const gone = [...embedded].filter((x) => !offered.has(x));
+          if (gone.length)
+            errors.push(
+              `${e.jsonld} lacks ${gone.join(", ")}, which the page has`,
+            );
+        } catch {
+          errors.push(`${e.jsonld} is not valid JSON`);
+        }
+      }
+      return verdict({
+        errors,
+        unsure,
+        ok: `Lists ${count(entries.length, "resource")}; ${count(sample.length, "endpoint")} checked${known.length ? " against the page" : ""}`,
+      });
     },
   },
   "search-for-agents": {
@@ -575,26 +919,62 @@ export default {
     },
   },
   "stable-urls": {
-    auto: "partial",
-    left: "Check that URLs from a year ago (analytics, backlinks, archive.org) still work.",
+    auto: "full",
     run(ctx) {
-      const errors = ctx.broken.map(
-        (b) =>
-          `${b.inSitemap ? "In the sitemap" : "Linked"}, but ${answers(b.url, b)}`,
+      const errors = [
+        ...ctx.broken.map(
+          (b) =>
+            `${b.inSitemap ? "In the sitemap" : "Linked"}, but ${answers(b.url, b)}`,
+        ),
+        ...ctx.pages
+          .filter((p) => /[?&;](phpsessid|jsessionid|sid)=/i.test(p.url))
+          .map((p) => `Session id in the URL: ${p.url}`),
+      ];
+      const old = ctx.history?.checked ?? [];
+      const seen = old.filter((o) => o.problem !== "unsure");
+      const gone = seen.filter((o) => o.problem === "broken");
+      const lines = gone.map(
+        (o) => `Worked in the past, now ${answers(o.url, o)}`,
       );
-      if (errors.length) return fail(errors[0], errors.slice(1));
-      const session = ctx.pages.filter((p) =>
-        /[?&;](phpsessid|jsessionid|sid)=/i.test(p.url),
+      // Some pages are rightly retired. A pattern of losses is the problem.
+      const many = gone.length > 2 && gone.length > seen.length / 5;
+      return leaving(
+        verdict({
+          errors: [...errors, ...(many ? lines : [])],
+          concerns: many ? [] : lines,
+          ok: seen.length
+            ? `${count(seen.length, "URL")} from past years still lead somewhere`
+            : "The links sampled work",
+        }),
+        !seen.length &&
+          (ctx.history?.known === 0
+            ? "The Internet Archive knows no older pages of this site; check old URLs from your analytics."
+            : "Check that URLs from a year ago (analytics, backlinks) still work; the Internet Archive could not be asked."),
       );
-      return session.length
-        ? fail(`Session ids in URLs: ${session[0].url}`)
-        : manual("The links sampled work; history needs an older list of URLs");
     },
   },
   "structured-data-for-agents": {
-    auto: "partial",
-    left: "Check that the facts are complete: price, author, dates, opening hours.",
-    run: structuredData,
+    auto: "full",
+    run(ctx, t) {
+      const basics = structuredData(ctx, t);
+      if (basics.result !== "pass") return basics;
+      const thin = new Set();
+      for (const p of ctx.pages)
+        for (const n of jsonLd(p).nodes)
+          for (const type of [n["@type"]].flat()) {
+            const gone = (FACTS[type] ?? []).filter(
+              (keys) => !keys.split("|").some((k) => n[k] !== undefined),
+            );
+            if (gone.length)
+              thin.add(
+                `${p.url}: ${type} without ${gone.map((k) => k.replaceAll("|", " or ")).join(", ")}`,
+              );
+          }
+      return verdict({
+        concerns: [...thin],
+        ok: `${basics.message}, with the facts agents ask for`,
+      });
+    },
   },
   tdmrep: {
     auto: "full",
@@ -697,16 +1077,36 @@ export default {
     left: "Call each tool from a browser agent.",
     run(ctx) {
       const forms = ctx.pages.flatMap((p) => p.$("form[toolname]").toArray());
-      const bare = forms.filter((f) => !f.attribs.tooldescription);
-      if (bare.length)
-        return fail(
-          `The form tool "${bare[0].attribs.toolname}" has no tooldescription`,
-        );
-      return forms.length ||
+      const tools = (ctx.browser?.widgets ?? []).flatMap((w) =>
+        w.tools.map((x) => ({ ...x, url: w.url })),
+      );
+      const errors = [
+        ...forms
+          .filter((f) => !f.attribs.tooldescription)
+          .map(
+            (f) =>
+              `The form tool "${f.attribs.toolname}" has no tooldescription`,
+          ),
+        ...tools.flatMap((x) =>
+          ["name", "description"]
+            .filter((k) => !x[k])
+            .map((k) => `${x.url}: tool "${x.name}" has no ${k}`),
+        ),
+      ];
+      if (errors.length) return fail(errors[0], errors.slice(1));
+      const names = [
+        ...new Set([
+          ...forms.map((f) => f.attribs.toolname),
+          ...tools.map((x) => x.name),
+        ]),
+      ];
+      return names.length ||
         /(modelContext|toolManager)[\s\S]{0,400}registerTool|registerTool[\s\S]{0,400}(modelContext|toolManager)/.test(
           ctx.js,
         )
-        ? pass("Tools are registered for in-browser agents")
+        ? pass(
+            `Tools are registered for in-browser agents${names.length ? `: ${names.join(", ")}` : ""}`,
+          )
         : na("No WebMCP tools");
     },
   },

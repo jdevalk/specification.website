@@ -5,7 +5,9 @@ import * as cheerio from "cheerio";
 import { createClient, isPrivateHost } from "./http.mjs";
 import { createDns } from "./dns.mjs";
 import { inspectTls } from "./tls.mjs";
-import { trouble } from "./outcome.mjs";
+import { isChallenge, trouble } from "./outcome.mjs";
+import { crawl } from "./crawl.mjs";
+import { fieldData, oldUrls } from "./outside.mjs";
 import { parseLinkHeader, parseRobots, robotsAllows } from "./parse.mjs";
 
 const ROBOTS_NAME = "specificationwebsitescanner";
@@ -115,7 +117,7 @@ async function findSitemap(ctx) {
       urls: isIndex ? [] : locs("urlset > url > loc"),
       childResults: [],
     };
-    for (const child of sitemap.children.slice(0, 3)) {
+    for (const child of sitemap.children.slice(0, 10)) {
       const c = await ctx.http.follow(child);
       const c$ = cheerio.load(c.text, { xml: true });
       const urls = c$("urlset > url > loc")
@@ -165,6 +167,7 @@ async function samplePages(ctx, limit) {
     .$("a[href]")
     .toArray()
     .forEach((el) => add(ctx.home.resolve(el.attribs.href)));
+  ctx.rendered.forEach(add);
   (ctx.sitemap?.urls ?? []).slice(0, 2000).forEach(add);
 
   const chosen = chooseSample(candidates, limit);
@@ -246,7 +249,7 @@ export async function collect(input, options = {}) {
   const allowPrivate = isPrivateHost(new URL(target).hostname);
   const http = createClient({
     timeout: options.timeout,
-    maxRequests: options.maxRequests,
+    maxRequests: options.maxRequests ?? 400 + (options.crawl ?? 60),
     allowPrivate,
   });
 
@@ -256,7 +259,11 @@ export async function collect(input, options = {}) {
       throw new ScanError(`Could not load ${target}: ${first.error}`);
     if (first.error) throw new ScanError(`${target}: ${first.error}`);
     // A challenge or error page would otherwise be graded as if it were the site.
-    if (first.headers["cf-mitigated"] === "challenge" || first.status >= 400)
+    if (isChallenge(first))
+      throw new ScanError(
+        `${first.url} answers with a bot check, so there is nothing to grade`,
+      );
+    if (first.status >= 400)
       throw new ScanError(
         `${first.url} answered ${first.status}` +
           ([401, 403, 429, 503].includes(first.status)
@@ -309,8 +316,32 @@ export async function collect(input, options = {}) {
     ctx.plain = plain;
     ctx.tls = tlsInfo;
     ctx.sitemap = await findSitemap(ctx);
+    // Some sites only have links once their scripts have run.
+    ctx.rendered = [];
+    const inHtml = home
+      .$("a[href]")
+      .toArray()
+      .map((el) => home.resolve(el.attribs.href))
+      .filter((u) => u && new URL(u).origin === origin);
+    if (inHtml.length < 2 && options.browser !== false) {
+      const { renderedLinks } = await import("./browser.mjs");
+      ctx.rendered = await renderedLinks(ctx, options);
+    }
     ctx.pages = [home, ...(await samplePages(ctx, (options.pages ?? 5) - 1))];
-    await loadAssets(ctx);
+    [ctx.crawl, ctx.history, ctx.field] = await Promise.all([
+      crawl(ctx, {
+        limit: options.crawl ?? 60,
+        agent: ROBOTS_NAME,
+        toPage: makePage,
+        isHtml,
+      }),
+      options.history ??
+        (options.outside === false || allowPrivate
+          ? null
+          : oldUrls(ctx, ROBOTS_NAME)),
+      options.cruxKey && !allowPrivate ? fieldData(ctx, options.cruxKey) : null,
+      loadAssets(ctx),
+    ]);
 
     ctx.browser = null;
     if (options.browser !== false) {

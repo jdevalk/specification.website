@@ -1,12 +1,17 @@
 import { createHash } from "node:crypto";
 import { parseCookie, parseCsp } from "../parse.mjs";
 import {
+  NO_BROWSER,
   count,
   fail,
+  fromVisits,
+  leaving,
+  noSignIn,
   manual,
   na,
   pass,
   perPage,
+  probe,
   unknown,
   verdict,
   warn,
@@ -46,8 +51,8 @@ const nonces = (html) =>
 
 export default {
   "https-tls": {
-    auto: "partial",
-    left: "Run SSL Labs for the full protocol and cipher picture, on every host you control.",
+    auto: "full",
+    note: "This looks at one host; do the same for every other host you control.",
     run(ctx) {
       if (!ctx.isHttps)
         return ctx.isLocal
@@ -96,8 +101,12 @@ export default {
   },
   "tls-configuration": {
     auto: "partial",
-    left: "Renegotiation, compression, 0-RTT and cipher order need SSL Labs or internet.nl.",
+    left: "Compression, 0-RTT and cipher order need SSL Labs or internet.nl.",
     run(ctx) {
+      if (ctx.tls?.insecureRenegotiation)
+        return fail(
+          "The server lacks secure renegotiation (RFC 5746), so TLS 1.2 clients refuse it",
+        );
       const blocked = tlsReady(ctx);
       if (blocked) return blocked;
       const c = ctx.tls.certificate;
@@ -111,16 +120,18 @@ export default {
         concerns.push(`TLS 1.2 negotiates ${suite}, which is not AEAD`);
       if (suite && !/ECDHE|DHE/i.test(suite))
         errors.push(`TLS 1.2 negotiates ${suite}, without forward secrecy`);
+      for (const w of ctx.tls.weak ?? [])
+        concerns.push(`TLS 1.2 still accepts a weak suite: ${w}`);
       return verdict({
         errors,
         concerns,
-        ok: `Strong key${suite ? `; TLS 1.2 uses ${suite}` : ""}`,
+        ok: `Strong key${suite ? `; TLS 1.2 uses ${suite}, and no weak suite was accepted` : ""}`,
       });
     },
   },
   hsts: {
-    auto: "partial",
-    left: "Confirm every subdomain works over HTTPS.",
+    auto: "full",
+    note: "With includeSubDomains, every subdomain has to work over HTTPS.",
     run(ctx, t) {
       if (!ctx.isHttps) return na("HSTS only applies to HTTPS");
       return header("Strict-Transport-Security", (value) => {
@@ -139,8 +150,7 @@ export default {
     },
   },
   "content-security-policy": {
-    auto: "partial",
-    left: "Confirm the policy covers what the site loads, on every template.",
+    auto: "full",
     async run(ctx, t) {
       const without = ctx.pages.filter((p) => !csp(p).length);
       if (without.length === ctx.pages.length)
@@ -193,11 +203,21 @@ export default {
             "The nonce is the same on two responses, so it protects nothing",
           );
       }
-      return verdict({
-        errors,
-        concerns,
-        ok: "An enforced policy that restricts scripts",
-      });
+      const refused = new Set(
+        fromVisits(ctx, (v) =>
+          v.violations
+            .filter((x) => x.enforced)
+            .map((x) => `the policy blocks ${x.blocked} (${x.directive})`),
+        ),
+      );
+      return leaving(
+        verdict({
+          errors,
+          concerns: [...concerns, ...refused],
+          ok: "An enforced policy that restricts scripts and blocks nothing the pages load",
+        }),
+        !ctx.browser?.visits && NO_BROWSER,
+      );
     },
   },
   "trusted-types": {
@@ -296,13 +316,34 @@ export default {
     },
   },
   "permissions-policy": {
-    auto: "partial",
-    left: "Confirm the allowed features are the ones you use.",
-    run: header("Permissions-Policy", (value) =>
-      /=\s*\*/.test(value)
-        ? warn(`A feature is open to every origin: ${value}`)
-        : pass(value),
-    ),
+    auto: "full",
+    run: header("Permissions-Policy", (value, ctx) => {
+      const denied = [...value.matchAll(/([\w-]+)\s*=\s*\(\s*\)/g)].map(
+        (m) => m[1],
+      );
+      const uses = {
+        geolocation: /geolocation\s*\.\s*(getCurrentPosition|watchPosition)/,
+        camera: /getUserMedia\s*\(\s*\{[^}]*video/,
+        microphone: /getUserMedia\s*\(\s*\{[^}]*audio/,
+        payment: /new\s+PaymentRequest\s*\(/,
+        "publickey-credentials-get":
+          /credentials\s*\.\s*get\s*\(\s*\{[^}]*publicKey/,
+        "clipboard-write": /clipboard\s*\.\s*write(Text)?\s*\(/,
+        fullscreen: /\.requestFullscreen\s*\(/,
+      };
+      const clash = Object.keys(uses).filter(
+        (f) => denied.includes(f) && uses[f].test(ctx.js),
+      );
+      return verdict({
+        errors: clash.map(
+          (f) => `${f} is switched off, but the site's scripts use it`,
+        ),
+        concerns: /=\s*\*/.test(value)
+          ? [`A feature is open to every origin: ${value}`]
+          : [],
+        ok: value,
+      });
+    }),
   },
   "cross-origin-isolation": {
     auto: "partial",
@@ -311,7 +352,7 @@ export default {
       const coop = ctx.home.headers["cross-origin-opener-policy"];
       const corp = ctx.home.headers["cross-origin-resource-policy"];
       if (!coop && !corp) return t.missing("Neither COOP nor CORP is sent");
-      return verdict({
+      const outcome = verdict({
         concerns: [
           !coop && "No Cross-Origin-Opener-Policy",
           coop && /^unsafe-none/i.test(coop) && "COOP is unsafe-none",
@@ -319,6 +360,7 @@ export default {
         ].filter(Boolean),
         ok: `COOP ${coop}; CORP ${corp}`,
       });
+      return noSignIn(ctx) ? leaving(outcome) : outcome;
     },
   },
   "reporting-endpoints": {
@@ -381,27 +423,20 @@ export default {
             `${name}: breaks the __Secure- rule, so browsers drop it`,
           );
       }
-      return verdict({
+      const outcome = verdict({
         errors,
         concerns,
         ok: `${count(cookies.size, "cookie")}, all with safe attributes`,
       });
+      return noSignIn(ctx) ? leaving(outcome) : outcome;
     },
   },
   "mixed-content": {
-    auto: "partial",
-    left: "Check pages that embed user content or old media.",
+    auto: "full",
     run(ctx) {
       if (!ctx.isHttps) return na("Mixed content only applies to HTTPS pages");
-      const errors = perPage(ctx, (p) =>
-        p
-          .$(
-            "img[src],script[src],iframe[src],video[src],audio[src],source[src],link[rel~=stylesheet][href],form[action]",
-          )
-          .toArray()
-          .map((el) => el.attribs.src ?? el.attribs.href ?? el.attribs.action)
-          .filter((u) => /^http:\/\//i.test(u))
-          .map((u) => `loads ${u}`),
+      const errors = ctx.crawl.pages.flatMap((p) =>
+        p.insecure.map((u) => `${p.url}: loads ${u}`),
       );
       const seen = (ctx.browser?.requests ?? [])
         .filter((r) => r.url.startsWith("http://"))
@@ -412,7 +447,7 @@ export default {
         concerns: upgrade
           ? []
           : ["No upgrade-insecure-requests as a safety net"],
-        ok: "Everything loads over HTTPS, with upgrade-insecure-requests set",
+        ok: `Everything on ${count(ctx.crawl.pages.length, "page")} loads over HTTPS, with upgrade-insecure-requests set`,
       });
     },
   },
@@ -469,8 +504,8 @@ export default {
     },
   },
   "security-txt": {
-    auto: "partial",
-    left: "Send a test message to the contact address.",
+    auto: "full",
+    note: "Only a test message shows whether someone reads the contact address.",
     async run(ctx, t) {
       const res = await ctx.follow("/.well-known/security.txt");
       const type = res.headers["content-type"] ?? "";
@@ -502,8 +537,20 @@ export default {
       else if (Number.isNaN(at))
         errors.push(`Expires is not a date: ${expires[0]}`);
       else if (at < Date.now()) errors.push(`Expired on ${expires[0]}`);
+      const linked = await probe(
+        ctx,
+        ["Policy", "Encryption", "Acknowledgments", "Hiring"]
+          .flatMap(field)
+          .concat(contacts)
+          .filter((u) => /^https:/i.test(u)),
+      );
+      errors.push(...linked.errors);
+      const canonical = field("Canonical");
+      if (!ctx.isLocal && canonical.length && !canonical.includes(res.url))
+        errors.push(`Canonical does not list ${res.url}`);
       return verdict({
         errors,
+        unsure: linked.unsure,
         concerns: [
           !/^text\/plain/i.test(type) && `Served as "${type}", not text/plain`,
           at > Date.now() &&
@@ -585,15 +632,27 @@ export default {
     },
   },
   rpki: {
-    auto: "partial",
-    left: "Check the name servers and mail servers too.",
+    auto: "full",
     needs: "dns",
     async run(ctx, t) {
-      const answers = [
-        await ctx.dns.query(ctx.host, "A"),
-        await ctx.dns.query(ctx.host, "AAAA"),
-      ];
-      const ips = answers.flatMap((a) => a?.records ?? []).slice(0, 4);
+      const records = async (name, type) =>
+        (await ctx.dns.query(name.replace(/\.$/, ""), type))?.records ?? [];
+      const zone = await ctx.dns.zone?.(ctx.host);
+      const servers = zone
+        ? [
+            ...(await records(zone, "NS")).slice(0, 4),
+            ...(await records(zone, "MX"))
+              .map((r) => r.split(/\s+/).at(-1))
+              .filter((n) => n !== ".")
+              .slice(0, 3),
+          ]
+        : [];
+      const ips = [];
+      for (const [name, most] of [[ctx.host, 2], ...servers.map((s) => [s, 1])])
+        for (const type of ["A", "AAAA"])
+          ips.push(...(await records(name, type)).slice(0, most));
+      // Many addresses share one announcement.
+      const seen = new Set();
       if (!ips.length) return unknown("No address to look up");
       const stat = async (call, q) => {
         const res = await ctx.http.get(
@@ -611,9 +670,11 @@ export default {
       const bad = [];
       const uncovered = [];
       let checked = 0;
-      for (const ip of ips) {
+      for (const ip of new Set(ips)) {
         const net = await stat("network-info", { resource: ip });
         for (const asn of net?.asns ?? []) {
+          if (seen.has(`${asn} ${net.prefix}`)) continue;
+          seen.add(`${asn} ${net.prefix}`);
           const v = await stat("rpki-validation", {
             resource: `AS${asn}`,
             prefix: net.prefix,
@@ -630,7 +691,9 @@ export default {
       if (bad.length) return fail(bad[0], bad.slice(1));
       return uncovered.length
         ? t.missing(uncovered[0], uncovered.slice(1))
-        : pass(`Valid ROA for ${count(checked, "announcement")}`);
+        : pass(
+            `Valid ROA for ${count(checked, "announcement")}${servers.length ? ", name and mail servers included" : ""}`,
+          );
     },
   },
   "digest-fields": {
@@ -660,16 +723,19 @@ export default {
     auto: "partial",
     left: "Sign out and check that the header is on that response.",
     run: (ctx) =>
-      ctx.pages.some((p) => p.headers["clear-site-data"])
-        ? fail(
-            "Sent on ordinary pages, which wipes visitors' data on every visit",
-          )
-        : manual(
-            "Not on ordinary pages, which is right; check the sign-out response",
-          ),
+      noSignIn(ctx) && !ctx.pages.some((p) => p.headers["clear-site-data"])
+        ? na(noSignIn(ctx))
+        : ctx.pages.some((p) => p.headers["clear-site-data"])
+          ? fail(
+              "Sent on ordinary pages, which wipes visitors' data on every visit",
+            )
+          : manual(
+              "Not on ordinary pages, which is right; check the sign-out response",
+            ),
   },
   "fetch-metadata": {
     auto: "manual",
+    unless: noSignIn,
     left: "Send cross-site requests to authenticated endpoints and expect a 403. Only the owner knows which endpoints those are.",
   },
   passkeys: {
@@ -686,7 +752,19 @@ export default {
     },
   },
   "sanitizer-api": {
-    auto: "manual",
-    left: "Review how HTML from users or other systems reaches the page. That is a code question the outside cannot answer.",
+    auto: "partial",
+    left: "Review whether any HTML the scripts write comes from users or other systems.",
+    run(ctx) {
+      if (/\.setHTML\s*\(/.test(ctx.js)) return pass("setHTML() is in use");
+      const sinks = [
+        "innerHTML",
+        "outerHTML",
+        "insertAdjacentHTML",
+        "document.write",
+      ].filter((s) => new RegExp(`${s}\\s*(\\(|=[^=])`).test(ctx.js));
+      return sinks.length
+        ? manual(`Scripts write HTML with ${sinks.join(", ")}`)
+        : na("No script here writes HTML into the page");
+    },
   },
 };

@@ -1,4 +1,7 @@
+import https from "node:https";
+import http from "node:http";
 import tls from "node:tls";
+import { isPrivateAddress } from "./http.mjs";
 
 function handshake(host, port, options, timeout) {
   return new Promise((resolve) => {
@@ -80,5 +83,64 @@ export async function inspectTls(url, { timeout = 10000 } = {}) {
       timeout,
     ),
   ]);
-  return { ...current, legacy: legacy.protocol ?? null, tls12 };
+  const weak = [];
+  if (tls12.protocol)
+    for (const [name, ciphers] of WEAK) {
+      const usable = tls.getCiphers().filter((c) => ciphers.test(c));
+      if (!usable.length) continue;
+      const res = await handshake(
+        hostname,
+        p,
+        {
+          minVersion: "TLSv1.2",
+          maxVersion: "TLSv1.2",
+          ciphers: `${usable.join(":").toUpperCase()}:@SECLEVEL=0`,
+        },
+        timeout,
+      );
+      if (res.protocol) weak.push(`${name} (${res.cipher.name})`);
+    }
+  return {
+    ...current,
+    legacy: legacy.protocol ?? null,
+    tls12,
+    weak,
+    // OpenSSL refuses servers without RFC 5746, and says so.
+    insecureRenegotiation: /UNSAFE_LEGACY_RENEGOTIATION/i.test(
+      tls12.error ?? "",
+    ),
+  };
+}
+
+const WEAK = [
+  ["no forward secrecy", /^aes(128|256)-(gcm-)?sha(256|384)?$/],
+  ["CBC mode", /^ecdhe-(rsa|ecdsa)-aes(128|256)-sha(256|384)?$/],
+  ["3DES", /des-cbc3/],
+  ["RC4", /rc4/],
+];
+
+/** Load a page over one given IPv6 address. */
+export function overIpv6(url, address, timeout = 8000) {
+  if (process.env.HTTPS_PROXY || process.env.https_proxy)
+    return { error: "a proxy is in use" };
+  if (isPrivateAddress(address)) return { error: "a private address" };
+  const u = new URL(url);
+  return new Promise((resolve) => {
+    const req = (u.protocol === "https:" ? https : http).get(
+      {
+        host: address,
+        port: u.port || undefined,
+        path: u.pathname,
+        servername: u.hostname,
+        headers: { host: u.host, "user-agent": "SpecificationWebsiteScanner" },
+        timeout,
+      },
+      (res) => {
+        res.destroy();
+        resolve({ status: res.statusCode });
+      },
+    );
+    req.on("timeout", () => req.destroy(new Error("timed out")));
+    req.on("error", (e) => resolve({ error: e.code || e.message }));
+  });
 }

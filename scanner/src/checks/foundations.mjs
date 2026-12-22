@@ -1,10 +1,14 @@
 import { languageTagProblem } from "../parse.mjs";
 import * as cheerio from "cheerio";
+import { triggersOf, unopened } from "./accessibility.mjs";
+import { languageName, matchesGuess } from "../language.mjs";
 import {
+  NO_BROWSER,
   answers,
   count,
   fail,
   feature,
+  leaving,
   na,
   pass,
   perPage,
@@ -33,10 +37,32 @@ export const langCheck = (ctx) => {
     const problem = languageTagProblem(lang);
     return problem && `lang ${problem}`;
   });
-  return verdict({
-    errors,
-    ok: `Valid lang on ${count(ctx.pages.length, "page")} (home: ${ctx.home.$("html").attr("lang")})`,
-  });
+  const checked = ctx.crawl.pages.filter((p) => p.guess && p.lang);
+  for (const p of checked)
+    if (matchesGuess(p.guess, p.lang) === false)
+      errors.push(
+        `${p.url}: declared as ${p.lang}, but reads like ${languageName(p.guess.langs)}`,
+      );
+  const home = ctx.crawl.byUrl.get(ctx.home.url);
+  return leaving(
+    verdict({
+      errors,
+      ok: `Valid lang on ${count(ctx.pages.length, "page")} (home: ${ctx.home.$("html").attr("lang")})${checked.length ? `; the text matches on ${count(checked.length, "page")}` : ""}`,
+    }),
+    !checked.some((p) => matchesGuess(p.guess, p.lang) !== null) &&
+      `Confirm the content is in "${home?.lang}"; the scanner could not tell from the text.`,
+  );
+};
+
+/** Values used by more than one indexable page that is its own canonical. */
+const shared = (ctx, key) => {
+  const seen = new Map();
+  for (const p of ctx.crawl.pages) {
+    if (!p[key] || p.noindex) continue;
+    if (p.canonical && p.canonical !== p.url) continue;
+    seen.set(p[key], [...(seen.get(p[key]) ?? []), p.url]);
+  }
+  return [...seen].filter(([, urls]) => urls.length > 1);
 };
 
 async function feedDocuments(ctx) {
@@ -69,8 +95,7 @@ export default {
     },
   },
   "html-lang": {
-    auto: "partial",
-    left: "Confirm the declared language is the one the content is written in.",
+    auto: "full",
     run: langCheck,
   },
   "meta-charset": {
@@ -146,18 +171,16 @@ export default {
         if (titles.length > 1) return `${titles.length} <title> elements`;
         return titles.text().trim() ? null : "<title> is empty";
       });
-      const seen = new Map();
-      for (const p of ctx.pages) {
-        const t = p.$("head > title").first().text().trim();
-        if (t) seen.set(t, [...(seen.get(t) ?? []), p.url]);
-      }
-      const concerns = [...seen]
-        .filter(([, urls]) => urls.length > 1)
-        .map(([t, urls]) => `"${t}" is shared by ${urls.join(", ")}`);
+      const more = ctx.crawl.pages.filter(
+        (c) => !c.title && !ctx.pages.some((p) => p.url === c.url),
+      );
+      errors.push(...more.map((c) => `${c.url}: <title> is empty or missing`));
       return verdict({
         errors,
-        concerns,
-        ok: `One unique, non-empty <title> on each of ${count(ctx.pages.length, "page")}`,
+        concerns: shared(ctx, "title").map(
+          ([t, urls]) => `"${t}" is shared by ${urls.slice(0, 3).join(", ")}`,
+        ),
+        ok: `A unique, non-empty <title> on each of ${count(ctx.crawl.pages.length, "page")}`,
       });
     },
   },
@@ -165,58 +188,83 @@ export default {
     auto: "partial",
     left: "Judge whether each description is a useful summary.",
     run(ctx, t) {
-      const absent = perPage(ctx, (p) =>
-        p.meta("description") ? null : "no meta description",
-      );
+      const absent = ctx.crawl.pages
+        .filter((p) => !p.description && !p.noindex)
+        .map((p) => `${p.url}: no meta description`);
       if (absent.length) return t.missing(absent[0], absent.slice(1));
-      const seen = new Map();
-      for (const p of ctx.pages)
-        seen.set(p.meta("description"), [
-          ...(seen.get(p.meta("description")) ?? []),
-          p.url,
-        ]);
       return verdict({
-        concerns: [...seen.values()]
-          .filter((u) => u.length > 1)
-          .map((u) => `The same description is used on ${u.join(", ")}`),
-        ok: `Unique description on each of ${count(ctx.pages.length, "page")}`,
+        concerns: shared(ctx, "description").map(
+          ([, urls]) =>
+            `The same description is used on ${urls.slice(0, 3).join(", ")}`,
+        ),
+        ok: `A unique description on each of ${count(ctx.crawl.pages.length, "page")}`,
       });
     },
   },
   "canonical-url": {
-    auto: "partial",
-    left: "Confirm each canonical is the URL you want indexed.",
+    auto: "full",
     async run(ctx, t) {
       const errors = [];
+      const concerns = [];
       const unsure = [];
       const absent = [];
       for (const p of ctx.pages) {
         const links = p.rel("canonical");
         const targets = new Set(links.map((l) => l.href));
-        if (!links.length) absent.push(`${p.url}: no canonical`);
-        else if (targets.size > 1)
+        if (targets.size > 1)
           errors.push(
             `${p.url}: conflicting canonicals ${[...targets].join(" and ")}`,
           );
-        else {
-          const raw = p.$('link[rel="canonical"]').attr("href");
-          if (raw && !URL.canParse(raw))
-            errors.push(`${p.url}: canonical is not absolute (${raw})`);
-          const [target] = targets;
-          const res = await ctx.http.get(target);
-          const problem = trouble(res);
-          if (problem)
-            (problem === "broken" ? errors : unsure).push(
-              `${p.url}: canonical ${answers(target, res)}`,
-            );
-        }
+        const raw = p.$('link[rel="canonical"]').attr("href");
+        if (raw && !URL.canParse(raw))
+          errors.push(`${p.url}: canonical is not absolute (${raw})`);
       }
+      const listed = new Set(ctx.sitemap?.urls ?? []);
+      const outside = new Map();
+      for (const p of ctx.crawl.pages) {
+        if (p.noindex) continue;
+        if (!p.canonical) {
+          absent.push(`${p.url}: no canonical`);
+          continue;
+        }
+        if (p.canonical === p.url) continue;
+        if (listed.has(p.url))
+          concerns.push(
+            `${p.url} is in the sitemap, but names ${p.canonical} as canonical`,
+          );
+        const target = ctx.crawl.byUrl.get(p.canonical);
+        if (!target) outside.set(p.canonical, p.url);
+        else if (target.noindex)
+          errors.push(`${p.url}: canonical ${target.url} is noindex`);
+        else if (target.canonical && target.canonical !== target.url)
+          errors.push(
+            `${p.url}: canonical ${target.url} names yet another, ${target.canonical}`,
+          );
+      }
+      for (const [target, from] of [...outside].slice(0, 10)) {
+        const res = await ctx.http.get(target);
+        const problem = trouble(res);
+        if (problem)
+          (problem === "broken" || (res.status >= 300 && res.status < 400)
+            ? errors
+            : unsure
+          ).push(`${from}: canonical ${answers(target, res)}`);
+      }
+      // Everything pointing home is a template mistake that hides a whole site.
+      const home = ctx.crawl.pages.filter(
+        (p) => p.url !== ctx.home.url && p.canonical === ctx.home.url,
+      );
+      if (home.length > 2)
+        errors.unshift(
+          `${count(home.length, "page")} name the home page as canonical, e.g. ${home[0].url}`,
+        );
       if (absent.length && !errors.length)
         return t.missing(absent[0], absent.slice(1));
       return verdict({
         errors: [...errors, ...absent],
+        concerns,
         unsure,
-        ok: `Every page has one canonical that answers 200`,
+        ok: `One consistent canonical on each of ${count(ctx.crawl.pages.length, "page")}`,
       });
     },
   },
@@ -257,8 +305,7 @@ export default {
     },
   },
   favicons: {
-    auto: "partial",
-    left: "Look at the icon at 16×16 in a light and a dark browser theme.",
+    auto: "full",
     async run(ctx, t) {
       const icons = ctx.home.rel("icon");
       const touch = ctx.home.rel("apple-touch-icon");
@@ -273,33 +320,62 @@ export default {
           .map((i) => i.href)
           .filter((h) => !h.startsWith("data:")),
       );
+      const seen = ctx.browser?.images?.icons ?? [];
+      // An SVG can adapt to a dark theme, which a flat rendering cannot show.
+      const vanishing = seen.flatMap((i) =>
+        i.light < 0.04
+          ? [`${i.url} all but disappears on a light tab at 16×16`]
+          : i.dark < 0.04 && !i.svg
+            ? [`${i.url} all but disappears on a dark tab at 16×16`]
+            : [],
+      );
       const concerns = [
+        ...vanishing,
         !hasIco && "No /favicon.ico",
         !icons.some(
           (i) => /svg/.test(i.params.type ?? "") || /\.svg\b/.test(i.href),
         ) && "No SVG favicon",
         !touch.length && "No apple-touch-icon",
       ].filter(Boolean);
-      return verdict({
-        errors,
-        concerns,
-        unsure,
-        ok: "SVG, ICO and touch icons all load",
-      });
+      return leaving(
+        verdict({
+          errors,
+          concerns,
+          unsure,
+          ok: `SVG, ICO and touch icons all load${seen.length ? ", and stand out at 16×16" : ""}`,
+        }),
+        !ctx.browser?.images && NO_BROWSER,
+      );
     },
   },
   "color-scheme": {
-    auto: "partial",
-    left: "Toggle dark mode and check for a white flash on load.",
+    auto: "full",
     run(ctx, t) {
       const meta = ctx.home.meta("color-scheme");
       const css = /(^|[;{\s])color-scheme\s*:/.test(ctx.css);
-      if (meta) return pass(`<meta name="color-scheme" content="${meta}">`);
-      if (css)
+      const dark = (ctx.browser?.modes ?? []).filter((m) => m.dark?.differs);
+      if (!meta && !css)
+        return dark.length
+          ? fail(
+              "The site has a dark mode, but declares no color-scheme, so controls and scrollbars stay light",
+            )
+          : t.missing("No color-scheme declared in HTML or CSS");
+      const claims = /dark/.test(meta ?? "");
+      if (dark.length && !claims)
         return warn(
-          "color-scheme is set in CSS only, so the first paint can still flash white",
+          meta
+            ? `The site has a dark mode, but the meta tag says "${meta}"`
+            : "color-scheme is set in CSS only, so the first paint can still flash white in dark mode",
         );
-      return t.missing("No color-scheme declared in HTML or CSS");
+      if (claims && ctx.browser?.modes?.length && !dark.length)
+        return warn(
+          `The meta tag says "${meta}", but the page looks the same in dark mode`,
+        );
+      return meta
+        ? pass(`<meta name="color-scheme" content="${meta}">`)
+        : warn(
+            "color-scheme is set in CSS only, so the first paint can still flash white",
+          );
     },
   },
   "theme-color": {
@@ -324,16 +400,14 @@ export default {
     },
   },
   "text-wrap": {
-    auto: "partial",
-    left: "Look at wrapped headings at several widths.",
+    auto: "full",
     run: (ctx, t) =>
       /text-wrap(-style)?\s*:\s*(balance|pretty)/.test(ctx.css)
         ? pass("text-wrap: balance or pretty is in use")
         : t.missing("No text-wrap: balance or pretty in the CSS"),
   },
   "feed-discovery": {
-    auto: "partial",
-    left: "If the site publishes a feed that is not announced here, announce it.",
+    auto: "full",
     async run(ctx) {
       const feeds = await feedDocuments(ctx);
       if (!feeds.length) {
@@ -472,13 +546,11 @@ export default {
     ),
   },
   "container-queries": {
-    auto: "partial",
-    left: "Resize the containers and check each breakpoint.",
+    auto: "full",
     run: feature("css", /@container\b/, "Container queries"),
   },
   "customizable-select": {
-    auto: "partial",
-    left: "Complete a form with the plain select, keyboard only.",
+    auto: "full",
     run: feature(
       "css",
       /appearance\s*:\s*base-select/,
@@ -486,13 +558,12 @@ export default {
     ),
   },
   "dialog-element": {
-    auto: "partial",
-    left: "Open each dialog by keyboard; check focus moves in, stays in, and returns.",
+    auto: "full",
+    needs: "browser",
     run(ctx) {
-      const native = ctx.pages.some((p) => p.$("dialog").length);
       const fake = perPage(ctx, (p) =>
         p
-          .$('[role="dialog"], [role="alertdialog"]')
+          .dom('[role="dialog"], [role="alertdialog"]')
           .toArray()
           .filter((el) => el.name !== "dialog")
           .map(
@@ -500,47 +571,106 @@ export default {
               `<${el.name} role="${el.attribs.role}"> instead of <dialog>`,
           ),
       );
-      if (fake.length) return warn(fake[0], fake.slice(1));
-      return native
-        ? pass("Native <dialog> is in use")
-        : na("No dialogs found");
+      const tried = triggersOf(ctx).filter((t) => t.dialog);
+      const rest = unopened(ctx);
+      if (!fake.length && !tried.length)
+        return rest
+          ? leaving(pass("<dialog> is in use"), rest)
+          : na("No dialogs found");
+      const errors = [];
+      for (const t of tried.filter((x) => x.modal)) {
+        const say = (m) => errors.push(`${t.url}: "${t.label}" ${m}`);
+        if (!t.focusEntered) say("opens a dialog that focus does not enter");
+        if (t.focusEscaped) say("opens a dialog that focus can leave");
+        if (!t.escapeCloses) say("opens a dialog that Escape does not close");
+        else if (!t.focusReturned)
+          say("does not get focus back when its dialog closes");
+      }
+      return leaving(
+        verdict({
+          errors,
+          concerns: fake,
+          ok: `${count(tried.length, "dialog")} opened: focus enters, stays and returns, and Escape closes`,
+        }),
+        rest,
+      );
     },
   },
   "popover-api": {
-    auto: "partial",
-    left: "Check that Escape and an outside click close each popover.",
-    run: (ctx) =>
-      ctx.pages.some((p) => p.$("[popover]").length)
-        ? pass("The popover attribute is in use")
-        : na("No popovers found"),
+    auto: "full",
+    needs: "browser",
+    run(ctx) {
+      if (!ctx.pages.some((p) => p.dom("[popover]").length))
+        return na("No popovers found");
+      const tried = triggersOf(ctx).filter((t) => t.popover);
+      const auto = (t) =>
+        ctx.pages.some((p) =>
+          p
+            .dom("[popover]")
+            .toArray()
+            .some(
+              (el) =>
+                el.attribs.id === t.target && el.attribs.popover !== "manual",
+            ),
+        );
+      const errors = tried.flatMap((t) => {
+        const say = (m) => `${t.url}: "${t.label}" ${m}`;
+        if (!t.byKeyboard) return [say("does not open its popover with Enter")];
+        return auto(t) && !t.escapeCloses
+          ? [say("opens a popover that Escape does not close")]
+          : [];
+      });
+      return leaving(
+        verdict({
+          errors,
+          ok: tried.length
+            ? `${count(tried.length, "popover")} opened with Enter and closed with Escape`
+            : "The popover attribute is in use",
+        }),
+        !tried.length &&
+          "Open each popover by hand; no button with popovertarget was found",
+      );
+    },
   },
   "invoker-commands": {
-    auto: "partial",
-    left: "Activate each command button by keyboard.",
+    auto: "full",
     run(ctx) {
       const errors = perPage(ctx, (p) =>
         p
-          .$("button[commandfor]")
+          .dom("button[commandfor]")
           .toArray()
           .filter(
             (el) =>
               !el.attribs.command ||
-              !p.$("[id]").is((_, n) => n.attribs.id === el.attribs.commandfor),
+              !p
+                .dom("[id]")
+                .is((_, n) => n.attribs.id === el.attribs.commandfor),
           )
           .map(
             (el) =>
               `commandfor="${el.attribs.commandfor}" has no command or no target`,
           ),
       );
+      const tried = triggersOf(ctx).filter((t) => t.invoker);
+      for (const t of tried)
+        if (!t.byKeyboard)
+          errors.push(`${t.url}: "${t.label}" does nothing with Enter`);
       if (errors.length) return fail(errors[0], errors.slice(1));
-      return ctx.pages.some((p) => p.$("button[commandfor]").length)
-        ? pass("Invoker commands point at real targets")
-        : na("Invoker commands are not used");
+      if (!ctx.pages.some((p) => p.dom("button[commandfor]").length))
+        return na("Invoker commands are not used");
+      return leaving(
+        pass(
+          tried.length
+            ? `${count(tried.length, "command button")} work with Enter`
+            : "Invoker commands point at real targets",
+        ),
+        !tried.length && "Activate each command button by keyboard.",
+      );
     },
   },
   "built-in-ai": {
-    auto: "partial",
-    left: "Check the fallback on a browser without the APIs.",
+    auto: "full",
+    note: "Check the fallback on a browser without the APIs.",
     run: (ctx) =>
       /\b(LanguageModel|Summarizer|LanguageDetector|Translator)\s*\.\s*create\s*\(/.test(
         ctx.js,

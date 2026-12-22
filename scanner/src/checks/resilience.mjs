@@ -2,6 +2,7 @@ import {
   count,
   fail,
   json,
+  leaving,
   manual,
   na,
   pass,
@@ -10,6 +11,7 @@ import {
   verdict,
   warn,
 } from "../outcome.mjs";
+import { overIpv6 } from "../tls.mjs";
 
 const LEAK =
   /(Traceback \(most recent call last\)|at [\w$.]+ \([^)]*\.(js|ts):\d+:\d+\)|Stack trace:|Fatal error: .* on line \d+|\.java:\d+\)|SQLSTATE\[|Exception in thread)/;
@@ -17,6 +19,35 @@ const LEAK =
 export async function manifestOf(ctx) {
   const link = ctx.pages.flatMap((p) => p.rel("manifest"))[0];
   return link ? { link, ...(await json(ctx, link.href)) } : null;
+}
+
+/** Names in DNS prove little until something answers on them. */
+async function answersOverIpv6(ctx, addresses, without) {
+  const concerns = without.map((n) => `Name server ${n} has no AAAA record`);
+  const tries = await Promise.all(
+    addresses
+      .slice(0, 3)
+      .map(async (a) => [a, await overIpv6(ctx.home.url, a)]),
+  );
+  // "Refused" is the server speaking. Anything else may be the network here.
+  const refused = tries.filter(([, r]) => r.error === "ECONNREFUSED");
+  const worked = tries.filter(([, r]) => r.status);
+  const errors = refused.map(([a]) => `${a} refuses connections`);
+  for (const [a, r] of worked)
+    if (r.status !== ctx.home.status)
+      errors.push(`${a} answers ${r.status}, not ${ctx.home.status}`);
+  return leaving(
+    verdict({
+      errors,
+      concerns,
+      ok: worked.length
+        ? "Name servers have IPv6 addresses, and the site answers over IPv6"
+        : "Web server and name servers have IPv6 addresses",
+    }),
+    !worked.length &&
+      !refused.length &&
+      "Confirm with internet.nl that the IPv6 addresses answer; this scan has no IPv6 connection.",
+  );
 }
 
 export default {
@@ -79,25 +110,38 @@ export default {
     left: "Use the main features with JavaScript off, forms included.",
     needs: "browser",
     run(ctx) {
-      const { noScript, facts } = ctx.browser;
-      if (facts.text < 200)
-        return manual("The home page holds too little text to compare");
-      const share = Math.round((noScript.text / facts.text) * 100);
+      const { noScript, visits } = ctx.browser;
+      const full = new Map(visits.map((v) => [v.url, v.text.length]));
       const errors = [];
-      if (share < 50)
-        errors.push(
-          `Without JavaScript only ${Math.min(share, 100)}% of the text is left`,
-        );
-      if (!noScript.links) errors.push("Without JavaScript there are no links");
+      const concerns = [];
+      let compared = 0;
+      for (const n of noScript) {
+        if (full.get(n.url) >= 200) {
+          compared++;
+          const share = Math.round((n.text / full.get(n.url)) * 100);
+          if (share < 50)
+            errors.push(
+              `${n.url}: without JavaScript only ${share}% of the text is left`,
+            );
+        }
+        if (!n.links)
+          errors.push(`${n.url}: without JavaScript there are no links`);
+        if (n.deadForms)
+          concerns.push(
+            `${n.url}: ${count(n.deadForms, "form")} without a submit button when JavaScript is off`,
+          );
+      }
+      if (!compared && !errors.length)
+        return manual("The pages hold too little text to compare");
       return verdict({
         errors,
-        ok: `Text and ${count(noScript.links, "link")} survive without JavaScript`,
+        concerns,
+        ok: `Text and links on ${count(noScript.length, "page")} survive without JavaScript`,
       });
     },
   },
   ipv6: {
-    auto: "partial",
-    left: "Run internet.nl to test that the IPv6 addresses answer and serve the same site.",
+    auto: "full",
     needs: "dns",
     async run(ctx, t) {
       const web = await ctx.dns.query(ctx.host, "AAAA");
@@ -126,10 +170,7 @@ export default {
             "The site has IPv6, but none of its name servers do",
             without,
           )
-        : verdict({
-            concerns: without.map((n) => `Name server ${n} has no AAAA record`),
-            ok: "Web server and name servers have IPv6 addresses",
-          });
+        : answersOverIpv6(ctx, web.records, without);
     },
   },
   "maintenance-pages": {
@@ -141,11 +182,17 @@ export default {
     left: "Trigger a controlled outage and time the alert. Monitoring is not visible from outside.",
   },
   "offline-support": {
-    auto: "partial",
-    left: "Go offline in DevTools and reload.",
+    auto: "full",
     run(ctx) {
-      if (ctx.browser?.serviceWorker)
-        return pass("A service worker is registered");
+      const { serviceWorker, offline } = ctx.browser ?? {};
+      if (serviceWorker)
+        return offline
+          ? offline.works
+            ? pass("With the connection cut, the page still answers")
+            : warn(
+                "A service worker is registered, but the page is dead without a connection",
+              )
+          : manual("A service worker is registered; go offline and reload");
       return /serviceWorker\s*\.\s*register\s*\(/.test(ctx.js)
         ? manual(
             "The code registers a service worker, but none was active after loading",
@@ -154,8 +201,7 @@ export default {
     },
   },
   "pwa-manifest": {
-    auto: "partial",
-    left: "Install it on a phone and check the maskable icon.",
+    auto: "full",
     async run(ctx, t) {
       const m = await manifestOf(ctx);
       if (!m) return t.missing("No <link rel=manifest>");
@@ -186,6 +232,20 @@ export default {
         if (icons.length && !has(n)) concerns.push(`No ${n}×${n} icon`);
       if (icons.length && !icons.some((i) => /maskable/.test(i.purpose ?? "")))
         concerns.push("No maskable icon");
+      for (const i of ctx.browser?.images?.maskable ?? [])
+        if (i.transparent)
+          concerns.push(
+            `${i.url} is maskable, but its corners are transparent, so launchers show a gap`,
+          );
+      if (d.start_url && URL.canParse(d.start_url, m.res.url)) {
+        const start = new URL(d.start_url, m.res.url);
+        if (start.origin !== ctx.origin)
+          errors.push(`start_url is on another origin: ${start.href}`);
+        else {
+          const opened = await probe(ctx, [start.href]);
+          errors.push(...opened.errors.map((e) => `start_url ${e}`));
+        }
+      }
       for (const k of ["start_url", "display"])
         if (!d[k]) concerns.push(`No ${k}`);
       if (!/^application\/manifest\+json/.test(m.type))

@@ -1,141 +1,9 @@
 import assert from "node:assert/strict";
-import { after, before, describe, test } from "node:test";
-import { html, markdown, terminal } from "../src/report.mjs";
+import { test } from "node:test";
 import { diff } from "../src/diff.mjs";
 import { scan } from "../src/scan.mjs";
-import { loadTopics } from "../src/spec.mjs";
-import { badSite, fakeDns, goodSite, serve } from "./fixtures.mjs";
-
-// RPKI asks RIPEstat, and tests stay off the network; network.test.mjs covers it.
-const topics = (await loadTopics()).filter((t) => t.slug !== "rpki");
-const options = {
-  dnsClient: fakeDns({
-    "AAAA 127.0.0.1": ["2001:db8::1"],
-    "NS example.com": ["ns1.example.com."],
-    "AAAA ns1.example.com": ["2001:db8::2"],
-    caa: ['0 issue "letsencrypt.org"'],
-  }),
-  browserPath: process.env.SPEC_SCAN_BROWSER,
-};
-
-const outcomes = (report) =>
-  Object.fromEntries(report.results.map((r) => [r.slug, r]));
-
-function expect(report, table) {
-  const got = outcomes(report);
-  const wrong = Object.entries(table).flatMap(([result, slugs]) =>
-    slugs
-      .trim()
-      .split(/\s+/)
-      .filter((s) => got[s]?.result !== result)
-      .map(
-        (s) =>
-          `${s}: expected ${result}, got ${got[s]?.result} — ${got[s]?.message} ${got[s]?.evidence}`,
-      ),
-  );
-  assert.deepEqual(wrong, []);
-}
-
-const noCrash = (report) =>
-  assert.deepEqual(
-    report.results
-      .filter((r) => /check itself failed|browser failed/i.test(r.message))
-      .map((r) => `${r.slug}: ${r.message}`),
-    [],
-  );
-
-describe("a well-made site", () => {
-  let site;
-  let report;
-  before(async () => {
-    site = await serve(goodSite);
-    report = await scan(site.origin, topics, options);
-  });
-  after(() => site.close());
-
-  test("has no failures and crashes no check", () => {
-    noCrash(report);
-    assert.deepEqual(
-      report.results
-        .filter((r) => r.result === "fail")
-        .map((r) => `${r.slug}: ${r.message} ${r.evidence}`),
-      [],
-    );
-  });
-
-  test("passes what it implements, and is not marked down for the rest", () => {
-    expect(report, {
-      pass: `doctype html-lang meta-charset meta-viewport title meta-description canonical-url
-        open-graph favicons color-scheme theme-color heading-hierarchy robots-txt xml-sitemaps soft-404
-        structured-data internal-linking server-side-rendering error-pages graceful-degradation
-        skip-links semantic-html image-alt-text keyboard-navigation focus-indicators color-contrast
-        content-security-policy frame-ancestors x-content-type-options referrer-policy permissions-policy
-        security-txt x-xss-protection cookie-attributes cookie-consent caa-records dnssec ipv6
-        compression conditional-requests cache-control image-optimization vary bfcache
-        llms-txt link-headers content-signals tdmrep markdown-source-endpoints agent-skills-discovery
-        robots-for-ai-crawlers privacy-policy well-known-overview avoid-auto-geo-redirects`,
-      na: `a2a-agent-cards nodeinfo webfinger hreflang dane for-sale-dns webmcp hsts mixed-content
-        subresource-integrity captions-and-transcripts data-tables`,
-      warn: "speculation-rules trusted-types pwa-manifest",
-      manual: "form-errors monitoring-uptime",
-    });
-  });
-
-  test("is only read, never written to", () => {
-    assert.deepEqual(
-      site.requests.filter((r) => !/^(GET|HEAD) /.test(r)),
-      [],
-    );
-    assert.ok(report.requests < 250, `${report.requests} requests`);
-  });
-
-  test("scanning it again shows no change", async () => {
-    const again = await scan(site.origin, topics, options);
-    assert.deepEqual(diff(report, again), { regressed: [], fixed: [] });
-  });
-});
-
-describe("a badly made site", () => {
-  let site;
-  let report;
-  before(async () => {
-    site = await serve(badSite);
-    report = await scan(site.origin, topics, options);
-  });
-  after(() => site.close());
-
-  test("fails for what is wrong", () => {
-    noCrash(report);
-    expect(report, {
-      fail: `doctype html-lang meta-charset meta-viewport title heading-hierarchy robots-txt soft-404
-        error-pages structured-data skip-links semantic-html image-alt-text empty-links-buttons form-labels
-        link-text color-contrast content-security-policy frame-ancestors x-content-type-options
-        x-xss-protection cookie-attributes cookie-consent security-txt content-signals bfcache
-        cache-control image-optimization well-known-overview a2a-agent-cards privacy-policy`,
-      warn: "meta-description script-loading native-interactive-elements mobile-form-inputs llms-txt",
-    });
-  });
-
-  test("an HTML answer to everything is not mistaken for well-known files", () => {
-    expect(report, {
-      na: "nodeinfo webauthn traffic-advice assetlinks-json change-password agentic-commerce-protocol okf-bundle",
-    });
-  });
-
-  test("a blocked resource is unknown, not a verdict", () => {
-    expect(report, { unknown: "gpc-json" });
-  });
-
-  test("hostile content cannot act in any report", () => {
-    const page = html(report);
-    assert.doesNotMatch(page, /<img|<script|javascript:alert\(1\)"/);
-    const md = markdown(report);
-    assert.doesNotMatch(md, /<img|\]\(javascript/);
-    const plain = terminal(report, { verbose: true });
-    assert.ok(!plain.includes("\u001b") && !plain.includes("\u202e"));
-    assert.doesNotMatch(JSON.stringify(report), /\\u001b|\u202e/);
-  });
-});
+import { fakeDns, goodSite, serve } from "./fixtures.mjs";
+import { expect, noCrash, options, topics } from "./helpers.mjs";
 
 test("without a browser or DNS, dependent checks are unknown", async () => {
   const site = await serve(goodSite);
@@ -204,7 +72,7 @@ test("a client-rendered site is judged on what visitors see", async () => {
     headers: { "content-type": "text/html; charset=utf-8" },
     "/app.js": {
       headers: { "content-type": "text/javascript" },
-      body: `document.body.innerHTML = '<a href="#m">Skip</a><header><nav><a href="/privacy">Privacy</a></nav></header><main id="m"><h1>App</h1><p>${"Rendered text. ".repeat(60)}</p><button class="b">Go</button></main><footer>f</footer>';`,
+      body: `document.body.innerHTML = '<a href="#m">Skip</a><header><nav><a href="/privacy">Privacy</a> <a href="/about">About</a></nav></header><main id="m"><h1>App</h1><p>${"Rendered text. ".repeat(60)}</p><button class="b">Go</button></main><footer>f</footer>';`,
     },
     "*": {
       body: `<!doctype html><html lang="en"><head><title>App</title><style>.b{outline:none;position:relative;transition:all 2s}.b:focus::after{content:"";position:absolute;inset:-4px;border:3px solid red}</style><script defer src="/app.js"></script></head><body></body></html>`,
@@ -214,10 +82,40 @@ test("a client-rendered site is judged on what visitors see", async () => {
     const report = await scan(site.origin, topics, options);
     noCrash(report);
     expect(report, {
-      pass: "heading-hierarchy semantic-html skip-links privacy-policy focus-indicators",
+      pass: "heading-hierarchy semantic-html skip-links privacy-policy focus-indicators internal-linking",
       fail: "server-side-rendering graceful-degradation soft-404",
     });
+    // Links that only exist after scripts ran are followed too.
+    assert.equal(report.crawled, 3);
   } finally {
     await site.close();
+  }
+});
+
+test("a bot check with a status of 200 is not graded", async () => {
+  const check = {
+    headers: { "content-type": "text/html" },
+    body: "<!doctype html><title>Just a moment...</title><p>Wait",
+  };
+  const all = await serve(() => ({ "*": check }));
+  // The home page answers, but everything behind it is guarded.
+  const inner = await serve((origin) => ({
+    ...goodSite(origin),
+    "/docs/": check,
+    "/about/": check,
+    "/privacy/": check,
+  }));
+  try {
+    await assert.rejects(
+      scan(all.origin, topics, { browser: false }),
+      /bot check/,
+    );
+    const report = await scan(inner.origin, topics, { browser: false });
+    assert.equal(report.crawled, 1);
+    const title = report.results.find((r) => r.slug === "title");
+    assert.equal(title.result, "pass", title.message);
+  } finally {
+    await all.close();
+    await inner.close();
   }
 });

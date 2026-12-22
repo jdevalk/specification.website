@@ -1,4 +1,10 @@
 import { domainToUnicode } from "node:url";
+import {
+  guessLanguage,
+  isWrittenIn,
+  languageName,
+  matchesGuess,
+} from "../language.mjs";
 import { languageTagProblem } from "../parse.mjs";
 import {
   answers,
@@ -37,6 +43,7 @@ const languages = (ctx) =>
   new Set(
     [
       ...ctx.pages.map(langOf),
+      ...ctx.crawl.pages.map((p) => p.lang),
       ...ctx.pages.flatMap((p) => alternates(p).map((a) => a.lang)),
       ...ctx.pages.flatMap((p) =>
         p
@@ -50,6 +57,9 @@ const languages = (ctx) =>
   );
 
 const multilingual = (ctx) => languages(ctx).size > 1;
+
+/** A confident guess that rules the declared language out. */
+export const isGuessWrong = (guess, tag) => matchesGuess(guess, tag) === false;
 
 const strip = (url) => {
   const u = new URL(url);
@@ -100,10 +110,10 @@ export default {
     },
   },
   hreflang: {
-    auto: "partial",
-    left: "Check that alternates are real translations of each other.",
+    auto: "full",
     async run(ctx, t) {
-      const withAlternates = ctx.pages.filter((p) => alternates(p).length);
+      const crawled = ctx.crawl.pages;
+      const withAlternates = crawled.filter((p) => p.alternates.length);
       if (!withAlternates.length) {
         if (
           ctx.sitemap &&
@@ -121,34 +131,49 @@ export default {
       const errors = [];
       const concerns = [];
       const unsure = [];
+      const known = new Map(crawled.map((p) => [strip(p.url), p]));
+      const elsewhere = new Map();
       for (const p of withAlternates) {
-        const list = alternates(p);
-        for (const a of list) {
+        const list = p.alternates.filter((a) => URL.canParse(a.href));
+        for (const a of p.alternates) {
           const problem = hreflangProblem(a.lang);
           if (problem) errors.push(`${p.url}: hreflang ${problem}`);
         }
-        if (
-          !list.some(
-            (a) => URL.canParse(a.href) && strip(a.href) === strip(p.url),
-          )
-        )
+        if (!list.some((a) => strip(a.href) === strip(p.url)))
           errors.push(`${p.url}: does not list itself`);
         if (!list.some((a) => a.lang.toLowerCase() === "x-default"))
           concerns.push(`${p.url}: no x-default`);
+        for (const a of list) {
+          if (strip(a.href) === strip(p.url)) continue;
+          const other = known.get(strip(a.href));
+          if (!other) elsewhere.set(a.href, p);
+          else {
+            if (
+              !other.alternates.some(
+                (b) => URL.canParse(b.href) && strip(b.href) === strip(p.url),
+              )
+            )
+              errors.push(`${other.url} does not link back to ${p.url}`);
+            if (
+              a.lang.toLowerCase() !== "x-default" &&
+              other.guess &&
+              isGuessWrong(other.guess, a.lang)
+            )
+              errors.push(
+                `${other.url} is offered as ${a.lang}, but reads like ${languageName(other.guess.langs)}`,
+              );
+          }
+        }
       }
-      const [first] = withAlternates;
+      // Alternates the crawl did not reach, on other domains for instance.
       const { load } = await import("cheerio");
       const { parseLinkHeader } = await import("../parse.mjs");
-      for (const a of alternates(first)
-        .filter(
-          (x) => URL.canParse(x.href) && strip(x.href) !== strip(first.url),
-        )
-        .slice(0, 4)) {
-        const res = await ctx.http.get(a.href);
+      for (const [href, p] of [...elsewhere].slice(0, 6)) {
+        const res = await ctx.http.follow(href);
         const problem = trouble(res);
         if (problem) {
           (problem === "broken" ? errors : unsure).push(
-            `${first.url}: alternate ${answers(a.href, res)}`,
+            `${p.url}: alternate ${answers(href, res)}`,
           );
           continue;
         }
@@ -162,15 +187,15 @@ export default {
         ].some(
           (h) =>
             URL.canParse(h, res.url) &&
-            strip(new URL(h, res.url).href) === strip(first.url),
+            strip(new URL(h, res.url).href) === strip(p.url),
         );
-        if (!back) errors.push(`${a.href} does not link back to ${first.url}`);
+        if (!back) errors.push(`${href} does not link back to ${p.url}`);
       }
       return verdict({
-        errors,
+        errors: [...new Set(errors)],
         concerns,
         unsure,
-        ok: "Valid, self-referencing and reciprocal",
+        ok: `Valid and reciprocal on ${count(withAlternates.length, "page")}`,
       });
     },
   },
@@ -189,12 +214,13 @@ export default {
     },
   },
   "international-url-structure": {
-    auto: "partial",
-    left: "Check that every section follows the same pattern.",
+    auto: "full",
     run(ctx) {
-      const list = ctx.pages
-        .flatMap(alternates)
-        .filter((a) => URL.canParse(a.href));
+      const list = ctx.crawl.pages
+        .flatMap((p) => p.alternates)
+        .filter(
+          (a) => URL.canParse(a.href) && a.lang.toLowerCase() !== "x-default",
+        );
       if (!list.length)
         return multilingual(ctx)
           ? manual(
@@ -204,17 +230,40 @@ export default {
       const query = list.filter((a) =>
         /[?&](lang|locale|hl|language)=/i.test(a.href),
       );
-      return query.length
-        ? fail(
-            "Languages are told apart by a query parameter",
-            query.map((a) => a.href),
+      if (query.length)
+        return fail(
+          "Languages are told apart by a query parameter",
+          query.map((a) => a.href),
+        );
+      // The default language may live at the root; the others should agree.
+      const kinds = new Map();
+      for (const a of list) {
+        const u = new URL(a.href);
+        const code = primary(a.lang);
+        const kind = new RegExp(`^/(${code})([-_]\\w+)?(/|$)`, "i").test(
+          u.pathname,
+        )
+          ? "a path prefix"
+          : u.hostname.toLowerCase().startsWith(`${code}.`)
+            ? "a subdomain"
+            : u.hostname !== ctx.host
+              ? "a separate domain"
+              : null;
+        if (kind && !kinds.has(kind)) kinds.set(kind, a.href);
+      }
+      return kinds.size > 1
+        ? warn(
+            `Languages use different URL patterns: ${[...kinds.keys()].join(", ")}`,
+            [...kinds].map(([k, u]) => `${k}: ${u}`),
           )
-        : pass(`Languages have their own URLs, e.g. ${list[0].href}`);
+        : pass(
+            `Languages have their own URLs${kinds.size ? `, by ${[...kinds.keys()][0]}` : ""}, e.g. ${list[0].href}`,
+          );
     },
   },
   "lang-attribute": {
-    auto: "partial",
-    left: "Look for passages in another language that carry no lang.",
+    auto: "full",
+    note: "Only passages of about 20 words or more can be recognised.",
     run(ctx) {
       const errors = perPage(ctx, (p) =>
         p
@@ -227,18 +276,31 @@ export default {
           )
           .filter(Boolean),
       );
-      if (errors.length) return fail(errors[0], errors.slice(1));
+      const foreign = perPage(ctx, (p) =>
+        p
+          .dom("p,blockquote,li,dd,figcaption")
+          .toArray()
+          .filter((el) => !p.dom(el).find("p,li").length)
+          .flatMap((el) => {
+            const text = p.dom(el).text().replace(/\s+/g, " ").trim();
+            const lang = p.dom(el).closest("[lang]").attr("lang");
+            if (!lang || p.dom(el).find("[lang]").length) return [];
+            if (isWrittenIn(text, lang, 18) !== false) return [];
+            return `reads like ${languageName(guessLanguage(text, 18).langs)}, but is marked ${lang}: "${text.slice(0, 80)}"`;
+          }),
+      );
       const n = ctx.pages.reduce((s, p) => s + p.$("body [lang]").length, 0);
-      return n
-        ? pass(`${count(n, "inline lang attribute")}, all valid`)
-        : manual(
-            "No inline lang attributes, which is right only if no passage is in another language",
-          );
+      return verdict({
+        errors,
+        concerns: foreign,
+        ok: n
+          ? `${count(n, "inline lang attribute")}, all valid; no unmarked passage found`
+          : "No passage in another language found",
+      });
     },
   },
   "language-switcher": {
-    auto: "partial",
-    left: "Check that switching keeps the visitor on the same page.",
+    auto: "full",
     run(ctx) {
       const pages = ctx.pages.filter((p) => switcherLinks(p).length);
       if (!pages.length)
@@ -249,14 +311,32 @@ export default {
           : na("Only one language found");
       const p = pages[0];
       const links = switcherLinks(p);
+      const errors = links
+        .filter((el) => /^\p{RI}{2}$/u.test(p.dom(el).text().trim()))
+        .map((el) => `Only a flag for ${el.attribs.hreflang}`);
+      // Two pages that send a visitor to the same place lose where they were.
+      const seen = new Map();
+      for (const c of ctx.crawl.pages)
+        for (const s of c.switcher) {
+          if (!s.href || primary(s.lang) === primary(c.lang || "")) continue;
+          const match = c.alternates.find(
+            (a) => a.lang.toLowerCase() === s.lang.toLowerCase(),
+          );
+          if (match && strip(match.href) === strip(s.href)) continue;
+          const key = `${s.lang} ${strip(s.href)}`;
+          seen.set(key, [...(seen.get(key) ?? []), c.url]);
+        }
+      for (const [key, urls] of seen)
+        if (urls.length > 2)
+          errors.push(
+            `Switching to ${key.replace(" ", " always lands on ")}, from ${count(urls.length, "different page")}`,
+          );
       return verdict({
-        errors: links
-          .filter((el) => /^\p{RI}{2}$/u.test(p.dom(el).text().trim()))
-          .map((el) => `Only a flag for ${el.attribs.hreflang}`),
+        errors,
         concerns: links
           .filter((el) => !el.attribs.lang && !p.dom(el).find("[lang]").length)
           .map((el) => `"${p.dom(el).text().trim()}" has no lang attribute`),
-        ok: `${count(links.length, "language link")}, each marked with its language`,
+        ok: `${count(links.length, "language link")}, marked with their language, that keep visitors on the same page`,
       });
     },
   },
@@ -264,8 +344,8 @@ export default {
     "Compare dates, numbers and prices between languages.",
   ),
   "localised-metadata": {
-    auto: "partial",
-    left: "Read titles, descriptions and alt text in each language.",
+    auto: "full",
+    note: "Short titles and alt texts hold too few words to recognise a language by.",
     run(ctx) {
       const errors = perPage(ctx, (p) => {
         const og = p.meta("og:locale");
@@ -274,9 +354,30 @@ export default {
           ? `og:locale is ${og}, but the page is ${lang}`
           : null;
       });
+      for (const p of ctx.crawl.pages) {
+        const words = [p.title, p.description].filter(Boolean).join(". ");
+        if (p.lang && isWrittenIn(words, p.lang, 14) === false)
+          errors.push(
+            `${p.url}: the title and description read like ${languageName(guessLanguage(words, 14).langs)}, but the page is ${p.lang}`,
+          );
+      }
+      for (const p of ctx.pages) {
+        const alts = p
+          .dom("img[alt]")
+          .toArray()
+          .map((el) => el.attribs.alt)
+          .join(". ");
+        if (langOf(p) && isWrittenIn(alts, langOf(p), 25) === false)
+          errors.push(
+            `${p.url}: the alt texts read like ${languageName(guessLanguage(alts, 25).langs)}, but the page is ${langOf(p)}`,
+          );
+      }
       if (errors.length) return fail(errors[0], errors.slice(1));
-      if (!multilingual(ctx)) return na("Only one language found");
-      return manual("Several languages found; compare the metadata by hand");
+      return multilingual(ctx)
+        ? pass(
+            `Titles and descriptions match the language of ${count(ctx.crawl.pages.length, "page")}`,
+          )
+        : na("Only one language found");
     },
   },
   "plural-rules": forMultilingual(

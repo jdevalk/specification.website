@@ -13,7 +13,8 @@ const HELP = `Scan websites against The Website Specification.
   node bin/scan.mjs <url> [<url> …] [options]
 
   --sites <file>       Scan every URL in a file, one per line (# starts a comment)
-  --pages <n>          Pages to look at per site (default 5)
+  --pages <n>          Pages to examine closely per site (default 5)
+  --crawl <n>          Pages to follow links through (default 60)
   --only <list>        Only these topics or categories, comma-separated
   --format <f>         text, json, md or html (default text)
   --out <dir>          Write <host>.json, .md and .html there as well
@@ -22,9 +23,12 @@ const HELP = `Scan websites against The Website Specification.
   --browser-path <p>   Chromium to use (default: Playwright's own)
   --no-browser         Skip the checks that need a browser
   --no-dns             Skip the DNS checks
+  --no-outside         Do not ask the Internet Archive or Google about the site
   --timeout <ms>       Per request (default 15000)
   --verbose            Also print passes and what to check by hand
   --coverage           Show how much of the specification is automated, and stop
+
+Set CRUX_API_KEY to include Core Web Vitals of real visitors.
 
 Exit codes: 0 fine, 1 problems found (see --fail-on), 2 a site could not be scanned.
 `;
@@ -41,6 +45,7 @@ try {
     options: {
       sites: { type: "string" },
       pages: { type: "string", default: "5" },
+      crawl: { type: "string", default: "60" },
       only: { type: "string" },
       format: { type: "string", default: "text" },
       out: { type: "string" },
@@ -49,6 +54,7 @@ try {
       "browser-path": { type: "string" },
       "no-browser": { type: "boolean" },
       "no-dns": { type: "boolean" },
+      "no-outside": { type: "boolean" },
       timeout: { type: "string", default: "15000" },
       verbose: { type: "boolean" },
       coverage: { type: "boolean" },
@@ -75,6 +81,9 @@ const pages = Number(o.pages);
 const timeout = Number(o.timeout);
 if (!Number.isInteger(pages) || pages < 1 || pages > 50)
   usage("--pages must be a number from 1 to 50");
+const crawl = Number(o.crawl);
+if (!Number.isInteger(crawl) || crawl < 1 || crawl > 5000)
+  usage("--crawl must be a number from 1 to 5000");
 if (!(timeout > 0)) usage("--timeout must be a number of milliseconds");
 if (!["text", "json", "md", "html"].includes(o.format))
   usage(`Unknown format: ${o.format}`);
@@ -114,7 +123,10 @@ for (const site of sites) {
   try {
     report = await scan(site, topics, {
       pages,
+      crawl,
       timeout,
+      outside: !o["no-outside"],
+      cruxKey: process.env.CRUX_API_KEY,
       browser: !o["no-browser"],
       browserPath: o["browser-path"] ?? process.env.SPEC_SCAN_BROWSER,
       dns: !o["no-dns"],

@@ -1,8 +1,12 @@
 import {
+  NO_BROWSER,
   axe,
   count,
   fail,
   feature,
+  fromVisits,
+  leaving,
+  noForm,
   manual,
   na,
   pass,
@@ -39,6 +43,22 @@ const AUTOFILL = new Set(
     /\s+/,
   ),
 );
+
+/** Every menu, dialog or panel button the browser tried, with its page. */
+export const triggersOf = (ctx) =>
+  (ctx.browser?.widgets ?? []).flatMap((w) =>
+    w.widgets.map((t) => ({ ...t, url: w.url })),
+  );
+
+/** Dialogs that exist, but that nothing the scanner may press would open. */
+export const unopened = (ctx) => {
+  const list = [
+    ...new Set((ctx.browser?.widgets ?? []).flatMap((w) => w.dialogs)),
+  ];
+  return list.length
+    ? `Open by hand and test with the keyboard: ${list.slice(0, 3).join(", ")}${list.length > 3 ? ` and ${list.length - 3} more` : ""}`
+    : null;
+};
 
 const hasForms = (ctx) => ctx.pages.some((p) => p.dom(TEXT_INPUT).length);
 
@@ -99,6 +119,7 @@ export default {
       "aria-allowed-role",
       "aria-conditional-attr",
       "aria-deprecated-role",
+      "aria-dialog-name",
       "aria-hidden-body",
       "aria-hidden-focus",
       "aria-prohibited-attr",
@@ -153,7 +174,9 @@ export default {
     left: "Watch with the sound off, then listen with the screen off.",
     needs: "browser",
     run(ctx) {
-      const media = ctx.browser.facts.media;
+      const media = ctx.browser.visits.flatMap((v) =>
+        v.media.map((m) => ({ ...m, url: v.url })),
+      );
       const players = ctx.pages.some(
         (p) => p.dom('iframe[src*="youtube"], iframe[src*="vimeo"]').length,
       );
@@ -166,7 +189,7 @@ export default {
       if (bare.length)
         return fail(
           `${count(bare.length, "video")} without a captions track`,
-          bare.map((v) => v.html),
+          bare.map((v) => `${v.url}: ${v.html}`),
         );
       if (players)
         return manual("Embedded players found; check their captions");
@@ -178,61 +201,100 @@ export default {
     },
   },
   "color-contrast": {
-    auto: "partial",
-    left: "Check text over images and gradients, and non-text contrast.",
+    auto: "full",
     needs: "browser",
-    run: axe(["color-contrast"]),
+    run(ctx) {
+      const { visits, modes } = ctx.browser;
+      const known = axe(["color-contrast"])(ctx);
+      const measured = visits.flatMap((v) =>
+        v.contrast.measured.map((m) => ({ ...m, url: v.url })),
+      );
+      const say = (m) =>
+        `${m.url}: under ${m.needed}:1 on ${Math.round(m.low * 100)}% of the background: ${m.html}`;
+      const bad = measured.filter((m) => m.low > 0.5);
+      const partly = measured.filter((m) => m.low > 0.05 && m.low <= 0.5);
+      if (known.result === "fail" || bad.length)
+        return leaving(
+          known.result === "fail"
+            ? known
+            : fail(
+                `Text over an image or gradient is hard to read (${count(bad.length, "element")})`,
+                bad.map(say),
+              ),
+        );
+      const faint = fromVisits(ctx, (v) => v.faintFields);
+      const undecided = visits.flatMap((v) =>
+        v.contrast.undecided.map((h) => `${v.url}: ${h}`),
+      );
+      const outcome =
+        known.result === "unknown"
+          ? known
+          : verdict({
+              concerns: [
+                ...faint.map((f) => `The edge of a field is too faint: ${f}`),
+                ...partly.map(say),
+              ],
+              ok: `Text and field edges have enough contrast on ${count(visits.length, "page")}${modes.some((m) => m.dark?.differs) ? ", in light and dark mode" : ""}`,
+            });
+      return leaving(
+        outcome,
+        undecided.length &&
+          `Look at ${count(undecided.length, "piece")} of text whose background could not be measured, such as ${undecided[0]}`,
+      );
+    },
   },
   "consistent-help": {
-    auto: "partial",
-    left: "Check the pages with a different layout: checkout, login, errors.",
+    auto: "full",
     run(ctx) {
-      if (ctx.pages.length < 2) return unknown("Needs at least two pages");
-      const where = ctx.pages.map((p) => {
-        const a = p
-          .dom("a[href]")
-          .toArray()
-          .find((el) =>
-            /^(contact( us)?|help|support|faq|get help)$/i.test(
-              p.dom(el).text().trim(),
-            ),
-          );
-        if (!a) return "nowhere";
-        return p.dom(a).closest("header").length
-          ? "the header"
-          : p.dom(a).closest("footer").length
-            ? "the footer"
-            : "the page body";
-      });
-      const places = new Set(where.filter((w) => w !== "nowhere"));
-      if (!places.size) return na("No recognisable help link found");
+      const pages = ctx.crawl.pages;
+      if (pages.length < 2) return unknown("Needs at least two pages");
+      const placed = pages.filter((p) => p.help);
+      if (!placed.length) return na("No recognisable help link found");
+      const places = new Map();
+      for (const p of placed)
+        places.set(p.help, [...(places.get(p.help) ?? []), p.url]);
       return places.size > 1
-        ? warn(`The help link moves between ${[...places].join(" and ")}`)
-        : pass(`The help link is always in ${[...places][0]}`);
+        ? warn(
+            `The help link moves between ${[...places.keys()].join(" and ")}`,
+            [...places].map(([where, urls]) => `${where}: ${urls[0]}`),
+          )
+        : pass(
+            `The help link is always in ${placed[0].help} (${count(placed.length, "page")})`,
+          );
     },
   },
   "contrast-color": {
-    auto: "partial",
-    left: "Check the resulting colour pairs in light and dark mode.",
-    run: feature("css", /contrast-color\s*\(/, "contrast-color()"),
+    auto: "full",
+    run: feature(
+      "css",
+      /contrast-color\s*\(/,
+      "contrast-color()",
+      "color-contrast measures the pairs in use",
+    ),
   },
   "css-state-selectors": {
-    auto: "partial",
-    left: "Reload each form: nothing should be red before anyone types.",
+    auto: "full",
     run(ctx) {
       if (!hasForms(ctx)) return na("No text fields on the scanned pages");
+      const early = fromVisits(ctx, (v) => v.early);
+      const plain = /:invalid/.test(ctx.css.replace(/:user-invalid/g, ""));
+      if (early.length && plain)
+        return fail(
+          "Fields are styled as invalid before anyone has typed",
+          early,
+        );
       if (/:user-(in)?valid/.test(ctx.css))
         return pass(":user-invalid or :user-valid is in use");
-      return /:invalid/.test(ctx.css)
-        ? warn(
-            "Styles use :invalid, which flags fields before anyone has typed",
-          )
-        : na("No CSS validation states in use");
+      if (!plain) return na("No CSS validation states in use");
+      return leaving(
+        warn("Styles use :invalid, which can flag fields before anyone types"),
+        !ctx.browser?.visits && NO_BROWSER,
+      );
     },
   },
   "data-tables": {
-    auto: "partial",
-    left: "Listen to a table with a screen reader.",
+    auto: "full",
+    note: "Listen to a table with a screen reader.",
     needs: "browser",
     run: (ctx) =>
       ctx.pages.some((p) => p.dom("table").length)
@@ -258,8 +320,7 @@ export default {
         : na("No tables on the scanned pages"),
   },
   "document-language": {
-    auto: "partial",
-    left: "Confirm the declared language is the one the content is written in.",
+    auto: "full",
     run: langCheck,
   },
   "dragging-movements": {
@@ -284,54 +345,87 @@ export default {
   },
   "focus-indicators": {
     auto: "partial",
-    left: "Tab through each template and judge how clear the indicator is.",
+    left: "Judge whether the indicator is clear enough to spot.",
     needs: "browser",
     run(ctx) {
-      const { stops } = ctx.browser.focus;
-      if (!stops.length) return unknown("Nothing on the home page took focus");
+      const { visits, modes } = ctx.browser;
+      const stops = visits.flatMap((v) =>
+        v.focus.stops.map((s) => ({ ...s, url: v.url })),
+      );
+      if (!stops.length) return unknown("Nothing on any page took focus");
       const invisible = stops.filter((s) => !s.visible && s.onScreen);
-      return invisible.length
-        ? fail(
-            `${invisible.length} of the first ${stops.length} focus stops look the same focused and unfocused`,
-            invisible.map((s) => s.html),
-          )
-        : pass(
-            `All of the first ${stops.length} focus stops change when focused`,
-          );
+      const forced = modes.flatMap((m) =>
+        (m.forced?.focus ?? []).map((h) => `${m.url}: ${h}`),
+      );
+      return verdict({
+        errors: invisible.length
+          ? [
+              `${invisible.length} of ${stops.length} focus stops look the same focused and unfocused`,
+              ...invisible.map((s) => `${s.url}: ${s.html}`),
+            ]
+          : [],
+        concerns: forced.map(
+          (f) =>
+            `Focus disappears when the visitor forces their own colours, ${f}`,
+        ),
+        ok: `All ${stops.length} focus stops on ${count(visits.length, "page")} change when focused`,
+      });
     },
   },
   "focus-not-obscured": {
-    auto: "partial",
-    left: "Repeat at 200% zoom, on a narrow screen, and with the cookie banner open.",
+    auto: "full",
     needs: "browser",
     run(ctx) {
-      const { stops } = ctx.browser.focus;
-      const hidden = stops.filter((s) => s.obscured);
+      const { visits, phones } = ctx.browser;
+      const hidden = [
+        ...fromVisits(ctx, (v) =>
+          v.focus.stops.filter((s) => s.obscured).map((s) => s.html),
+        ),
+        ...phones.flatMap((p) => p.obscured.map((o) => `${p.url}, ${o}`)),
+      ];
+      if (!visits.some((v) => v.focus.stops.length))
+        return unknown("Nothing on any page took focus");
       return hidden.length
         ? fail(
             `${count(hidden.length, "focused control")} hidden behind fixed or sticky content`,
-            hidden.map((s) => s.html),
+            hidden,
           )
-        : stops.length
-          ? pass(`None of the first ${stops.length} focus stops is covered`)
-          : unknown("Nothing on the home page took focus");
+        : pass(
+            "No focused control is covered on a first visit, on a desktop, a phone or at 200% zoom",
+          );
     },
   },
   "forced-colors": {
-    auto: "partial",
-    left: "Emulate forced-colors and look for lost boundaries.",
+    auto: "full",
+    needs: "browser",
     run(ctx) {
-      if (/forced-color-adjust\s*:\s*none/.test(ctx.css))
-        return warn(
-          "forced-color-adjust: none opts parts of the page out of the user's palette",
+      const say = (key, what) =>
+        ctx.browser.modes.flatMap((m) =>
+          (m.forced?.[key] ?? []).map((h) => `${m.url}: ${what} ${h}`),
         );
-      return /forced-colors\s*:\s*active/.test(ctx.css)
-        ? pass("The CSS handles forced-colors")
-        : manual("No forced-colors rules, which is fine if nothing disappears");
+      if (!ctx.browser.modes.some((m) => m.forced))
+        return unknown("No page could be shown with forced colours");
+      return verdict({
+        errors: [
+          ...say("icons", "a control is only an icon, and it disappears:"),
+          ...say("focus", "the focus indicator disappears:"),
+        ],
+        concerns: [
+          ...say("decoration", "an icon beside text disappears:"),
+          ...say("fields", "a field has no visible edge:"),
+          ...(/forced-color-adjust\s*:\s*none/.test(ctx.css)
+            ? [
+                "forced-color-adjust: none opts parts of the page out of the visitor's palette",
+              ]
+            : []),
+        ],
+        ok: "Icons, fields and focus indicators survive forced colours",
+      });
     },
   },
   "form-errors": {
     auto: "manual",
+    unless: noForm,
     left: "Submit each form with bad data and check that errors are announced. The scanner never submits forms.",
   },
   "form-labels": {
@@ -351,18 +445,20 @@ export default {
     ),
   },
   "hidden-until-found": {
-    auto: "partial",
-    left: "Search with Ctrl+F for text inside a collapsed panel.",
+    auto: "full",
+    needs: "browser",
     run(ctx) {
+      const closed = fromVisits(ctx, (v) => v.collapsed);
+      if (closed.length)
+        return warn(
+          "Find-in-page cannot reach the text in collapsed panels",
+          closed,
+        );
       if (ctx.pages.some((p) => p.dom('[hidden="until-found"]').length))
-        return pass('hidden="until-found" is in use');
-      return ctx.pages.some(
-        (p) => p.dom("[aria-expanded][aria-controls]").length,
-      )
-        ? manual(
-            "Collapsible content found; check that find-in-page reaches it",
-          )
-        : na("No collapsible content found");
+        return pass('Collapsed panels use hidden="until-found"');
+      return ctx.pages.some((p) => p.dom("details").length)
+        ? pass("Collapsed text is in <details>, which find-in-page opens")
+        : na("No collapsed text found");
     },
   },
   "image-alt-text": {
@@ -397,29 +493,52 @@ export default {
     },
   },
   "inert-attribute": {
-    auto: "partial",
-    left: "Open each overlay and check that focus cannot reach the page behind it.",
-    run: (ctx) =>
-      ctx.pages.some((p) => p.dom("[inert]").length) ||
-      /\.inert\s*=|["']inert["']/.test(ctx.js)
-        ? pass("inert is in use")
-        : ctx.pages.some((p) => p.dom('[aria-modal="true"]').length)
-          ? manual(
-              "A modal was found without inert; check what focus can reach",
-            )
-          : na("No custom overlay found"),
-  },
-  "keyboard-navigation": {
-    auto: "partial",
-    left: "Use every menu, dialog and form without a mouse.",
+    auto: "full",
     needs: "browser",
     run(ctx) {
-      const { stops, trapped } = ctx.browser.focus;
-      if (trapped)
-        return fail("Tab does not move past one element", trapped.html);
-      if (!stops.length)
-        return fail("Nothing on the home page can be reached with Tab");
-      const tabindex = perPage(ctx, (p) =>
+      const modals = triggersOf(ctx).filter((t) => t.modal);
+      const escaped = modals.filter((t) => t.focusEscaped);
+      if (escaped.length)
+        return fail(
+          "Focus leaves an open modal and reaches the page behind it",
+          escaped.map((t) => `${t.url}: "${t.label}" → ${t.focusEscaped}`),
+        );
+      const rest = unopened(ctx);
+      if (modals.length)
+        return leaving(
+          pass(`Focus stays inside ${count(modals.length, "open modal")}`),
+          rest,
+        );
+      return rest ? manual(rest) : na("No modal overlay found");
+    },
+  },
+  "keyboard-navigation": {
+    auto: "full",
+    needs: "browser",
+    run(ctx) {
+      const { visits, widgets } = ctx.browser;
+      const errors = [];
+      for (const v of visits) {
+        if (v.focus.trapped)
+          errors.push(
+            `${v.url}: Tab does not move past ${v.focus.trapped.html}`,
+          );
+        else if (
+          !v.focus.stops.length &&
+          ctx.pages
+            .find((p) => p.url === v.url)
+            ?.dom("a[href],button,input:not([type=hidden]),select,textarea")
+            .length
+        )
+          errors.push(`${v.url}: nothing can be reached with Tab`);
+      }
+      const tried = triggersOf(ctx);
+      for (const t of tried)
+        if (t.byMouse)
+          errors.push(
+            `${t.url}: "${t.label}" opens with a mouse, but not with Enter: ${t.html}`,
+          );
+      const concerns = perPage(ctx, (p) =>
         p
           .dom("[tabindex]")
           .toArray()
@@ -429,12 +548,24 @@ export default {
               `tabindex="${el.attribs.tabindex}" on <${el.name}> overrides the natural order`,
           ),
       );
+      for (const t of tried)
+        if (t.stuck)
+          concerns.push(
+            `${t.url}: "${t.label}" does not close with Escape or a second press`,
+          );
       const scroll = axe(["scrollable-region-focusable"])(ctx);
       if (scroll.result === "fail") return scroll;
-      return verdict({
-        concerns: tabindex,
-        ok: `${count(stops.length, "focus stop")} followed, no trap`,
-      });
+      const opened = tried.filter((t) => t.byKeyboard).length;
+      const untried = widgets.reduce((n, w) => n + w.untried, 0);
+      return leaving(
+        verdict({
+          errors,
+          concerns,
+          ok: `Tab works on ${count(visits.length, "page")}${opened ? `, and ${count(opened, "menu or panel", "menus and panels")} open with Enter` : ""}`,
+        }),
+        untried &&
+          `Try the other ${count(untried, "menu or panel", "menus and panels")}; the scanner stops at ten a page`,
+      );
     },
   },
   "link-text": {
@@ -455,12 +586,32 @@ export default {
           )
           .map((el) => `"${p.dom(el).text().trim()}" → ${el.attribs.href}`),
       );
-      return verdict({ errors, ok: "No generic link text found" });
+      const concerns = perPage(ctx, (p) => {
+        const targets = new Map();
+        for (const el of p.dom("main a[href]").toArray()) {
+          const name = (el.attribs["aria-label"] ?? p.dom(el).text())
+            .replace(/\s+/g, " ")
+            .trim()
+            .toLowerCase();
+          const href = p.resolve(el.attribs.href)?.split("#")[0];
+          if (!name || !href || /^\W*\d*\W*$/.test(name)) continue;
+          if (!targets.has(name)) targets.set(name, new Set());
+          targets.get(name).add(href);
+        }
+        return [...targets]
+          .filter(([, urls]) => urls.size > 2)
+          .map(([name, urls]) => `"${name}" leads to ${urls.size} places`);
+      });
+      return verdict({
+        errors,
+        concerns,
+        ok: "No generic link text, and no text that leads to several places",
+      });
     },
   },
   "mobile-form-inputs": {
-    auto: "partial",
-    left: "Focus each field on a real phone and look at the keyboard.",
+    auto: "full",
+    note: "Focus each field on a real phone and look at the keyboard.",
     run(ctx) {
       if (!hasForms(ctx)) return na("No text fields on the scanned pages");
       const concerns = perPage(ctx, (p) =>
@@ -480,7 +631,9 @@ export default {
               `"${el.attribs.name ?? el.attribs.id}" is a plain text field`,
           ),
       );
-      const small = ctx.browser?.mobile?.smallInputs ?? [];
+      const small = [
+        ...new Set((ctx.browser?.phones ?? []).flatMap((p) => p.smallInputs)),
+      ];
       if (small.length)
         concerns.push(
           ...small.map((h) => `Text under 16px makes iOS zoom in: ${h}`),
@@ -492,8 +645,7 @@ export default {
     },
   },
   "native-interactive-elements": {
-    auto: "partial",
-    left: "Click handlers added from JavaScript are not visible here.",
+    auto: "full",
     run(ctx) {
       const concerns = perPage(ctx, (p) =>
         p
@@ -506,41 +658,64 @@ export default {
               `<${el.name}${el.attribs.role ? ` role="${el.attribs.role}"` : " onclick"}> used as a control`,
           ),
       );
-      const fake = ctx.browser?.facts?.fakeControls ?? [];
-      return verdict({
-        concerns: concerns.length ? concerns : fake,
-        ok: "No <div> or <span> posing as a control",
-      });
+      concerns.push(
+        ...fromVisits(ctx, (v) => v.fakeControls).map(
+          (f) => `Reacts to clicks, but not to the keyboard, ${f}`,
+        ),
+      );
+      return leaving(
+        verdict({
+          concerns,
+          ok: "No <div> or <span> posing as a control",
+        }),
+        !ctx.browser?.visits && NO_BROWSER,
+      );
     },
   },
   "reduced-motion": {
-    auto: "partial",
-    left: "Turn on reduced motion and watch each template, script-driven motion included.",
+    auto: "full",
+    needs: "browser",
     run(ctx) {
-      const moving = ctx.browser?.motion ?? [];
-      if (moving.length)
+      const { modes } = ctx.browser;
+      const seen = modes.filter((m) => m.moving);
+      if (!seen.length) return unknown("No page could be shown");
+      const errors = seen.flatMap((m) =>
+        m.moving.map(
+          (a) =>
+            `${m.url}: ${a.scroll ? "moves with scrolling" : "keeps running"}: ${a.name}`,
+        ),
+      );
+      const moving = seen
+        .filter((m) => !m.moving.length && m.changed > 0.001)
+        .map(
+          (m) =>
+            `${m.url}: ${(m.changed * 100).toFixed(1)}% of the screen still changes by itself`,
+        );
+      if (errors.length)
         return fail(
-          "Endless animations keep running with prefers-reduced-motion: reduce",
+          "Animations keep running with prefers-reduced-motion: reduce",
+          errors,
+        );
+      if (moving.length)
+        return warn(
+          "Something still moves with prefers-reduced-motion: reduce",
           moving,
         );
-      // Unproven: the rule may be unused, so this is a prompt rather than a failure.
       const animates =
         /@keyframes\b|transition(-duration)?\s*:|animation\s*:/.test(ctx.css);
-      if (!animates) return na("No CSS animation or transition found");
-      return /prefers-reduced-motion/.test(ctx.css) ||
-        /prefers-reduced-motion/.test(ctx.js)
-        ? pass("Motion is conditional on prefers-reduced-motion")
-        : /@keyframes\b/.test(ctx.css)
-          ? warn(
-              "CSS animations exist, but nothing checks prefers-reduced-motion",
-            )
-          : warn(
-              "CSS transitions exist, but nothing checks prefers-reduced-motion",
-            );
+      if (!animates) return na("No animation or transition found");
+      return /prefers-reduced-motion/.test(ctx.css + ctx.js)
+        ? pass(
+            `Nothing moves by itself on ${count(seen.length, "page")}, and motion is conditional on prefers-reduced-motion`,
+          )
+        : warn(
+            "CSS animations or transitions exist, but nothing checks prefers-reduced-motion",
+          );
     },
   },
   "redundant-entry": {
     auto: "manual",
+    unless: noForm,
     left: "Walk through a multi-step form and note anything you are asked for twice.",
   },
   "semantic-html": {
@@ -587,7 +762,8 @@ export default {
           ? null
           : `the skip link points at #${id}, which does not exist`;
       });
-      const first = ctx.browser?.focus?.stops[0];
+      const first = ctx.browser?.visits?.find((v) => v.url === ctx.home.url)
+        ?.focus.stops[0];
       const concerns =
         !errors.length && first && !first.href?.startsWith("#")
           ? [`The first Tab stop is not the skip link: ${first.html}`]
@@ -620,8 +796,8 @@ export default {
             ),
   },
   "touch-target-size": {
-    auto: "partial",
-    left: "Try the main controls one-handed on a phone.",
+    auto: "full",
+    note: "Try the main controls one-handed on a phone.",
     needs: "browser",
     run: axe(["target-size"], {
       ok: "Targets are 24×24 px or have enough spacing",

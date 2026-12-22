@@ -9,7 +9,12 @@ export async function serve(routes) {
   const server = createServer((req, res) => {
     requests.push(`${req.method} ${req.url}`);
     const { pathname } = new URL(req.url, "http://x");
-    const found = table[pathname] ?? table["*"];
+    const found = table[pathname] ??
+      table["*"] ?? {
+        status: 404,
+        headers: { "content-type": "text/html" },
+        body: "<!doctype html><title>Not found</title>",
+      };
     const {
       status = 200,
       headers = {},
@@ -109,12 +114,12 @@ export function goodSite(origin) {
     "/privacy/": page("/privacy/", "Privacy"),
     "/site.css": {
       headers: { "content-type": "text/css", etag: '"c"' },
-      body: `body{font-size:1rem;color:#111;background:#fff}a{color:#003399;display:inline-block;padding:8px}
-.skip{position:absolute;left:-999px}.skip:focus{left:0}:focus-visible{outline:3px solid #003399}`,
+      body: `body{font-size:1rem;color:light-dark(#111,#eee);background:light-dark(#fff,#111)}a{color:light-dark(#003399,#9ecbff);display:inline-block;padding:8px}
+.skip{position:absolute;left:-999px}.skip:focus{left:0}:focus-visible{outline:3px solid light-dark(#003399,#9ecbff)}`,
     },
     "/icon.svg": {
       headers: { "content-type": "image/svg+xml" },
-      body: "<svg xmlns='http://www.w3.org/2000/svg'/>",
+      body: "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1 1'><rect width='1' height='1' fill='#0a7d33'/></svg>",
     },
     "/touch.png": { headers: { "content-type": "image/png" }, body: PNG },
     "/favicon.ico": { headers: { "content-type": "image/x-icon" }, body: PNG },
@@ -124,7 +129,7 @@ export function goodSite(origin) {
     },
     "/sitemap.xml": {
       headers: { "content-type": "application/xml" },
-      body: `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url><url><loc>${origin}/docs/</loc></url></urlset>`,
+      body: `<?xml version="1.0"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>${origin}/</loc></url>${["docs", "about", "privacy"].map((x) => `<url><loc>${origin}/${x}/</loc></url>`).join("")}</urlset>`,
     },
     "/llms.txt": {
       headers: { "content-type": "text/markdown" },

@@ -1,9 +1,20 @@
 import { checks } from "./checks/index.mjs";
 import { collect } from "./collect.mjs";
-import { RESULTS, clean, manual, missingFor, unknown } from "./outcome.mjs";
+import {
+  RESULTS,
+  clean,
+  leaving,
+  manual,
+  missingFor,
+  na,
+  unknown,
+} from "./outcome.mjs";
 
 async function evaluate(topic, check, ctx) {
   if (!check) return manual("The scanner has no check for this topic yet");
+  // Reminders about forms or accounts are noise on a site that has neither.
+  const irrelevant = check.unless?.(ctx);
+  if (irrelevant) return na(irrelevant);
   if (check.auto === "manual") return manual(check.left);
   if (check.needs === "browser" && (!ctx.browser || ctx.browser.error))
     return unknown(
@@ -16,11 +27,22 @@ async function evaluate(topic, check, ctx) {
       ctx.isLocal ? "No public DNS for a local site" : "DNS checks are off",
     );
   try {
-    return await check.run(ctx, { topic, missing: missingFor(topic.status) });
+    // Nothing is left to look at when the thing itself is missing.
+    const missing = (message, evidence) =>
+      leaving(missingFor(topic.status)(message, evidence));
+    return await check.run(ctx, { topic, missing });
   } catch (e) {
     // A crash in a check is the scanner's problem and must not count against the site.
     return unknown(`The check itself failed: ${e.message}`);
   }
+}
+
+/** What a person still has to do for this topic on this site, or null. */
+function leftOver(check, outcome) {
+  if (outcome.result === "na" || outcome.result === "unknown") return null;
+  if (outcome.left !== undefined) return outcome.left;
+  if (check?.auto === "partial" || check?.auto === "manual") return check.left;
+  return outcome.result === "manual" ? outcome.message : null;
 }
 
 /** Scan one site against the given topics. */
@@ -40,8 +62,9 @@ export async function scan(input, topics, options = {}) {
           url: topic.url,
           coverage: check?.auto ?? "none",
           ...outcome,
-          ...(check?.auto === "partial" && outcome.result !== "na"
-            ? { left: check.left }
+          left: leftOver(check, outcome),
+          ...(check?.note && outcome.result !== "na"
+            ? { note: check.note }
             : {}),
         };
       }),
@@ -53,6 +76,8 @@ export async function scan(input, topics, options = {}) {
       seconds: Math.round((Date.now() - started) / 1000),
       requests: ctx.http.requests,
       pages: ctx.pages.map((p) => clean(p.url)),
+      crawled: ctx.crawl.pages.length,
+      leftForYou: results.filter((r) => r.left).length,
       browser: ctx.browser ? (ctx.browser.error ?? "ok") : "off",
       summary: summarise(results),
       results,

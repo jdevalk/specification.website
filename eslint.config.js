@@ -64,7 +64,7 @@ export default [
 
   // Holds functions that are serialised and run inside the scanned page.
   {
-    files: ["scanner/src/browser.mjs"],
+    files: ["scanner/src/{browser,inpage,pixels,widgets}.mjs"],
     languageOptions: {
       globals: { ...globals.node, ...globals.browser },
     },

@@ -1,10 +1,15 @@
 import { parseCacheControl } from "../parse.mjs";
+import { imageRequest, imageSources } from "../pixels.mjs";
+import { headerRules } from "../speculation.mjs";
 import {
+  NO_BROWSER,
   answers,
   count,
   fail,
   feature,
+  fromVisits,
   isObject,
+  leaving,
   na,
   pass,
   perPage,
@@ -60,29 +65,39 @@ function hintErrors(ctx) {
 export default {
   bfcache: {
     auto: "partial",
-    left: "Run DevTools → Application → Back/forward cache on key templates.",
+    left: "Run DevTools → Application → Back/forward cache on key templates; Chrome hides its verdict from automated browsers.",
     run(ctx) {
       const noStore = perPage(ctx, (p) =>
         parseCacheControl(p.headers["cache-control"])["no-store"]
           ? "Cache-Control: no-store"
           : null,
       );
-      const unload =
-        ctx.browser?.vitals?.events.includes("unload") ||
-        /addEventListener\(\s*["']unload["']|\bonunload\s*=/.test(ctx.js) ||
-        ctx.pages.some((p) => p.$("body[onunload]").length);
+      const unload = fromVisits(ctx, (v) =>
+        v.unload ? ["an unload handler blocks the back/forward cache"] : [],
+      );
+      if (
+        !unload.length &&
+        (ctx.browser?.vitals?.events.includes("unload") ||
+          /addEventListener\(\s*["']unload["']|\bonunload\s*=/.test(ctx.js) ||
+          ctx.pages.some((p) => p.$("body[onunload]").length))
+      )
+        unload.push("An unload handler blocks the back/forward cache");
+      const sockets = ctx.browser?.sockets ?? [];
       return verdict({
-        errors: unload
-          ? ["An unload handler blocks the back/forward cache"]
-          : [],
-        concerns: noStore,
-        ok: "No unload handler and no Cache-Control: no-store",
+        errors: unload,
+        concerns: [
+          ...noStore,
+          ...sockets.map(
+            (s) => `An open WebSocket can block the back/forward cache: ${s}`,
+          ),
+        ],
+        ok: "No unload handler, open connection or Cache-Control: no-store",
       });
     },
   },
   "cache-control": {
-    auto: "partial",
-    left: "Check the lifetimes suit how often each type of page changes.",
+    auto: "full",
+    note: "Only you know how often each type of page changes.",
     run(ctx) {
       const errors = [];
       const concerns = [];
@@ -197,20 +212,46 @@ export default {
   },
   "core-web-vitals": {
     auto: "partial",
-    left: "One lab load is not the 75th percentile of real users, and cannot measure INP. Check field data in PageSpeed Insights or Search Console.",
+    left: "One lab load is not the 75th percentile of real users. Set CRUX_API_KEY to read field data, or check PageSpeed Insights.",
     needs: "browser",
     run(ctx) {
+      const f = ctx.field;
+      if (f && !f.error && !f.none) {
+        // Google's "poor" thresholds fail; between "good" and "poor" is a concern.
+        const rows = [
+          ["LCP", f.lcp, 2500, 4000, (v) => `${(v / 1000).toFixed(1)} s`],
+          ["INP", f.inp, 200, 500, (v) => `${v} ms`],
+          ["CLS", f.cls, 0.1, 0.25, (v) => v.toFixed(2)],
+        ].filter(([, v]) => v !== null);
+        const say = ([name, v, , , show]) =>
+          `${name} is ${show(v)} for real visitors`;
+        return leaving(
+          verdict({
+            errors: rows.filter(([, v, , poor]) => v > poor).map(say),
+            concerns: rows
+              .filter(([, v, good, poor]) => v > good && v <= poor)
+              .map(say),
+            ok: rows.map(say).join(", "),
+          }),
+        );
+      }
       const v = ctx.browser.vitals;
       const lcp = v?.lcp
         ? `LCP ${(v.lcp.time / 1000).toFixed(1)} s`
         : "LCP not reported";
       const text = `${lcp}, CLS ${v.cls.toFixed(2)} in the lab`;
-      return v.lcp?.time > 2500 || v.cls > 0.1 ? warn(text) : pass(text);
+      const outcome =
+        v.lcp?.time > 2500 || v.cls > 0.1 ? warn(text) : pass(text);
+      return f?.none
+        ? leaving(
+            outcome,
+            "Too few Chrome users visit for field data; measure real visits yourself.",
+          )
+        : outcome;
     },
   },
   "critical-css": {
-    auto: "partial",
-    left: "Look at the first paint on a throttled connection.",
+    auto: "full",
     needs: "browser",
     run(ctx) {
       const sheets = ctx.browser.facts.blocking.filter(
@@ -219,25 +260,32 @@ export default {
       const size = ctx.stylesheets
         .filter((s) => sheets.some((b) => b.url === s.url))
         .reduce((n, s) => n + s.wireBytes, 0);
-      if (!sheets.length) return pass("No render-blocking stylesheets");
-      return sheets.length > 2 || size > 30 * 1024
+      const { slow } = ctx.browser;
+      // Time spent after the first byte: the server's own delay is another topic.
+      const paint = slow?.fcp ? slow.fcp - slow.ttfb : null;
+      const when =
+        paint === null
+          ? ""
+          : `; on slow 4G the first paint comes ${(paint / 1000).toFixed(1)} s after the first byte`;
+      const heavy = sheets.length > 2 || size > 30 * 1024;
+      return heavy || paint > 3000
         ? warn(
-            `${count(sheets.length, "render-blocking stylesheet")}, ${kb(size)} compressed`,
+            `${count(sheets.length, "render-blocking stylesheet")}, ${kb(size)} compressed${when}`,
             sheets.map((s) => s.url),
           )
         : pass(
-            `${count(sheets.length, "small render-blocking stylesheet")} (${kb(size)})`,
+            sheets.length
+              ? `${count(sheets.length, "small render-blocking stylesheet")} (${kb(size)})${when}`
+              : `No render-blocking stylesheets${when}`,
           );
     },
   },
   "css-containment": {
-    auto: "partial",
-    left: "Only worth adding where a profile shows layout cost.",
+    auto: "full",
     run: feature("css", /[;{\s]contain\s*:/, "CSS containment"),
   },
   "dynamic-viewport-units": {
-    auto: "partial",
-    left: "Scroll full-height sections on a real phone.",
+    auto: "full",
     run(ctx) {
       const modern = /\d(dvh|svh|lvh)\b/.test(ctx.css);
       return /(^|[^\d.])100vh\b/.test(ctx.css) && !modern
@@ -261,8 +309,7 @@ export default {
     },
   },
   "font-loading": {
-    auto: "partial",
-    left: "Watch for text jumps on a slow connection.",
+    auto: "full",
     run(ctx) {
       const faces = fontFaces(ctx.css);
       const google = ctx.pages.some(
@@ -270,6 +317,11 @@ export default {
       );
       if (!faces.length && !google) return na("No web fonts found");
       const concerns = [];
+      const shift = ctx.browser?.slow?.fontShift ?? 0;
+      if (shift > 0.05)
+        concerns.push(
+          `Text jumps when a font arrives on slow 4G (layout shift ${shift.toFixed(2)})`,
+        );
       if (google || /url\([^)]*fonts\.gstatic\.com/.test(ctx.css))
         concerns.push(
           "Fonts are loaded from Google instead of being self-hosted",
@@ -287,16 +339,19 @@ export default {
         concerns.push(
           `${count(old, "@font-face rule")} without a WOFF2 source`,
         );
-      return verdict({
-        errors: hintErrors(ctx).filter((e) => e.includes("font preload")),
-        concerns,
-        ok: "Self-hosted WOFF2 with font-display set",
-      });
+      return leaving(
+        verdict({
+          errors: hintErrors(ctx).filter((e) => e.includes("font preload")),
+          concerns,
+          ok: "Self-hosted WOFF2 with font-display set, and no jump when fonts arrive",
+        }),
+        !ctx.browser?.slow &&
+          "Watch for text jumps when fonts arrive on a slow connection.",
+      );
     },
   },
   "http1-workarounds": {
-    auto: "partial",
-    left: "Judge whether bundles are split sensibly.",
+    auto: "full",
     run(ctx) {
       const urls = [
         ...(ctx.browser?.requests ?? []).map((r) => r.url),
@@ -323,15 +378,19 @@ export default {
     },
   },
   http3: {
-    auto: "partial",
-    left: "Confirm with http3check.net; this reads what is advertised, not a QUIC handshake.",
+    auto: "full",
     async run(ctx, t) {
       if (!ctx.isHttps) return na("HTTP/2 and HTTP/3 need HTTPS");
       const alt = /\bh3(-\d+)?=/.test(ctx.home.headers["alt-svc"] ?? "");
       const record = ctx.dns && (await ctx.dns.query(ctx.host, "HTTPS"));
+      if (ctx.browser?.quic)
+        return pass("The browser loaded the home page over HTTP/3");
       if (alt || record?.records.some((r) => /\bh3\b/.test(r)))
-        return pass(
-          `HTTP/3 is advertised in ${alt ? "Alt-Svc" : "an HTTPS DNS record"}`,
+        return leaving(
+          pass(
+            `HTTP/3 is advertised in ${alt ? "Alt-Svc" : "an HTTPS DNS record"}`,
+          ),
+          "Confirm that HTTP/3 connects, with http3check.net for instance; it could not be reached from here.",
         );
       if (!ctx.tls || ctx.tls.error)
         return unknown(
@@ -343,13 +402,11 @@ export default {
     },
   },
   "image-optimization": {
-    auto: "partial",
-    left: "Compare the heaviest images at several quality settings.",
+    auto: "full",
     async run(ctx) {
       const errors = [];
       const concerns = [];
       const unsure = [];
-      const sources = new Set();
       let total = 0;
       for (const p of ctx.pages)
         for (const el of p.$("img[src]").toArray()) {
@@ -363,51 +420,52 @@ export default {
             errors.push(
               `${p.url}: no width and height on ${src.slice(0, 120)}`,
             );
-          const url = p.resolve(src);
-          if (
-            url?.startsWith("http") &&
-            !p
-              .$(el)
-              .closest("picture")
-              .find("source[type*=avif],source[type*=webp]").length
-          )
-            sources.add(url);
         }
       if (!total) return na("No <img> elements on the scanned pages");
-      for (const url of [...sources].slice(0, 8)) {
-        const res = await ctx.http.follow(url, {
-          headers: {
-            accept: "image/avif,image/webp,image/svg+xml,image/*,*/*;q=0.8",
-          },
-        });
+      const savings = new Map(
+        (ctx.browser?.images?.savings ?? []).map((s) => [s.url, s]),
+      );
+      for (const url of imageSources(ctx)) {
+        const res = await ctx.http.follow(url, imageRequest);
         const type = res.headers["content-type"] ?? "";
         const problem = trouble(res);
+        const s = savings.get(url);
         if (problem)
           (problem === "broken" ? errors : unsure).push(answers(url, res));
-        else if (/jpe?g|png|gif/.test(type) && res.wireBytes > 10240)
+        else if (s && s.now - s.webp > 20 * 1024 && s.webp < s.now * 0.7)
+          concerns.push(
+            `${url} is ${type}, ${kb(s.now)}; WebP at the same size would be ${kb(s.webp)}`,
+          );
+        else if (!s && /jpe?g|png|gif/.test(type) && res.wireBytes > 10240)
           concerns.push(`${url} is ${type}, ${kb(res.wireBytes)}`);
         else if (res.wireBytes > 200 * 1024)
           concerns.push(`${url} is ${kb(res.wireBytes)}`);
       }
       for (const i of ctx.browser?.facts?.oversized ?? [])
         concerns.push(`${i.url} is ${i.natural}px wide, shown at ${i.shown}px`);
-      return verdict({
-        errors,
-        concerns,
-        unsure,
-        ok: `${count(total, "image")} sized and in modern formats`,
-      });
+      return leaving(
+        verdict({
+          errors,
+          concerns,
+          unsure,
+          ok: `${count(total, "image")} with dimensions, and little to gain by re-encoding`,
+        }),
+        !ctx.browser?.images && NO_BROWSER,
+      );
     },
   },
   "lazy-loading": {
-    auto: "partial",
-    left: "Check other templates' largest image on a phone.",
+    auto: "full",
     run(ctx) {
-      const lcp = ctx.browser?.vitals?.lcp;
-      if (lcp?.lazy)
-        return fail(
-          "The largest image on the home page is lazy-loaded",
-          lcp.url,
+      const views = [
+        ["desktop", ctx.home.url, ctx.browser?.vitals?.lcp],
+        ...(ctx.browser?.phones ?? []).map((p) => ["phone", p.url, p.lcp]),
+      ];
+      const errors = views
+        .filter(([, , lcp]) => lcp?.lazy)
+        .map(
+          ([where, url, lcp]) =>
+            `${url}: the largest image on a ${where} is lazy-loaded: ${lcp.url}`,
         );
       const concerns = perPage(ctx, (p) => {
         const images = p.$("img").length;
@@ -420,31 +478,46 @@ export default {
       });
       if (!ctx.pages.some((p) => p.$("img,iframe").length))
         return na("No images or iframes");
-      return verdict({
-        concerns,
-        ok: "Nothing that should be lazy is eager, or the reverse",
-      });
+      return leaving(
+        verdict({
+          errors,
+          concerns,
+          ok: "Nothing that should be lazy is eager, or the reverse",
+        }),
+        !ctx.browser?.phones && NO_BROWSER,
+      );
     },
   },
   "long-tasks": {
-    auto: "partial",
-    left: "Repeat the main interactions with the CPU throttled.",
+    auto: "full",
     needs: "browser",
     run(ctx) {
       const { tasks } = ctx.browser.vitals;
       const blocking = tasks.reduce((n, d) => n + Math.max(0, d - 50), 0);
       const longest = Math.round(Math.max(0, ...tasks));
+      const tried = ctx.browser.widgets.flatMap((w) => w.widgets).length;
+      const slow = ctx.browser.widgets.flatMap((w) =>
+        w.slow
+          .filter((s) => s.ms > 500)
+          .map((s) => `${w.url}: a ${s.name} took ${Math.round(s.ms)} ms`),
+      );
       // Total blocking time rather than any single task: the machine running
       // the scan is shared, and one 55 ms task says nothing about the site.
-      return blocking > 200
-        ? warn(
-            `${count(tasks.length, "long task")} while loading; the longest took ${longest} ms`,
-          )
-        : pass(
-            tasks.length
-              ? `Little blocking while loading (longest task ${longest} ms)`
-              : "No long tasks while loading",
-          );
+      return verdict({
+        concerns: [
+          ...(blocking > 200
+            ? [
+                `${count(tasks.length, "long task")} while loading; the longest took ${longest} ms`,
+              ]
+            : []),
+          ...slow,
+        ],
+        ok: `${
+          tasks.length
+            ? `Little blocking while loading (longest task ${longest} ms)`
+            : "No long tasks while loading"
+        }${tried ? `, and ${count(tried, "menu or panel", "menus and panels")} respond quickly` : ""}`,
+      });
     },
   },
   "no-vary-search": {
@@ -460,8 +533,7 @@ export default {
     },
   },
   "preload-prefetch-preconnect": {
-    auto: "partial",
-    left: "Check in the network panel that hinted resources start earlier.",
+    auto: "full",
     async run(ctx) {
       const { errors, unsure } = await probe(
         ctx,
@@ -484,8 +556,7 @@ export default {
     },
   },
   "resource-hints": {
-    auto: "partial",
-    left: "Look for Chrome's console warning about unused preloads.",
+    auto: "full",
     run(ctx) {
       const all = hints(
         ctx,
@@ -530,8 +601,7 @@ export default {
     },
   },
   "scroll-driven-animations": {
-    auto: "partial",
-    left: "Check the page without support and with reduced motion.",
+    auto: "full",
     run(ctx) {
       if (
         !/(animation-timeline|scroll-timeline|view-timeline)[\w-]*\s*:/.test(
@@ -539,6 +609,16 @@ export default {
         )
       )
         return na("Scroll-driven animations are not used");
+      const modes = ctx.browser?.modes?.filter((m) => m.moving) ?? [];
+      const running = modes.flatMap((m) =>
+        m.moving.filter((a) => a.scroll).map((a) => `${m.url}: ${a.name}`),
+      );
+      if (running.length)
+        return fail(
+          "Scroll-driven animations stay on with reduced motion",
+          running,
+        );
+      if (modes.length) return pass("Switched off with reduced motion");
       return /prefers-reduced-motion/.test(ctx.css)
         ? pass("In use, with reduced motion handled")
         : fail("In use without a prefers-reduced-motion rule");
@@ -559,21 +639,16 @@ export default {
     },
   },
   "speculation-rules": {
-    auto: "partial",
-    left: "Check that no rule matches sign-out or add-to-basket links.",
+    auto: "full",
     async run(ctx, t) {
       const documents = [];
       for (const p of ctx.pages) {
         p.$('script[type="speculationrules"]')
           .toArray()
           .forEach((el) => documents.push([p.url, p.$(el).text()]));
-        for (const m of (p.headers["speculation-rules"] ?? "").matchAll(
-          /"([^"]+)"/g,
-        )) {
-          const url = p.resolve(m[1]);
-          const res = await ctx.http.follow(url);
+        for (const { url, res, text } of await headerRules(ctx, p)) {
           if (trouble(res) === "unsure") return unknown(answers(url, res));
-          documents.push([url, res.status === 200 ? res.text : ""]);
+          documents.push([url, text]);
         }
       }
       if (!documents.length)
@@ -589,12 +664,23 @@ export default {
         } catch {
           errors.push(`${where}: speculation rules are not valid JSON`);
         }
-      return verdict({ errors, ok: "Valid speculation rules" });
+      errors.push(
+        ...fromVisits(ctx, (v) => v.speculated).map(
+          (s) => `Following this in advance has side effects, ${s}`,
+        ),
+      );
+      return leaving(
+        verdict({
+          errors,
+          ok: "Valid speculation rules that leave sign-out and basket links alone",
+        }),
+        !ctx.browser?.visits && NO_BROWSER,
+      );
     },
   },
   vary: {
-    auto: "partial",
-    left: "Each listed header should trace to a real branch on the server.",
+    auto: "full",
+    note: "Only the server code shows whether every listed header really changes the answer.",
     run(ctx) {
       const errors = [];
       const concerns = [];
@@ -630,8 +716,7 @@ export default {
     },
   },
   "view-transitions": {
-    auto: "partial",
-    left: "Turn on reduced motion and navigate.",
+    auto: "full",
     run(ctx) {
       if (
         !/@view-transition\b|view-transition-name\s*:/.test(ctx.css) &&
@@ -644,8 +729,7 @@ export default {
     },
   },
   "visibility-aware-rendering": {
-    auto: "partial",
-    left: "Profile a long page with and without it.",
+    auto: "full",
     run(ctx) {
       if (!/content-visibility\s*:\s*auto/.test(ctx.css))
         return na("content-visibility: auto is not used");

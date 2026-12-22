@@ -11,6 +11,7 @@ const TYPES = {
   A: 1,
   NS: 2,
   SOA: 6,
+  MX: 15,
   TXT: 16,
   AAAA: 28,
   DS: 43,
