@@ -18,8 +18,8 @@ sources:
   - title: "Accessibility Checker — Ambiguous Anchor Text"
     url: "https://equalizedigital.com/accessibility-checker/ambiguous-anchor-text/"
     publisher: "Equalize Digital"
-  - title: "WP Accessibility — Content and images: Links"
-    url: "https://wpaccessibility.org/"
+  - title: "WP Accessibility — Meaningful link text"
+    url: "https://wpaccessibility.org/docs/topics/content/links/link-text/"
     publisher: "WP Accessibility"
 ---
 

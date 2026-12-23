@@ -25,9 +25,6 @@ sources:
   - title: "Material Design — Accessibility: Layout and typography"
     url: "https://m2.material.io/design/usability/accessibility.html#layout-and-typography"
     publisher: "Google"
-  - title: "WP Accessibility"
-    url: "https://wpaccessibility.org/"
-    publisher: "WP Accessibility"
 ---
 
 ## What it is

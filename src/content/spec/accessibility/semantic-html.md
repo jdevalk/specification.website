@@ -18,8 +18,8 @@ sources:
   - title: "W3C WAI — ARIA Landmarks"
     url: "https://www.w3.org/WAI/ARIA/apg/practices/landmark-regions/"
     publisher: "W3C WAI"
-  - title: "WP Accessibility — Frontend code"
-    url: "https://wpaccessibility.org/"
+  - title: "WP Accessibility — Semantic HTML"
+    url: "https://wpaccessibility.org/docs/topics/code/semantics/"
     publisher: "WP Accessibility"
 ---
 
