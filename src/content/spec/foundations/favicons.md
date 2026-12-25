@@ -7,7 +7,7 @@ status: recommended
 order: 80
 appliesTo: [all]
 relatedSlugs: [theme-color, open-graph, html-lang]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "MDN — The <link> element (rel=icon)"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link"
@@ -15,6 +15,9 @@ sources:
   - title: "HTML Living Standard — Link type: icon"
     url: "https://html.spec.whatwg.org/multipage/links.html#rel-icon"
     publisher: "WHATWG"
+  - title: "Define Website Favicon for Search Results"
+    url: "https://developers.google.com/search/docs/appearance/favicon-in-search"
+    publisher: "Google Search Central"
   - title: "W3C — Web App Manifest, maskable icons"
     url: "https://www.w3.org/TR/appmanifest/#icons-member"
     publisher: "W3C"
@@ -37,7 +40,7 @@ The favicon is one of the most visible pieces of branding on the web. Tab strips
 
 - **Recognition** — users scan tab strips visually, not by reading title text.
 - **Home-screen installs** — when a user adds your site to their phone, the icon is what they see every day.
-- **Search results** — Google shows a favicon next to mobile search results.
+- **Search results** — Google can show the favicon next to your results, under [stricter rules than browsers apply](#favicons-in-search-results).
 - **OS surfaces** — pinned tabs, recent apps, share sheets, and notification icons all pull from the icon set.
 
 A single 16×16 ICO from 2008 still works, but looks terrible on a high-DPI screen, and is wrong on a phone home screen.
@@ -76,6 +79,18 @@ And declare the maskable icons in the manifest:
 Even with explicit `<link rel="icon">` tags, browsers and crawlers still request `/favicon.ico` from the site root. Always serve a real ICO at that path. A 404 there shows up in every server log forever.
 
 Design the icon to read at 16×16. Logos with thin text or fine detail disappear; bold marks survive. Test in both light and dark browser themes.
+
+## Favicons in search results
+
+A favicon that works in every browser can still be missing from search. Google's rules differ in three ways:
+
+- **It does not list SVG as a supported format.** It accepts BMP, GIF, ICO, PNG, JPEG, PPM and TIFF. If your home page declares only an SVG, add an ICO or PNG alongside it.
+- **The icon must be square**, and at least 8×8 pixels. Google recommends larger than 48×48. An ICO that stops at 32×32 meets the minimum and misses the recommendation.
+- **It must be crawlable.** Googlebot needs access to the home page, and Googlebot-Image to the icon file. A [`robots.txt`](/spec/seo/robots-txt/) rule that blocks an assets directory blocks the icon too.
+
+Google reads `rel="icon"` and `rel="apple-touch-icon"` from the home page, and shows one favicon per host name. Keep the icon's URL stable: a file name that changes on every build works against this. A new icon can take from several days to several weeks to appear.
+
+This site meets these rules through its 180×180 apple-touch-icon. Its main icon is an SVG, and its ICO holds nothing larger than 32×32.
 
 ## Common mistakes
 

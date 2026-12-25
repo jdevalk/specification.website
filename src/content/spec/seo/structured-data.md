@@ -7,7 +7,7 @@ status: recommended
 order: 100
 appliesTo: [all]
 relatedSlugs: [breadcrumbs, heading-hierarchy, xml-sitemaps, canonical-url, schemamap, server-side-rendering]
-updated: "2026-08-03T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Schema.org"
     url: "https://schema.org/"
@@ -17,6 +17,9 @@ sources:
     publisher: "Google Search Central"
   - title: "Introduction to structured data markup in Google Search"
     url: "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+    publisher: "Google Search Central"
+  - title: "Site Names in Google Search"
+    url: "https://developers.google.com/search/docs/appearance/site-names"
     publisher: "Google Search Central"
   - title: "JSON-LD 1.1 Specification"
     url: "https://www.w3.org/TR/json-ld11/"
@@ -64,7 +67,7 @@ It is also the most stable contract between a publisher and the rest of the web.
 
 Stick to a small set of well-supported types:
 
-- **`WebSite`** — site-wide, on the home page. Include `url` and `name`, and `potentialAction` for sitelinks search if appropriate.
+- **`WebSite`** — site-wide, on the home page. Include `url` and `name`; see [the site name in search results](#the-site-name-in-search-results).
 - **`Organization`** or **`Person`** — for the publisher and authors. Include `sameAs` arrays pointing at verified profiles.
 - **`BreadcrumbList`** — on every page that has a breadcrumb trail.
 - **`Article`** or **`BlogPosting`** — for articles, with `headline`, `datePublished`, `dateModified`, `author`, `image`.
@@ -78,6 +81,25 @@ Rules:
 - **Use absolute URLs** in `@id`, `url`, `image`, and `sameAs`.
 - **Keep dates in ISO 8601.**
 - **Validate.** Schema.org evolves; what is valid one year may be deprecated the next.
+
+## The site name in search results
+
+Google shows the name of the site with each result, separately from the page's `<title>`. It chooses that name automatically, and `WebSite` markup on the home page is the strongest way to state your preference:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Example",
+  "alternateName": ["Example Company", "EC"],
+  "url": "https://example.com/"
+}
+```
+
+- **Put it on the home page of the domain or subdomain**, and keep that page crawlable. Google supports one name per host. A site in a subdirectory, such as `example.com/news/`, cannot have its own.
+- **`name` and `url` are required.** Use the short name people know, and use the same one in `og:site_name`, the `<title>` and the visible heading.
+- **List fallbacks in `alternateName`**, best first, in case Google does not use the first choice.
+- **Do not add `potentialAction` to get a search box.** Google [stopped showing the sitelinks search box in November 2024](https://developers.google.com/search/updates). `SearchAction` is still valid schema.org vocabulary for other consumers, and this site publishes it, but it produces no Google feature.
 
 ## Common mistakes
 
