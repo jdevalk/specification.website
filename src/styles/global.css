@@ -245,6 +245,10 @@ body {
 .prose-spec blockquote p:last-child {
   margin-bottom: 0;
 }
+/* GitHub Light comments fall below 4.5:1 on the tinted code surface. */
+.astro-code span[style*="--shiki-light:#6E7781" i] {
+  color: light-dark(#57606a, var(--shiki-dark));
+}
 .prose-spec table {
   width: 100%;
   border-collapse: collapse;
@@ -283,7 +287,7 @@ body {
 
 /* Focus styles */
 :focus-visible {
-  outline: 2px solid var(--color-accent-500);
+  outline: 2px solid var(--link-color);
   outline-offset: 2px;
   border-radius: 0.125rem;
 }
@@ -359,9 +363,9 @@ html[lang] {
   --pf-text: var(--color-ink-800);
   --pf-text-secondary: var(--color-ink-600);
   --pf-text-muted: var(--color-ink-500);
-  --pf-border: var(--color-ink-200);
-  --pf-border-focus: var(--color-accent-600);
-  --pf-outline-focus: var(--color-accent-600);
+  --pf-border: var(--color-ink-500);
+  --pf-border-focus: var(--link-color);
+  --pf-outline-focus: var(--link-color);
   --pf-hover: var(--color-ink-100);
   /* Matched terms in result excerpts render as bold text coloured with --pf-mark
      (transparent background), so this must be a readable accent, not a wash.
@@ -570,8 +574,8 @@ pagefind-modal:not(:defined) {
   width: 44px;
   height: 24px;
   border-radius: 9999px;
-  background: var(--color-ink-200);
-  border: 1px solid var(--color-ink-300);
+  background: var(--color-ink-500);
+  border: 1px solid var(--color-ink-500);
   transition:
     background-color 200ms ease,
     border-color 200ms ease;
@@ -617,7 +621,7 @@ pagefind-modal:not(:defined) {
   display: block;
 }
 .theme-toggle:focus-visible {
-  outline: 2px solid var(--color-accent-500);
+  outline: 2px solid var(--link-color);
   outline-offset: 3px;
   border-radius: 9999px;
 }

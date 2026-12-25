@@ -285,6 +285,8 @@ body:has(.field-guide) > .site-header > div:last-child {
 }
 .status-grid dt {
   display: flex;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
   align-items: center;
   gap: 0.5rem;
   font-weight: 800;
@@ -321,6 +323,7 @@ body:has(.field-guide) > .site-header > div:last-child {
   color: var(--field-muted);
 }
 .agent-diagram {
+  overflow-wrap: anywhere;
   align-self: center;
   border: 1px solid var(--field-rule);
   padding: var(--field-space-lg);

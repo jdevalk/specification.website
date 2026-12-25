@@ -48,7 +48,7 @@ const claudeJson = JSON.stringify(desktopConfig, null, 2);
         2025-06-18 and 2025-03-26 are still answered via <code>initialize</code>
         , under a published <code>Deprecation</code> and <code>Sunset</code>.
       </p>
-      <pre><code>{site.mcp.endpoint}</code></pre>
+      <pre tabindex="0"><code>{site.mcp.endpoint}</code></pre>
       <p>
         Server card:{" "}
         <a href={site.mcp.serverCard}>
@@ -220,7 +220,7 @@ const claudeJson = JSON.stringify(desktopConfig, null, 2);
         <code>%APPDATA%\Claude\claude_desktop_config.json</code> (Windows) and
         add:
       </p>
-      <pre><code>{claudeJson}</code></pre>
+      <pre tabindex="0"><code>{claudeJson}</code></pre>
       <p>Restart Claude Desktop; the tools appear under the connector menu.</p>
 
       <h2 id="connect-other">Other MCP clients</h2>
@@ -238,7 +238,7 @@ const claudeJson = JSON.stringify(desktopConfig, null, 2);
       </p>
 
       <h2 id="example">Quick example — raw JSON-RPC</h2>
-      <pre><code>{`curl -sX POST ${site.mcp.endpoint} \\
+      <pre tabindex="0"><code>{`curl -sX POST ${site.mcp.endpoint} \\
   -H 'Content-Type: application/json' \\
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search","arguments":{"query":"CSP","limit":3}}}'`}</code></pre>
 

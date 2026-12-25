@@ -66,10 +66,6 @@
       var b = btns[i];
       var isDark = theme === "dark";
       b.setAttribute("aria-checked", isDark ? "true" : "false");
-      b.setAttribute(
-        "aria-label",
-        isDark ? "Switch to light theme" : "Switch to dark theme",
-      );
     }
   }
 

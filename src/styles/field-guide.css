@@ -64,6 +64,12 @@ a {
 :where([id]) {
   scroll-margin-top: 10rem;
 }
+/* Leave keyboard focus clear of both rows of the sticky header. */
+@media (min-height: 30rem) {
+  :where(main, .sibling-banner, .site-footer) :focus-visible {
+    scroll-margin-top: 10rem;
+  }
+}
 .site-header {
   background: var(--field-paper);
   border-bottom: 2px solid var(--field-ink);
@@ -75,6 +81,7 @@ a {
   padding-inline: 1.5rem;
 }
 .site-header > div:first-child > a {
+  overflow-wrap: anywhere;
   font-weight: 800;
 }
 .site-header a > svg {
@@ -104,6 +111,7 @@ a {
   min-height: 36px;
 }
 .mobile-menu__panel {
+  overflow-wrap: anywhere;
   border-radius: 0;
 }
 .field-page {
@@ -153,7 +161,8 @@ a {
   padding: 1.5rem;
 }
 .prose-spec a,
-.prose-spec :where(p, li) > code {
+.prose-spec :is(code, table),
+.catalog-page {
   overflow-wrap: anywhere;
 }
 .article-page {
@@ -176,6 +185,17 @@ a {
 }
 .article-page aside {
   top: 10rem;
+}
+@media (min-width: 64rem) and (min-height: 31rem) {
+  .article-page aside {
+    max-height: calc(100dvh - 11rem);
+    overflow: auto;
+  }
+}
+@media (max-height: 31rem) {
+  .article-page aside {
+    position: static;
+  }
 }
 .article-page aside #toc a {
   display: block;
@@ -501,6 +521,9 @@ html[lang] {
   }
   .field-page {
     padding-inline: 1.5rem;
+  }
+  .prose-spec :is(th, td) {
+    padding-inline: 0.25rem;
   }
   .field-page h1 {
     font-size: 2.75rem;
