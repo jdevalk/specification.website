@@ -6,7 +6,7 @@ summary: "Offer passkeys as the primary sign-in: discoverable WebAuthn credentia
 status: recommended
 order: 98
 appliesTo: [all]
-relatedSlugs: [accessible-authentication, webauthn, passkey-endpoints, cookie-attributes]
+relatedSlugs: [accessible-authentication, webauthn, passkey-endpoints, cookie-attributes, passwords]
 updated: "2026-11-11T00:00:00.000Z"
 sources:
   - title: "Web Authentication: An API for accessing Public Key Credentials — Level 3"
