@@ -13,6 +13,7 @@ relatedSlugs:
     compression,
     no-vary-search,
     markdown-source-endpoints,
+    cors,
   ]
 updated: "2026-09-10T00:00:00.000Z"
 sources:
