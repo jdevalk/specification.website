@@ -8,6 +8,8 @@ order: 57
 appliesTo: [all]
 relatedSlugs: [popover-api, anchor-positioning, keyboard-navigation, focus-not-obscured]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["1.4.13"]
 sources:
   - title: "WCAG 1.4.13 — Content on Hover or Focus (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/content-on-hover-or-focus.html"

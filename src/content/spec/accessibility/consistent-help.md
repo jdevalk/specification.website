@@ -8,6 +8,9 @@ order: 117
 appliesTo: [all]
 relatedSlugs: [redundant-entry, accessible-authentication, form-errors, error-pages]
 updated: "2026-07-10T00:00:00.000Z"
+wcag:
+  covers: ["3.2.6"]
+  partly: ["3.2.3"]
 sources:
   - title: "WCAG 3.2.6 — Consistent Help (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html"
