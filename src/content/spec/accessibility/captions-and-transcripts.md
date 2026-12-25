@@ -8,6 +8,8 @@ order: 135
 appliesTo: [all]
 relatedSlugs: [image-alt-text, semantic-html, reduced-motion]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["1.2.1", "1.2.2", "1.2.3", "1.2.4", "1.2.5"]
 sources:
   - title: "WCAG 1.2.2 — Captions (Prerecorded) Level A"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html"
