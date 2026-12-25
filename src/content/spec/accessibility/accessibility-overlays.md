@@ -6,8 +6,8 @@ summary: "Third-party JavaScript widgets that claim to make a site WCAG-complian
 status: avoid
 order: 130
 appliesTo: [all]
-relatedSlugs: [aria-usage, semantic-html, keyboard-navigation, color-contrast]
-updated: "2026-05-29T10:57:27.000Z"
+relatedSlugs: [aria-usage, semantic-html, keyboard-navigation, color-contrast, accessibility-statement]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Overlay Fact Sheet"
     url: "https://overlayfactsheet.com/"
@@ -45,7 +45,7 @@ Overlays do not fix accessibility. They frequently make it worse:
 - They cannot generate meaningful alt text, correct heading order, or sensible link names from nothing — the underlying HTML still has to be right.
 - They ship visitor data, including assistive-technology fingerprints, to a third-party server, raising privacy and GDPR concerns.
 - They are now a litigation magnet. More than 1,000 ADA web-accessibility lawsuits in the US in 2023 named sites that used an overlay; some named the overlay vendor as a co-defendant.
-- Under the EU Web Accessibility Directive and the European Accessibility Act, public-sector bodies and many private services must publish an accessibility statement based on the real state of the site. An overlay does not change that state.
+- EU law asks public-sector bodies for an [accessibility statement](/spec/accessibility/accessibility-statement/), and many private services for an explanation of how they meet the accessibility requirements. Both describe the real state of the site, and an overlay does not change that state.
 
 The Overlay Fact Sheet, signed by more than 800 accessibility professionals including most of the field's recognised experts, recommends against them outright. WebAIM's survey of accessibility practitioners found that the large majority who had encountered overlays rated them as unhelpful or actively harmful — a verdict even stronger among respondents with disabilities.
 
