@@ -356,7 +356,7 @@ function htmlLanding(): Response {
 
 <h2>Tools</h2>
 <ul>
-  <li><code>search(query, limit?)</code> — full-text across every spec page</li>
+  <li><code>search(query, limit?)</code> — full-text across every spec page, plus standards considered and left out</li>
   <li><code>list_topics({ category?, status?, limit? })</code> — filtered index</li>
   <li><code>get_topic({ slug })</code> — full Markdown for one page</li>
   <li><code>get_checklist({ category?, status? })</code> — flat checklist</li>

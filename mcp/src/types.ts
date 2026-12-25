@@ -41,12 +41,27 @@ export interface ChangelogEntry {
   body: string;
 }
 
+export type ConsideredReason = 'too-early' | 'out-of-scope' | 'too-narrow';
+
+// A standard the spec evaluated and deliberately left out. Never a requirement.
+export interface ConsideredEntry {
+  id: string;
+  title: string;
+  date: string; // ISO YYYY-MM-DD, when the decision was taken
+  reason: ConsideredReason;
+  revisit: string | null;
+  sources: Source[];
+  url: string;
+  body: string;
+}
+
 export interface Manifest {
   generatedAt: string;
   site: string;
   categories: Category[];
   pages: Page[];
   changelog: ChangelogEntry[];
+  considered: ConsideredEntry[];
 }
 
 // JSON-RPC 2.0

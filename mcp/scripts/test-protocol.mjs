@@ -237,7 +237,7 @@ const labelOf = (c) => c.label ?? c.method;
 // filter on real enum values, so each pins the count it expects to be zero and
 // fails loudly if the spec grows a page that matches.
 const EMPTY_RESULT_CASES = [
-  { tool: 'search', args: { query: 'zqxjkvwmpb-no-such-topic' }, empty: { count: 0, results: [] } },
+  { tool: 'search', args: { query: 'zqxjkvwmpb-no-such-topic' }, empty: { count: 0, results: [], considered: [] } },
   {
     tool: 'get_checklist',
     args: { category: 'privacy', status: 'avoid' },
@@ -572,6 +572,30 @@ for (const modern of [false, true]) {
     },
   ]);
   check('nor does a batch carrying the modern _meta key', [status, Object.keys(json[0].result)], [200, []]);
+}
+
+console.log('\nstandards considered and left out');
+// Reads one real entry. If AGENTS.md ever earns a spec page and leaves
+// src/content/considered/, point these at another entry.
+{
+  const search = async (query) =>
+    (await callModern('tools/call', { name: 'search', arguments: { query } })).json.result;
+  const urls = (result) => result.structuredContent.considered.map((c) => c.url);
+  const entry = 'https://specification.website/considered/#agents-md';
+
+  const asked = await search('Why is there no AGENTS.md page?');
+  check('a question naming an entry finds it', urls(asked), [entry]);
+  check('the text says it is not a requirement', /not a requirement/.test(asked.content[0].text), true);
+  const [, consideredText] = asked.content[0].text.split('## Considered, not adopted');
+  check('links in its text are absolute', /\]\(\//.test(consideredText), false);
+  check(
+    'an entry is never listed among the spec pages',
+    asked.structuredContent.results.some((r) => r.url.includes('/considered/')),
+    false,
+  );
+  check('the bare name finds it too', urls(await search('agents.md')), [entry]);
+  check('a query about something else does not', urls(await search('agent readiness')), []);
+  check('nor do generic words', urls(await search('http header')), []);
 }
 
 console.log('\nusage logging');

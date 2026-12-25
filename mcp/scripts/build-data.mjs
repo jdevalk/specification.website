@@ -9,6 +9,7 @@ import { parse as parseYaml } from 'yaml';
 const here = fileURLToPath(new URL('.', import.meta.url));
 const specRoot = join(here, '..', '..', 'src', 'content', 'spec');
 const changelogRoot = join(here, '..', '..', 'src', 'content', 'changelog');
+const consideredRoot = join(here, '..', '..', 'src', 'content', 'considered');
 const out = join(here, '..', 'src', 'data.json');
 const siteRoot = 'https://specification.website';
 
@@ -77,6 +78,29 @@ changelog.sort((a, b) =>
   a.date < b.date ? 1 : a.date > b.date ? -1 : a.title.localeCompare(b.title),
 );
 
+// Considered — standards the spec evaluated and left out. `search` returns these
+// in their own list, so an agent asking about one gets the reason, not silence.
+// The URL fragment is the entry's file name, which /considered/ uses as its id.
+const considered = [];
+for await (const file of walk(consideredRoot)) {
+  const text = await readFile(file, 'utf8');
+  const { data, body } = parseFrontmatter(text);
+  if (data.draft) continue;
+  const id = relative(consideredRoot, file).replace(/\\/g, '/').replace(/\.md$/, '');
+  considered.push({
+    id,
+    title: data.title,
+    date: data.date,
+    reason: data.reason ?? 'too-early',
+    revisit: data.revisit ?? null,
+    sources: data.sources ?? [],
+    url: `${siteRoot}/considered/#${id}`,
+    // Entries link root-relative; an MCP client has no base URL to resolve against.
+    body: body.replace(/\]\(\//g, `](${siteRoot}/`),
+  });
+}
+considered.sort((a, b) => a.id.localeCompare(b.id));
+
 const categories = [
   { slug: 'foundations', title: 'Foundations', summary: 'HTML, head, document basics.', order: 1 },
   { slug: 'seo', title: 'SEO', summary: 'Search visibility.', order: 2 },
@@ -96,6 +120,7 @@ const manifest = {
   categories,
   pages,
   changelog,
+  considered,
 };
 
 // Stamp with a deterministic build time on disk only.
@@ -105,5 +130,5 @@ manifest.generatedAt = process.env.SOURCE_DATE_EPOCH
 
 await writeFile(out, JSON.stringify(manifest, null, 2));
 console.log(
-  `✓ wrote ${relative(here, out)} — ${pages.length} pages across ${categories.length} categories, ${changelog.length} changelog entries`,
+  `✓ wrote ${relative(here, out)} — ${pages.length} pages across ${categories.length} categories, ${changelog.length} changelog entries, ${considered.length} considered`,
 );
