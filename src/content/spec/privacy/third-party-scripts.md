@@ -6,7 +6,7 @@ summary: "Every script loaded from another domain can read cookies, see the URL,
 status: recommended
 order: 40
 appliesTo: [all]
-relatedSlugs: [cookie-consent, analytics-privacy, storage-access-api, lazy-loading, security/content-security-policy, security/subresource-integrity]
+relatedSlugs: [cookie-consent, analytics-privacy, storage-access-api, content-security-policy, subresource-integrity, lazy-loading]
 updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "MDN — Content Security Policy (CSP)"
