@@ -6,7 +6,7 @@ summary: "A privacy policy tells visitors what personal data you collect, why, o
 status: required
 order: 10
 appliesTo: [all]
-relatedSlugs: [cookie-consent, data-minimization, analytics-privacy]
+relatedSlugs: [cookie-consent, data-minimization, analytics-privacy, account-deletion]
 updated: "2026-05-29T09:13:20.000Z"
 sources:
   - title: "GDPR Articles 13 and 14 — Information to be provided"
