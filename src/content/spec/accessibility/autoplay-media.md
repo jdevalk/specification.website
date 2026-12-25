@@ -1,0 +1,74 @@
+---
+title: "Autoplaying audio and video"
+slug: autoplay-media
+category: accessibility
+summary: "Do not start sound by yourself. If something plays, moves or updates next to other content, give it a visible way to pause or stop, for everyone and not only for people who asked for reduced motion."
+status: avoid
+order: 126
+appliesTo: [all]
+relatedSlugs: [reduced-motion, captions-and-transcripts, permissions-policy, lazy-loading]
+updated: "2026-12-25T00:00:00.000Z"
+sources:
+  - title: "WCAG 1.4.2 — Audio Control (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html"
+    publisher: "W3C"
+  - title: "WCAG 2.2.2 — Pause, Stop, Hide (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html"
+    publisher: "W3C"
+  - title: "HTML Standard — Media elements"
+    url: "https://html.spec.whatwg.org/multipage/media.html#attr-media-autoplay"
+    publisher: "WHATWG"
+  - title: "MDN — Autoplay guide for media and Web Audio APIs"
+    url: "https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay"
+    publisher: "MDN"
+---
+
+## What it is
+
+Autoplay is any sound or moving picture that starts without the visitor asking for it. Two WCAG criteria, both Level A, limit it:
+
+- **1.4.2 Audio Control.** Sound that starts by itself and lasts more than 3 seconds needs a way to pause or stop it, or a volume control separate from that of the system. Telling people to mute their device does not count.
+- **2.2.2 Pause, Stop, Hide.** Anything that moves, blinks or scrolls, starts by itself, lasts more than 5 seconds and sits next to other content needs a way to pause, stop or hide it. For content that updates by itself, such as a rotating banner, there is no 5-second allowance.
+
+Both apply to the whole page. One noisy advert makes everything around it fail.
+
+### Browsers have not solved this
+
+It is easy to think that they have, because an unmuted video usually refuses to start on a first visit. That block is a set of habits, not a guarantee. It differs between browsers, it generally lifts once someone has clicked or typed on the site, and it never applies to muted video, which can distract just as much.
+
+Nor does [reduced motion](/spec/accessibility/reduced-motion/) settle it. That setting helps the people who found it. The pause button is for everyone.
+
+## Why it matters
+
+A screen reader talks. If your page talks too, the user has to find the stop button by listening for it through the noise. Movement beside a text makes it hard, and for some people with attention disorders impossible, to read that text. Everyone else is on a train, in a meeting or paying for the data.
+
+## How to implement
+
+- **Let people start it.** Show a poster image and a play button. That meets both criteria at once.
+- **If a video must play by itself, mute it and keep the controls:**
+
+```html
+<video src="/tour.mp4" poster="/tour.jpg" autoplay muted playsinline controls></video>
+```
+
+- **Give decorative background video a pause button.** Without the native controls you need one of your own: a real `<button>`, visible without hovering, near the start of the page. Better still, use a clip of under 5 seconds that does not loop, or a still image.
+- **Use the `autoplay` attribute, not a script that calls `play()`.** The HTML Standard urges this so that users and browsers can override it. If you do have to call `play()`, handle the rejection and show a play button.
+- **Stop carousels from advancing by themselves.** If one must, add a pause button. Pausing only while the pointer or the focus is on it does not meet 2.2.2.
+- **Refuse it in embeds.** Leave `autoplay` out of the `allow` attribute, or switch it off for the whole page with the header [`Permissions-Policy: autoplay=()`](/spec/security/permissions-policy/).
+
+This site has no audio, video or carousels, so nothing on it starts by itself.
+
+## Common mistakes
+
+- `autoplay muted loop` on a hero video with no control at all.
+- A pause button that appears only on hover.
+- Animated GIFs that run for longer than 5 seconds. They have no controls, so use a video instead.
+- Starting the next video, with sound, when one ends.
+- Playing sound after the visitor's first click because the browser now allows it.
+
+## Verification
+
+- Open the page in a private window with the sound on. Wait ten seconds. Then click somewhere neutral and wait again.
+- For everything that still moves after 5 seconds, find the way to stop it. Do it with the keyboard only.
+- Start a screen reader first and load the page. You should be able to hear it.
+- Search the code for `autoplay` and `.play(`, including in embedded third-party players.

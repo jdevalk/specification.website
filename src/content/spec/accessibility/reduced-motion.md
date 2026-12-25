@@ -6,7 +6,7 @@ summary: "Respect the user's `prefers-reduced-motion` setting. Decorative animat
 status: required
 order: 125
 appliesTo: [all]
-relatedSlugs: [focus-indicators, semantic-html, color-contrast, forced-colors]
+relatedSlugs: [focus-indicators, semantic-html, color-contrast, forced-colors, autoplay-media]
 updated: "2026-07-28T00:00:00.000Z"
 sources:
   - title: "WCAG 2.3.3 — Animation from Interactions (Level AAA)"
