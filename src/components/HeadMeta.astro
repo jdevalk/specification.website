@@ -12,6 +12,12 @@ interface Props {
   jsonldUrl?: string;
   /** Absolute or root-relative path to the page's social image. Defaults to /og-default.png. */
   ogImage?: string;
+  /**
+   * Main wording on the social card, used for its alt text. Defaults to `title`,
+   * which is what spec and category cards show. Set it where the card in
+   * scripts/generate-assets.mjs says something else.
+   */
+  ogImageText?: string;
 }
 
 const {
@@ -24,6 +30,7 @@ const {
   markdownUrl,
   jsonldUrl,
   ogImage: ogImageOverride,
+  ogImageText = title,
 } = Astro.props;
 
 const canonicalUrl =
@@ -42,6 +49,9 @@ const ogImage = new URL(
   ogImageOverride ?? "/og-default.png",
   ogBase,
 ).toString();
+// Every card comes out of scripts/og-card.mjs at this size.
+const ogImageSize = { width: "1200", height: "675" };
+const ogImageAlt = `${site.name} social card with the heading “${ogImageText}”`;
 ---
 
 <meta charset="utf-8" />
@@ -78,6 +88,9 @@ const ogImage = new URL(
 <meta property="og:description" content={description} />
 <meta property="og:url" content={canonicalUrl} />
 <meta property="og:image" content={ogImage} />
+<meta property="og:image:width" content={ogImageSize.width} />
+<meta property="og:image:height" content={ogImageSize.height} />
+<meta property="og:image:alt" content={ogImageAlt} />
 <meta property="og:locale" content="en_GB" />
 
 <meta name="twitter:card" content="summary_large_image" />
