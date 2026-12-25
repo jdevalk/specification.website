@@ -21,8 +21,8 @@ sources:
   - title: "Web Accessibility Tutorials — Tables"
     url: "https://www.w3.org/WAI/tutorials/tables/"
     publisher: "W3C WAI"
-  - title: "WP Accessibility"
-    url: "https://wpaccessibility.org/"
+  - title: "WP Accessibility — Tables in code"
+    url: "https://wpaccessibility.org/docs/topics/code/tables/"
     publisher: "WP Accessibility"
 ---
 

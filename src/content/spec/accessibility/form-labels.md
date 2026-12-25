@@ -18,8 +18,8 @@ sources:
   - title: "Accessibility Checker — Missing Form Label"
     url: "https://equalizedigital.com/accessibility-checker/empty-missing-form-label/"
     publisher: "Equalize Digital"
-  - title: "WP Accessibility — Web Forms"
-    url: "https://wpaccessibility.org/"
+  - title: "WP Accessibility — Input field and form label"
+    url: "https://wpaccessibility.org/docs/topics/forms/input-label/"
     publisher: "WP Accessibility"
 ---
 
