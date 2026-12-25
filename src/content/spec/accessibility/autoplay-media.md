@@ -8,6 +8,8 @@ order: 126
 appliesTo: [all]
 relatedSlugs: [reduced-motion, captions-and-transcripts, permissions-policy, lazy-loading]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["1.4.2", "2.2.2"]
 sources:
   - title: "WCAG 1.4.2 — Audio Control (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/audio-control.html"

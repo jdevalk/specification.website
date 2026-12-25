@@ -8,6 +8,9 @@ order: 125
 appliesTo: [all]
 relatedSlugs: [focus-indicators, semantic-html, color-contrast, forced-colors, autoplay-media]
 updated: "2026-07-28T00:00:00.000Z"
+wcag:
+  covers: ["2.3.3"]
+  partly: ["2.2.2", "2.3.1"]
 sources:
   - title: "WCAG 2.3.3 — Animation from Interactions (Level AAA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/animation-from-interactions.html"
