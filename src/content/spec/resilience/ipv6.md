@@ -6,7 +6,7 @@ summary: "Publish AAAA records for the web server and the authoritative name ser
 status: recommended
 order: 70
 appliesTo: [all]
-relatedSlugs: [monitoring-uptime, https-tls, dnssec, rpki]
+relatedSlugs: [monitoring-uptime, https-tls, dnssec, rpki, domain-and-dns-continuity]
 updated: "2026-10-15T00:00:00.000Z"
 sources:
   - title: "RFC 3596 — DNS Extensions to Support IP Version 6"
