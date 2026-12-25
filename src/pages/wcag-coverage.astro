@@ -51,6 +51,7 @@ const count = (level: WcagLevel, state: string) =>
 
 // Level AA conformance needs A and AA, so these are the gaps that matter most.
 const openGaps = all.filter((c) => c.level !== "AAA" && c.state === "gap");
+const partial = all.filter((c) => c.level !== "AAA" && c.state === "partly");
 ---
 
 <BaseLayout
@@ -143,6 +144,24 @@ const openGaps = all.filter((c) => c.level !== "AAA" && c.state === "gap");
           </a>
           .
         </p>
+      </section>
+    )}
+
+    {partial.length > 0 && (
+      <section class="mt-10">
+        <h2 class="text-xl font-bold tracking-tight text-ink-900">
+          Level A and AA criteria with partial guidance
+        </h2>
+        <ul class="wcag-gaps mt-3">
+          {partial.map((c) => (
+            <li>
+              <a href={`#${c.anchor}`}>
+                {c.num} {c.title}
+              </a>{" "}
+              ({c.level})
+            </li>
+          ))}
+        </ul>
       </section>
     )}
 

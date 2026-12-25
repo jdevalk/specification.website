@@ -8,9 +8,9 @@ order: 146
 appliesTo: [all]
 relatedSlugs:
   [touch-target-size, keyboard-navigation, native-interactive-elements, mobile-form-inputs]
-updated: "2026-07-10T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 wcag:
-  covers: ["2.5.7"]
+  covers: ["2.5.2", "2.5.4", "2.5.7"]
   partly: ["2.5.1"]
 sources:
   - title: "WCAG 2.5.7 — Dragging Movements (Level AA)"
@@ -21,6 +21,12 @@ sources:
     publisher: "W3C"
   - title: "WCAG 2.5.1 — Pointer Gestures (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-gestures.html"
+    publisher: "W3C"
+  - title: "WCAG 2.5.2 — Pointer Cancellation (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/pointer-cancellation.html"
+    publisher: "W3C"
+  - title: "WCAG 2.5.4 — Motion Actuation (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/motion-actuation.html"
     publisher: "W3C"
   - title: "MDN — Pointer events"
     url: "https://developer.mozilla.org/en-US/docs/Web/API/Pointer_events"
@@ -68,6 +74,29 @@ Make the alternative a real, focusable control — a `<button>` — rather than 
 
 Size the alternative controls properly. A "move up" chevron that is 12 px square trades a dragging barrier for a [target-size](/spec/accessibility/touch-target-size/) one.
 
+## Two related rules: letting go and moving the device
+
+Two Level A criteria cover the same kind of problem, input that not everyone can control precisely.
+
+### Act on release, not on press
+
+People with tremor or low vision often touch the wrong spot first. If nothing happens until they lift the finger, they can slide off the control and no harm is done. WCAG 2.5.2 Pointer Cancellation asks for that way out.
+
+In practice: **listen for `click`, not for `pointerdown`, `mousedown` or `touchstart`.** Native buttons and links already behave this way. Acting on the press to feel faster takes the escape away.
+
+For a drag, the press may pick the item up, but the action finishes on release. Let people cancel it: dropping the item outside a valid target puts it back, or an undo button follows the drop. A preview that shows only while the pointer is held is fine, because release reverses it. Acting on the press is allowed only where it is essential, such as a piano key or an on-screen keyboard.
+
+### Do not make shaking or tilting the only way
+
+If shaking, tilting or gesturing at the camera does something, WCAG 2.5.4 Motion Actuation asks for two things:
+
+- **An ordinary control for the same function**, such as an Undo button next to shake-to-undo.
+- **A way to switch the motion response off**, so that a tremor or a bumpy ride does not trigger it.
+
+A phone fixed to a wheelchair cannot be shaken at all. The exceptions cover motion that is essential, such as counting steps, and motion used through an accessibility-supported interface such as a user’s own assistive input device.
+
+This site has no drag, press or motion handlers, so there is nothing to ship here.
+
 ## Common mistakes
 
 - A custom slider that only responds to `pointerdown` + `pointermove`, ignoring a plain click on the track.
@@ -75,11 +104,15 @@ Size the alternative controls properly. A "move up" chevron that is 12 px square
 - A drag-and-drop upload zone with no file input behind it.
 - Assuming keyboard operability is enough — the criterion is specifically about single-pointer use.
 - Treating pinch-to-zoom as covered here; that is SC 2.5.1.
+- Closing a dialog or deleting an item on `pointerdown` or `touchstart`.
+- Shake or tilt features with no button and no off switch.
 - Adding "move up" / "move down" buttons that are hidden until hover, so touch users never see them.
 
 ## Verification
 
 - For every draggable control, complete the same task using only single clicks or taps — press and release in one spot, never moving while held. If you cannot, it fails.
 - Test with the pointer only. Put the keyboard aside; keyboard access does not discharge this criterion.
+- Press each control, slide off it, then let go. Nothing should happen.
+- Search the code for `devicemotion` and `deviceorientation` listeners. Each needs a visible control and an off switch.
 - Check each alternative control is at least 24×24 CSS px and visible without hover.
 - Confirm that anything you treat as exempt is genuinely essential (a drawing surface) or genuinely user-agent-supplied (a native scrollbar), and not simply convenient.

@@ -6,7 +6,7 @@ summary: "Tell mobile browsers to render the page at the device's actual width i
 status: required
 order: 40
 appliesTo: [all]
-relatedSlugs: [doctype, meta-charset, theme-color, dynamic-viewport-units, mobile-form-inputs]
+relatedSlugs: [doctype, meta-charset, theme-color, dynamic-viewport-units, mobile-form-inputs, reflow-and-text-resizing]
 updated: "2026-12-15T00:00:00.000Z"
 wcag:
   partly: ["1.4.4"]

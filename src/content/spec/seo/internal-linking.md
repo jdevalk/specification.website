@@ -7,7 +7,9 @@ status: recommended
 order: 90
 appliesTo: [all]
 relatedSlugs: [url-structure, breadcrumbs, heading-hierarchy, xml-sitemaps, robots-txt]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["2.4.5"]
 sources:
   - title: "Yoast — Internal linking for SEO"
     url: "https://yoast.com/internal-linking-for-seo-why-and-how/"
@@ -21,6 +23,9 @@ sources:
   - title: "MDN — Creating hyperlinks"
     url: "https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Structuring_content/Creating_links"
     publisher: "MDN"
+  - title: "Understanding Success Criterion 2.4.5: Multiple Ways"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/multiple-ways.html"
+    publisher: "W3C"
 ---
 
 ## What it is
@@ -59,6 +64,23 @@ Anchor text is the single most important variable.
 
 Avoid linking inside long lists of navigation that repeat on every page. Those count, but contextual links inside body content carry more weight per link.
 
+### Offer more than one way to a page
+
+A menu is one route, and it only works for people who think in the same categories as you do. WCAG 2.4.5 (Level AA) requires at least two ways to find a page within a site. W3C lists these, of which you need two or more:
+
+- links between related pages;
+- a site search;
+- a site map page, or a table of contents;
+- a list of links to all other pages, or a home page that links to every page.
+
+Different people need different routes. Someone who uses a screen magnifier or a screen reader may prefer search to scrolling through a large menu, while someone with a cognitive disability may prefer an overview on one page.
+
+The exception is a page that is the result of a process or a step in one, such as an order confirmation or the second page of a checkout.
+
+An [XML sitemap](/spec/seo/xml-sitemaps/) does not count. It is written for crawlers, and visitors never see it. A small site does not need a search function for this: if the home page links to every page and every page links back, W3C says that can be enough.
+
+This site offers four: the category menu, [a list of every topic](/spec/), [search](/search/) and the related topics on each page.
+
 ## Common mistakes
 
 - "Click here" or "read more" used as the only anchor text in the body.
@@ -70,6 +92,7 @@ Avoid linking inside long lists of navigation that repeat on every page. Those c
 
 ## Verification
 
+- Pick a page deep in the site and reach it in two different ways, without using the address bar.
 - Crawl the site and check the orphan-pages report. Anything in the sitemap but not reachable through links needs a contextual link added.
 - Use Search Console's Links report to see the top linked-to pages. The list should match your idea of what is important.
 - Check that anchor text varies and is descriptive — a crawler that exports a list of `(anchor, target)` pairs tells you a lot in one read.

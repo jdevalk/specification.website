@@ -8,7 +8,7 @@ order: 145
 appliesTo: [all]
 relatedSlugs:
   [keyboard-navigation, focus-indicators, empty-links-buttons, mobile-form-inputs, dragging-movements]
-updated: "2026-07-28T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 wcag:
   covers: ["2.5.5", "2.5.8"]
 sources:
@@ -47,7 +47,7 @@ Small targets are easy to miss. That penalises:
 - Older users, whose pointing precision declines with age.
 - Anyone tapping while walking, in a moving vehicle, or wearing gloves.
 
-Mis-taps are not just annoying. They can submit the wrong form, open the wrong link, or trigger destructive actions like "delete".
+Mis-taps are not just annoying. They can submit the wrong form, open the wrong link, or trigger destructive actions like "delete". Size reduces them; [acting on release rather than on press](/spec/accessibility/dragging-movements/#act-on-release-not-on-press) lets people back out of the ones that remain.
 
 ## How to implement
 

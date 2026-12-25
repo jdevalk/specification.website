@@ -16,8 +16,9 @@ relatedSlugs:
     invoker-commands,
     dragging-movements,
   ]
-updated: "2026-07-08T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 wcag:
+  covers: ["3.2.1", "3.2.2", "3.2.4"]
   partly: ["2.1.1", "4.1.2"]
 sources:
   - title: "WHATWG HTML — The details element"
@@ -32,6 +33,15 @@ sources:
   - title: "WAI-ARIA Authoring Practices"
     url: "https://www.w3.org/WAI/ARIA/apg/"
     publisher: "W3C WAI"
+  - title: "WCAG 3.2.1 — On Focus (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/on-focus.html"
+    publisher: "W3C"
+  - title: "WCAG 3.2.2 — On Input (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/on-input.html"
+    publisher: "W3C"
+  - title: "WCAG 3.2.4 — Consistent Identification (Level AA)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/consistent-identification.html"
+    publisher: "W3C"
 ---
 
 ## What it is
@@ -110,6 +120,29 @@ A shared `name` turns a stack of disclosures into an exclusive accordion — the
 <button type="button" onclick="reset()">Reset</button>
 ```
 
+## Predictable behaviour
+
+Using the right element is half of it. The control must also do what people expect, at the moment they expect it. Three WCAG criteria cover this:
+
+- **3.2.1 On Focus (Level A).** Moving focus to a control must not change the context by itself. A focus ring or a hint is fine, but there should be no new page or window, no submitted form, no focus jumping elsewhere.
+- **3.2.2 On Input (Level A).** Changing a value does not do that either, unless you said so beforehand. Ticking a box or choosing an option is a setting. Pressing a button or following a link is an action.
+- **3.2.4 Consistent Identification (Level AA).** A control that returns on several pages is recognisable as the same control. A magnifying glass that is called "Search" on one page and "Find" on the next is not.
+
+This does not mean that nothing may change until someone presses a button. Showing extra fields after a choice, or updating a list of results in place, is fine as long as the page stays recognisable and the focus stays put. [Announce the result](/spec/accessibility/status-messages/) so that screen-reader users know about it.
+
+The classic failure is a menu that navigates as soon as an option is chosen. In some browsers the value changes with every press of an arrow key, so a keyboard user lands on the second option's page and never gets to the third. Add a button:
+
+```html
+<form action="/set-language">
+  <label for="lang">Language</label>
+  <select id="lang" name="lang">
+    <option value="en">English</option>
+    <option value="nl">Nederlands</option>
+  </select>
+  <button>Change language</button>
+</form>
+```
+
 ## Common mistakes
 
 - **`<div onclick>` as a button.** No keyboard activation, no focus, no accessible name, no role.
@@ -117,12 +150,15 @@ A shared `name` turns a stack of disclosures into an exclusive accordion — the
 - **Rebuilding `<details>` in JavaScript "to control the animation".** Modern CSS — `interpolate-size`, `transition-behavior: allow-discrete`, `::details-content` — animates the native element.
 - **Scripting a single-open accordion.** Give sibling `<details>` the same `name` and the browser handles mutual exclusion for you, with correct disclosure semantics on every panel.
 - **Using `<dialog>` for transient, non-blocking UI.** Reserve `<dialog>` for modal flows that require a decision. For menus, popovers, and toasts, use the [Popover API](/spec/foundations/popover-api/).
+- **Submitting a form when its last field is filled in**, or when focus leaves it. People go back to check what they typed.
 - **Forgetting `type="button"` inside a `<form>`.** A bare `<button>` defaults to `type="submit"` and submits the form on click.
 
 ## Verification
 
+- Compare repeated actions across pages. Check their visible labels, accessible names and icons. Use the same naming pattern for the same function, even when the object changes, as in “Download invoice” and “Download receipt”.
 - Tab through the page. Every interactive thing must be reachable, in a sensible order, with a visible focus ring.
 - Open Chrome DevTools → Elements → Accessibility tree. Confirm `details`, `dialog`, and `button` are exposed with the correct roles and states.
 - Activate `<details>`, `<button>`, and `<dialog>` triggers using only the keyboard (ENTER, SPACE, ESC).
+- Tab to each menu and change its value with the arrow keys. Check that focus stays put and that any navigation triggered by a value change was explained before the control.
 - In VoiceOver, open the Web Item Rotor — disclosure widgets and dialogs appear with the right labels.
 - Search the codebase for `role="button"` and `onclick` on non-button elements. Each hit is a candidate for replacement.

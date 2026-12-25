@@ -7,11 +7,14 @@ status: required
 order: 30
 appliesTo: [all]
 relatedSlugs: [form-errors, aria-usage, mobile-form-inputs, accessible-authentication, redundant-entry]
-updated: "2026-05-29T10:57:27.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 wcag:
-  covers: ["1.3.1", "3.3.2"]
+  covers: ["1.3.1", "1.3.3", "3.3.2"]
   partly: ["4.1.2"]
 sources:
+  - title: "WCAG 1.3.3 — Sensory Characteristics (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/sensory-characteristics.html"
+    publisher: "W3C"
   - title: "WCAG 3.3.2 — Labels or Instructions (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
     publisher: "W3C"
@@ -65,6 +68,15 @@ A few hard rules:
 - **Required fields** should say so in the label (or in instructions), not only with an asterisk and colour.
 - **Hidden labels** (`.visually-hidden`) are acceptable; `display: none` strips them from the accessibility tree.
 
+### Name the control in the instructions
+
+“Press the round green button on the right” fails when the buttons stack on a phone, when someone cannot see the colours, or when a screen reader announces only “Continue”. Write “Select **Continue**”. If the position helps, add it after the name.
+
+WCAG 1.3.3 (Level A) applies to instructions anywhere on the page. A shape, colour, size, position, orientation or sound can help someone find a control or understand what to do. Give them another way to identify it too.
+
+- For a chart, write “Choose the **Revenue** series” and label the series in the legend. “Choose the dashed line” leaves the reader guessing.
+- For a recording tool, display “Ready to record” and announce it as a [status message](/spec/accessibility/status-messages/). A beep alone leaves people who cannot hear it waiting.
+
 ## Common mistakes
 
 - `<input placeholder="Email">` with no `<label>`.
@@ -75,6 +87,8 @@ A few hard rules:
 
 ## Verification
 
+- Read the instructions without the words that describe appearance, position or sound. Can you still identify each control by its label and tell when to act?
+- Mute the audio and try the same task on a narrow screen where the controls have moved.
 - Tab through the form with a screen reader. Each control must announce a meaningful name.
 - Inspect each input in the browser's accessibility panel — the "Name" must be set.
 - Run an automated checker; "Missing Form Label" is a standard rule.
