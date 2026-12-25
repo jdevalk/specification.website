@@ -8,6 +8,8 @@ order: 70
 appliesTo: [all]
 relatedSlugs: [aria-usage, skip-links, keyboard-navigation]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["1.3.1", "1.3.2"]
 sources:
   - title: "WCAG 1.3.1 — Info and Relationships (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"

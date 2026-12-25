@@ -34,13 +34,20 @@ export async function getStaticPaths() {
 const { entry } = Astro.props;
 const { Content } = await render(entry);
 
-const all = await getCollection("spec", ({ data }) => !data.draft);
+const all = await getCollection("spec");
 const related = entry.data.relatedSlugs
   .map((rs: string) => {
     const found = all.find(
       (e) => (e.data.slug ?? e.id.split("/").pop()) === rs,
     );
-    if (!found) return null;
+    // Fail the build rather than drop the link: a typo, or a "category/slug"
+    // where a bare slug belongs, would otherwise go unnoticed.
+    if (!found) {
+      throw new Error(
+        `${entry.id}: relatedSlugs has "${rs}", which matches no spec page. Use the bare slug, without a category.`,
+      );
+    }
+    if (found.data.draft) return null;
     return {
       title: found.data.title,
       href: `/spec/${found.data.category}/${found.data.slug ?? found.id.split("/").pop()}/`,

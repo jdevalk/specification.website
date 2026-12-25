@@ -2,7 +2,8 @@
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Breadcrumbs from "~/components/Breadcrumbs.astro";
 import StatusBadge from "~/components/StatusBadge.astro";
-import { categories } from "~/lib/site";
+import { categories, statusLabel } from "~/lib/site";
+import { pinned } from "~/lib/integrity";
 import { getCollection } from "astro:content";
 
 const all = await getCollection("spec", ({ data }) => !data.draft);
@@ -50,7 +51,49 @@ for (const k of Object.keys(grouped)) {
         <a href={`#${c.slug}`}>{c.title}</a>
       ))}
     </nav>
-    <div class="mt-8 space-y-10">
+    {/* Works only with script, so CSS shows it only once /checklist.js marks it
+        data-ready. Without script the page is the plain tickable list. The
+        status line is printed: it says when a print-out is a filtered view. */}
+    <div class="checklist-tools" id="checklist-tools">
+      <div class="checklist-tools__controls">
+        <label class="checklist-tools__field">
+          Status
+          <select id="checklist-status" autocomplete="off">
+            <option value="">All</option>
+            {Object.entries(statusLabel).map(([value, label]) => (
+              <option value={value}>{label}</option>
+            ))}
+          </select>
+        </label>
+        <label class="checklist-tools__field">
+          <input type="checkbox" id="checklist-open-only" autocomplete="off" />
+          Only open items
+        </label>
+        <button type="button" id="checklist-copy">
+          Copy open items as Markdown
+        </button>
+        <button type="button" id="checklist-clear">
+          Clear all ticks
+        </button>
+      </div>
+      <p id="checklist-progress" role="status"></p>
+      <p
+        id="checklist-message"
+        class="checklist-tools__message"
+        role="status"
+      ></p>
+      <p class="checklist-tools__note" id="checklist-note" role="status">
+        Ticks are saved in this browser only and never sent to us.{" "}
+        <a href="/privacy/#checklist-ticks">Privacy</a>
+      </p>
+      <div id="checklist-fallback" hidden>
+        <label for="checklist-markdown">
+          Your browser did not allow copying. Copy the text from here:
+        </label>
+        <textarea id="checklist-markdown" rows="8" readonly></textarea>
+      </div>
+    </div>
+    <div class="mt-8 space-y-10" id="checklist-items">
       {categories.map((c) => {
         const items = grouped[c.slug] ?? [];
         if (!items.length) return null;
@@ -60,7 +103,11 @@ for (const k of Object.keys(grouped)) {
             <p class="text-sm text-ink-600">{c.summary}</p>
             <ul class="mt-3 divide-y divide-ink-100 rounded-lg border border-ink-200 bg-ink-50">
               {items.map((entry) => (
-                <li class="flex items-start gap-3 px-4 py-3">
+                <li
+                  class="flex items-start gap-3 px-4 py-3"
+                  data-slug={entry.data.slug ?? entry.id.split("/").pop()}
+                  data-status={entry.data.status}
+                >
                   <input
                     type="checkbox"
                     class="mt-1.5 h-4 w-4 rounded border-ink-300 text-accent-700 focus:ring-accent-500"
@@ -88,4 +135,10 @@ for (const k of Object.keys(grouped)) {
       })}
     </div>
   </div>
+  <script
+    is:inline
+    defer
+    {...pinned("/checklist.js")}
+    crossorigin="anonymous"
+  ></script>
 </BaseLayout>
