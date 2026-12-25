@@ -6,7 +6,7 @@ summary: "Links from one page on a site to another. The strongest signal you con
 status: recommended
 order: 90
 appliesTo: [all]
-relatedSlugs: [url-structure, breadcrumbs, heading-hierarchy, xml-sitemaps, robots-txt]
+relatedSlugs: [url-structure, breadcrumbs, heading-hierarchy, xml-sitemaps, robots-txt, qualify-outbound-links]
 updated: "2026-07-09T00:00:00.000Z"
 sources:
   - title: "Yoast — Internal linking for SEO"

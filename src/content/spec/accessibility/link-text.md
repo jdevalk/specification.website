@@ -6,7 +6,7 @@ summary: "Every link's text must describe where it goes. 'Click here' and 'read 
 status: required
 order: 90
 appliesTo: [all]
-relatedSlugs: [empty-links-buttons, semantic-html]
+relatedSlugs: [empty-links-buttons, semantic-html, qualify-outbound-links]
 updated: "2026-05-29T10:57:27.000Z"
 sources:
   - title: "WCAG 2.4.4 — Link Purpose (In Context) (Level A)"
