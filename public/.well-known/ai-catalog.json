@@ -13,7 +13,7 @@
       "description": "Read-only MCP server exposing every spec page as queryable tools — search, list_topics, get_topic, get_checklist, get_categories — plus an audit_url prompt.",
       "mediaType": "application/mcp-server-card+json",
       "type": "application/mcp-server-card+json",
-      "url": "https://specification.website/.well-known/mcp/server-card.json",
+      "url": "https://mcp.specification.website/mcp/server-card",
       "representativeQueries": [
         "does this site publish a security.txt",
         "what are the agent readiness checks in the website specification",

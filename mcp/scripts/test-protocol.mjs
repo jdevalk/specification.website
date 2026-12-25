@@ -22,6 +22,7 @@
 // needs a row added with it.
 
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { MODERN_PROTOCOL_VERSIONS, LEGACY_ONLY_METHODS } from '../src/index.ts';
 
 const { default: worker } = await import('../src/index.ts');
@@ -572,6 +573,35 @@ for (const modern of [false, true]) {
     },
   ]);
   check('nor does a batch carrying the modern _meta key', [status, Object.keys(json[0].result)], [200, []]);
+}
+
+console.log('\nserver card');
+{
+  const get = (path, init) => worker.fetch(new Request(`https://mcp.test${path}`, init), {});
+  const response = await get('/mcp/server-card');
+  const card = await response.json();
+  check('served at the reserved location', response.status, 200);
+  check('media type', response.headers.get('content-type'), 'application/mcp-server-card+json');
+  check('readable cross-origin', response.headers.get('access-control-allow-origin'), '*');
+  check('name is namespace/name', /^[a-zA-Z0-9.-]+\/[a-zA-Z0-9._-]+$/.test(card.name), true);
+  check('description fits the schema', card.description.length <= 100, true);
+
+  const { json } = await callModern('server/discover', {});
+  check(
+    'versions agree with the running server',
+    card.remotes[0].supportedProtocolVersions.slice(0, MODERN_PROTOCOL_VERSIONS.length),
+    json.result.supportedVersions,
+  );
+
+  const file = new URL('../../public/.well-known/mcp/server-card.json', import.meta.url);
+  check('the copy on the main site is identical', JSON.parse(await readFile(file, 'utf8')), card);
+  const older = await get('/.well-known/mcp/server-card.json');
+  check('so is the older path', [older.status, await older.json()], [200, card]);
+
+  const etag = response.headers.get('etag');
+  const again = await get('/mcp/server-card', { headers: { 'If-None-Match': `W/${etag}` } });
+  check('a matching ETag gets 304', again.status, 304);
+  check('POST is refused', (await get('/mcp/server-card', { method: 'POST' })).status, 405);
 }
 
 console.log('\nusage logging');
