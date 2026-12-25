@@ -6,8 +6,8 @@ summary: "A plain-text file at the site root that tells crawlers which paths the
 status: recommended
 order: 10
 appliesTo: [all]
-relatedSlugs: [xml-sitemaps, robots-for-ai-crawlers, redirects, meta-robots]
-updated: "2026-12-23T00:00:00.000Z"
+relatedSlugs: [xml-sitemaps, robots-for-ai-crawlers, redirects, meta-robots, faceted-navigation]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 9309 — Robots Exclusion Protocol"
     url: "https://www.rfc-editor.org/rfc/rfc9309.html"
@@ -63,7 +63,7 @@ Rules to follow:
 
 - One host per file. `robots.txt` only applies to the host it is served from, including the scheme and port.
 - Paths are case-sensitive and treated as URL prefixes. `/Admin` and `/admin` are different.
-- Wildcards (`*`) and end-of-URL anchors (`$`) are supported by Google, Bing, and most other major crawlers, but they are not in RFC 9309. Use them carefully.
+- Wildcards (`*`) and end-of-URL anchors (`$`) are part of RFC 9309, which requires crawlers to support both. Older or simpler bots may not. They match text, not parameter names, so test a pattern before you publish it.
 - `Crawl-delay` is non-standard. Google ignores it; Bing and Yandex honour it. Prefer per-crawler rate settings in their dashboards.
 - Keep the file under 500 KiB. Google truncates above that.
 
