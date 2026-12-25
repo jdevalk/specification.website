@@ -13,7 +13,12 @@ import {
  * these pages list or summarise the collection, so they "change" whenever
  * the collection does.
  */
-const COLLECTION_DERIVED = ["/", "/spec/", "/checklist/"] as const;
+const COLLECTION_DERIVED = [
+  "/",
+  "/spec/",
+  "/checklist/",
+  "/wcag-coverage/",
+] as const;
 
 /**
  * Standalone marketing pages, mapped to their source files so we can use

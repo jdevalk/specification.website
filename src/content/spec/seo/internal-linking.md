@@ -8,6 +8,8 @@ order: 90
 appliesTo: [all]
 relatedSlugs: [url-structure, breadcrumbs, heading-hierarchy, xml-sitemaps, robots-txt]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["2.4.5"]
 sources:
   - title: "Yoast — Internal linking for SEO"
     url: "https://yoast.com/internal-linking-for-seo-why-and-how/"
