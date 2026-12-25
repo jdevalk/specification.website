@@ -7,7 +7,7 @@ status: required
 order: 50
 appliesTo: [all]
 relatedSlugs: [compression, core-web-vitals, vary, no-vary-search, conditional-requests, compression-dictionary-transport]
-updated: "2026-08-01T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 9111 — HTTP Caching"
     url: "https://www.rfc-editor.org/rfc/rfc9111"
@@ -103,4 +103,4 @@ Note that `stale-if-error` is overridden by `must-revalidate` (RFC 9111 forbids 
 - `curl -I https://example.com/app.4f3a2b.js` — confirm `Cache-Control` is set.
 - `curl -I https://example.com/sitemap-index.xml` — confirm the responses you rely on carry `stale-if-error`.
 - DevTools → Network → Size column shows "(memory cache)" or "(disk cache)" for cached resources.
-- Webhint and Lighthouse flag inefficient cache policy.
+- Lighthouse's "Use efficient cache lifetimes" insight flags static assets that are cached for less than 30 days.

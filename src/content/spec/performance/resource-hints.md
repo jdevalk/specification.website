@@ -7,7 +7,7 @@ status: recommended
 order: 100
 appliesTo: [all]
 relatedSlugs: [preload-prefetch-preconnect, early-hints, font-loading, critical-css]
-updated: "2026-07-23T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "WHATWG HTML — Link types"
     url: "https://html.spec.whatwg.org/multipage/links.html#linkTypes"
@@ -94,4 +94,4 @@ See [preload-prefetch-preconnect](/spec/performance/preload-prefetch-preconnect/
 
 - DevTools → Network → check the start time and priority of hinted resources. Hints should pull them left.
 - Chrome console logs unused preloads after a few seconds.
-- Lighthouse "Preload key requests" and "Preconnect to required origins" cover the common cases.
+- Lighthouse's "Network dependency tree" insight covers preconnects. Its "Preload key requests" audit was removed in version 13 (October 2025), so find missing preloads in the network waterfall.
