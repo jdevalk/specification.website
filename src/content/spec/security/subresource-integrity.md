@@ -6,7 +6,7 @@ summary: "SRI adds a cryptographic hash to every third-party script and styleshe
 status: recommended
 order: 90
 appliesTo: [all]
-relatedSlugs: [content-security-policy, https-tls, x-content-type-options, trusted-types, reporting-endpoints, digest-fields]
+relatedSlugs: [content-security-policy, https-tls, x-content-type-options, trusted-types, reporting-endpoints, digest-fields, cors]
 updated: "2026-12-16T00:00:00.000Z"
 sources:
   - title: "Subresource Integrity (W3C Working Draft)"
