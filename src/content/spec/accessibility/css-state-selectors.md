@@ -8,6 +8,8 @@ order: 160
 appliesTo: [all]
 relatedSlugs: [form-errors, form-labels, focus-indicators, semantic-html, status-messages]
 updated: "2026-07-28T00:00:00.000Z"
+wcag:
+  partly: ["1.4.1"]
 sources:
   - title: "W3C Selectors Level 4 — Relational selector `:has()`"
     url: "https://www.w3.org/TR/selectors-4/#relational"

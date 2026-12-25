@@ -43,6 +43,11 @@ all.sort(
       <p class="mt-2 max-w-3xl text-ink-600">{cat.summary}</p>
       <p class="mt-2 text-sm text-ink-500">
         {all.length} topic{all.length === 1 ? "" : "s"} in this category.
+        {category === "accessibility" && (
+          <a class="underline hover:text-accent-700" href="/wcag-coverage/">
+            See which WCAG 2.2 criteria they cover.
+          </a>
+        )}
       </p>
     </header>
 

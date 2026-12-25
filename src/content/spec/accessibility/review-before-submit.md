@@ -8,6 +8,8 @@ order: 114
 appliesTo: [all]
 relatedSlugs: [form-errors, redundant-entry, status-messages, dialog-element]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["3.3.4"]
 sources:
   - title: "WCAG 3.3.4 — Error Prevention (Legal, Financial, Data) (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/error-prevention-legal-financial-data.html"

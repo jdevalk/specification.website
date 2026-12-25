@@ -8,6 +8,8 @@ order: 116
 appliesTo: [all]
 relatedSlugs: [form-labels, form-errors, mobile-form-inputs, accessible-authentication, consistent-help, autofill, review-before-submit]
 updated: "2026-06-18T00:00:00.000Z"
+wcag:
+  covers: ["3.3.7"]
 sources:
   - title: "WCAG 3.3.7 — Redundant Entry (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/redundant-entry.html"

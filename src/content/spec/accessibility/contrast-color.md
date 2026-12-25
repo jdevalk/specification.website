@@ -8,6 +8,8 @@ order: 12
 appliesTo: [all]
 relatedSlugs: [color-contrast, color-scheme, forced-colors]
 updated: "2026-07-04T00:00:00.000Z"
+wcag:
+  partly: ["1.4.3"]
 sources:
   - title: "CSS Color Module Level 5 — contrast-color()"
     url: "https://drafts.csswg.org/css-color-5/#contrast-color"
