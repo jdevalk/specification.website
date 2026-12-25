@@ -7,7 +7,7 @@ status: recommended
 order: 120
 appliesTo: [all]
 relatedSlugs: [feed-discovery, websub, canonical-url, machine-readable-formats, llms-txt]
-updated: "2026-05-29T15:19:28.000Z"
+updated: "2026-12-24T00:00:00.000Z"
 sources:
   - title: "RSS 2.0 Specification"
     url: "https://www.rssboard.org/rss-specification"
@@ -62,7 +62,7 @@ Declare the Atom and Syndication namespaces on the `<rss>` root, then ship a sel
 
     <atom:link href="https://example.com/feed.xml"
                rel="self" type="application/rss+xml" />
-    <lastBuildDate>Mon, 27 May 2026 09:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Wed, 27 May 2026 09:00:00 GMT</lastBuildDate>
     <sy:updatePeriod>daily</sy:updatePeriod>
     <sy:updateFrequency>1</sy:updateFrequency>
 
@@ -70,7 +70,7 @@ Declare the Atom and Syndication namespaces on the `<rss>` root, then ship a sel
       <title>Shipping the new search</title>
       <link>https://example.com/blog/new-search/</link>
       <guid isPermaLink="true">https://example.com/blog/new-search/</guid>
-      <pubDate>Mon, 27 May 2026 09:00:00 GMT</pubDate>
+      <pubDate>Wed, 27 May 2026 09:00:00 GMT</pubDate>
       <description>Why we rebuilt search on Pagefind.</description>
     </item>
   </channel>
@@ -82,7 +82,7 @@ Key points:
 - **`atom:link rel="self"`** must point at the canonical URL of the feed itself. Both feed validators flag its absence as a warning.
 - **`<guid isPermaLink="true">`** is the simplest correct form when the URL never changes. If the URL is unstable, use `isPermaLink="false"` with a tag URI: `<guid isPermaLink="false">tag:example.com,2026:post/123</guid>`. Once chosen, **the GUID for an item must never change** — that is the identifier readers key off.
 - **`sy:updatePeriod`** accepts `hourly`, `daily`, `weekly`, `monthly`, `yearly`. `sy:updateFrequency` is a positive integer (count per period). A site updating twice a day declares `<sy:updatePeriod>daily</sy:updatePeriod><sy:updateFrequency>2</sy:updateFrequency>`.
-- **Dates** use RFC 822 format (`Mon, 27 May 2026 09:00:00 GMT`). Atom uses RFC 3339.
+- **Dates** use RFC 822 format (`Wed, 27 May 2026 09:00:00 GMT`). Atom uses RFC 3339.
 - **For archive feeds**, add RFC 5005 paging:
 
 ```xml

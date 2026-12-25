@@ -9,6 +9,8 @@ appliesTo: [all]
 relatedSlugs:
   [keyboard-navigation, focus-indicators, empty-links-buttons, mobile-form-inputs, dragging-movements]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["2.5.5", "2.5.8"]
 sources:
   - title: "WCAG 2.5.8 — Target Size (Minimum) Level AA"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html"
