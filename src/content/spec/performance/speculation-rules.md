@@ -6,7 +6,7 @@ summary: "Tell the browser which links to prefetch or prerender before the user 
 status: recommended
 order: 95
 appliesTo: [all]
-relatedSlugs: [core-web-vitals, preload-prefetch-preconnect, view-transitions, http3, resource-hints, no-vary-search]
+relatedSlugs: [core-web-vitals, preload-prefetch-preconnect, view-transitions, http3, resource-hints, no-vary-search, safe-methods-and-csrf]
 updated: "2026-06-10T00:00:00.000Z"
 sources:
   - title: "MDN — Speculation Rules API"

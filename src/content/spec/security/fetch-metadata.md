@@ -13,8 +13,9 @@ relatedSlugs:
     cross-origin-isolation,
     x-content-type-options,
     content-security-policy,
+    safe-methods-and-csrf,
   ]
-updated: "2026-09-10T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Fetch Metadata Request Headers"
     url: "https://www.w3.org/TR/fetch-metadata/"
@@ -59,7 +60,7 @@ Cross-site attacks work by getting the visitor's own browser to make a request t
 
 Fetch Metadata makes them distinguishable. A password change submitted by your own form arrives as `Sec-Fetch-Site: same-origin`; the same request smuggled in from `evil.example` arrives as `cross-site`. One line of server-side logic separates them, and it separates them for every endpoint at once — including the endpoint someone adds next month and forgets to protect.
 
-Applying a resource isolation policy in middleware gives new routes a common baseline. It does not establish that a route is safe: authentication, authorisation, safe HTTP methods and [CSRF protection](/spec/security/cookie-attributes/) still need review.
+Applying a resource isolation policy in middleware gives new routes a common baseline. It does not establish that a route is safe: authentication, authorisation, safe HTTP methods and [CSRF protection](/spec/security/safe-methods-and-csrf/) still need review.
 
 Support is effectively universal for the three headers that matter — Chrome and Edge since 2020, Firefox since 90, Safari since 16.4 — which is why OWASP now names Fetch Metadata as a primary CSRF defence rather than an experimental extra.
 
