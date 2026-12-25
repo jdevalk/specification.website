@@ -6,8 +6,8 @@ summary: "Every script loaded from another domain can read cookies, see the URL,
 status: recommended
 order: 40
 appliesTo: [all]
-relatedSlugs: [cookie-consent, analytics-privacy, storage-access-api, content-security-policy, subresource-integrity]
-updated: "2026-07-09T00:00:00.000Z"
+relatedSlugs: [cookie-consent, analytics-privacy, storage-access-api, content-security-policy, subresource-integrity, lazy-loading]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "MDN — Content Security Policy (CSP)"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP"
@@ -39,7 +39,7 @@ Treat every third party as a liability you are choosing to take on.
 - **Audit what you have.** Use the network panel, or a tool like Request Map, to list every domain your pages contact. Most sites are surprised.
 - **Justify each one.** What does it do, who owns it, what data does it receive, and what is the business case for keeping it? Anything that fails this should be removed.
 - **Self-host where you can.** Fonts, JavaScript libraries, and icon sets rarely need to come from a CDN. Self-hosting eliminates a third-party contact entirely and is often faster.
-- **Defer or gate the rest.** Anything that is not essential to first render should load after user interaction, or only after consent for non-essential storage.
+- **Defer or gate the rest.** Anything that is not essential to first render should load after user interaction, or only after consent for non-essential storage. A [click-to-load facade](/spec/performance/lazy-loading/) does this for embedded video, maps and chat.
 - **Use a Content Security Policy.** A `script-src` allowlist prevents a compromised page from loading scripts you did not approve. See `security/content-security-policy`.
 - **Use Subresource Integrity** for any script you must load from a third party where the URL is stable. An SRI hash ensures the file has not changed since you audited it. See `security/subresource-integrity`.
 - **Set a Referrer-Policy** of `strict-origin-when-cross-origin` or stricter. It trims the URL carried in the `Referer` header the browser sends when it fetches a third-party resource, so a pixel or image endpoint sees your origin rather than the full path and query string.
