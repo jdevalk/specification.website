@@ -70,6 +70,12 @@ const jsonldUrl = new URL(
   `/spec/${category}/${slug}.jsonld`,
   site.url,
 ).toString();
+// GitHub fills issue-form fields from query parameters named after the field id;
+// `page` is an input in .github/ISSUE_TEMPLATE/spec-fix.yml.
+const reportUrl = `${site.repo}/issues/new?${new URLSearchParams({
+  template: "spec-fix.yml",
+  page: canonical,
+})}`;
 const ogImage = `/og/spec/${category}/${slug}.png`;
 
 const articleJsonLd = {
@@ -232,13 +238,26 @@ const breadcrumbJsonLd = {
               type=text/markdown) and via Accept: text/markdown content negotiation,
               so it does not need a human-facing callout here. */}
           <p class="font-semibold text-ink-800">Spot a problem?</p>
-          <a
-            class="mt-1 inline-block text-accent-700 underline"
-            href={`${site.repo}/edit/main/src/content/spec/${category}/${slug}.md`}
-            rel="external"
-          >
-            Edit this page on GitHub →
-          </a>
+          <ul class="mt-1 space-y-2">
+            <li>
+              <a
+                class="inline-block text-accent-700 underline"
+                href={reportUrl}
+                rel="external"
+              >
+                Report it on GitHub →
+              </a>
+            </li>
+            <li>
+              <a
+                class="inline-block text-accent-700 underline"
+                href={`${site.repo}/edit/main/src/content/spec/${category}/${slug}.md`}
+                rel="external"
+              >
+                Edit this page on GitHub →
+              </a>
+            </li>
+          </ul>
         </div>
       </aside>
     </div>
