@@ -6,7 +6,7 @@ summary: "Dates, numbers, currency, and units should be formatted in the user's 
 status: recommended
 order: 40
 appliesTo: [all]
-relatedSlugs: [hreflang, lang-attribute, rtl-support, plural-rules]
+relatedSlugs: [hreflang, lang-attribute, rtl-support, plural-rules, names-and-addresses]
 updated: "2026-11-19T00:00:00.000Z"
 sources:
   - title: "ECMA-402 — ECMAScript Internationalization API Specification"

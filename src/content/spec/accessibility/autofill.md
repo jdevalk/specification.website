@@ -6,7 +6,7 @@ summary: "Give every form field the correct WHATWG autocomplete token, in granul
 status: recommended
 order: 118
 appliesTo: [all]
-relatedSlugs: [mobile-form-inputs, form-labels, redundant-entry, accessible-authentication]
+relatedSlugs: [mobile-form-inputs, form-labels, redundant-entry, accessible-authentication, names-and-addresses]
 updated: "2026-11-11T00:00:00.000Z"
 sources:
   - title: "HTML Standard — Autofill"
