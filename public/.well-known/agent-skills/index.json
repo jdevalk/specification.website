@@ -6,7 +6,7 @@
       "type": "skill-md",
       "description": "Query and apply The Website Specification — a platform-agnostic specification of what a good website does. Use when the user asks what their site should have, whether something is required, how to audit a URL, what's missing for agent readiness, or anything else where you'd otherwise be guessing at web best practice. Backs answers with primary sources and ships an MCP server with search, list, fetch, checklist, and audit tools.",
       "url": "/.well-known/agent-skills/specification-website/SKILL.md",
-      "digest": "sha256:7dcee4e1ae852ab08bca17938327278449cfe59d61a2d6675d78ba613d05276d"
+      "digest": "sha256:cd01eca7a3b2e841c0feac585fb1936d75ac1dd46f65cc9ccc536a064917c8ce"
     }
   ]
 }

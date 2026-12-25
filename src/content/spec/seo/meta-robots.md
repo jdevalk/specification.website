@@ -6,8 +6,8 @@ summary: "Every page must have an explicit, correct indexing policy — either i
 status: required
 order: 75
 appliesTo: [all]
-relatedSlugs: [robots-txt, canonical-url, redirects, soft-404, xml-sitemaps, server-side-rendering]
-updated: "2026-05-29T09:55:11.000Z"
+relatedSlugs: [robots-txt, canonical-url, redirects, soft-404, xml-sitemaps, server-side-rendering, faceted-navigation]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "HTML Living Standard — Other metadata names"
     url: "https://html.spec.whatwg.org/multipage/semantics.html#other-metadata-names"
@@ -45,7 +45,7 @@ The HTTP header form is the only way to control indexing for non-HTML resources 
 Every URL a search engine fetches has a policy, whether you set one or not. The default is `index, follow` — every fetched page becomes a candidate for the index, and every link is a discovery hop. That is right for your homepage and your articles; it is wrong for:
 
 - **Staging and preview environments.** Forgetting `noindex` on a `staging.example.com` is a top-five SEO mistake. Once Google indexes a staging URL, it competes with production.
-- **Internal search results, filtered listings, faceted-search permutations.** Infinite combinations of low-value pages dilute the site's crawl budget.
+- **Internal search results and filtered listings that crawlers can reach.** `noindex` keeps them out of results, but not out of the crawl. For [faceted navigation](/spec/seo/faceted-navigation/), a robots.txt rule is usually the better control.
 - **Thin, duplicate, or transactional pages.** Thank-you pages, cart pages, password-reset pages, account screens.
 - **Pages waiting for content.** Empty category pages, "coming soon" pages.
 - **Sensitive resources.** Print-only versions, internal exports, machine-readable feeds you don't want surfacing as snippets.
@@ -60,7 +60,7 @@ Public pages are required to be indexable; non-public pages are required to be n
 <meta name="robots" content="noindex, follow">
 ```
 
-`follow` keeps link equity flowing to the destinations even when the host page is not indexed. Pair it with `noindex` for staging, internal search, faceted listings.
+`follow` keeps link equity flowing to the destinations even when the host page is not indexed. Pair it with `noindex` for staging and internal search.
 
 **Use directives precisely.** The most useful ones, with the values search engines respect:
 
