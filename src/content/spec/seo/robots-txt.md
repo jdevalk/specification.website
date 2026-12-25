@@ -6,7 +6,7 @@ summary: "A plain-text file at the site root that tells crawlers which paths the
 status: recommended
 order: 10
 appliesTo: [all]
-relatedSlugs: [xml-sitemaps, robots-for-ai-crawlers, redirects, meta-robots]
+relatedSlugs: [xml-sitemaps, robots-for-ai-crawlers, redirects, meta-robots, exposed-files]
 updated: "2026-07-09T00:00:00.000Z"
 sources:
   - title: "RFC 9309 — Robots Exclusion Protocol"
