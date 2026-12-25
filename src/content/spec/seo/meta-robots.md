@@ -7,7 +7,7 @@ status: required
 order: 75
 appliesTo: [all]
 relatedSlugs: [robots-txt, canonical-url, redirects, soft-404, xml-sitemaps, server-side-rendering]
-updated: "2026-05-29T09:55:11.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "HTML Living Standard — Other metadata names"
     url: "https://html.spec.whatwg.org/multipage/semantics.html#other-metadata-names"
@@ -68,7 +68,7 @@ Public pages are required to be indexable; non-public pages are required to be n
 |---|---|
 | `index` / `noindex` | Allow / disallow indexing of this page |
 | `follow` / `nofollow` | Allow / disallow following links on this page |
-| `noarchive` | Don't show a cached copy in results |
+| `noarchive` | Google ignores it, because cached links no longer exist. Bing also reads it as an AI preference, [until 1 March 2027](/spec/agent-readiness/robots-for-ai-crawlers/#microsofts-page-level-preferences) |
 | `nosnippet` | Don't show a text snippet in results |
 | `max-snippet:[n]` | Cap the snippet at *n* characters; `-1` means no limit |
 | `max-image-preview:[none\|standard\|large]` | Control image-preview size |

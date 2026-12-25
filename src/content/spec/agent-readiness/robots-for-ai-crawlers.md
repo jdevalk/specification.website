@@ -7,7 +7,7 @@ status: recommended
 order: 40
 appliesTo: [all]
 relatedSlugs: [robots-txt, meta-robots, content-signals, tdmrep, agent-readiness-overview, llms-txt, web-bot-auth]
-updated: "2026-11-04T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "OpenAI — Overview of OpenAI Crawlers"
     url: "https://developers.openai.com/api/docs/bots"
@@ -123,6 +123,30 @@ Nothing has been announced as live yet. [Microsoft](https://blogs.bing.com/searc
 Keep your per-vendor rules, because the shared group sits alongside them and does not replace them. A vendor's own token can take precedence: [Google](https://developers.google.com/search/blog/2026/10/ai-training-control) applies the shared opt-out only where `Google-Extended` is not explicitly specified.
 
 This site does not publish the group: it has no training opt-out to express, and it already allows these crawlers by name.
+
+### Microsoft's page-level preferences
+
+Microsoft adds two preferences for single pages, which it will honour from 1 February 2027. One is about **training** a model. The other is about **grounding**, which means using your page as input for an answer in Copilot or Bing.
+
+| Preference | Values | Where |
+|---|---|---|
+| `ai-training` | `allow`, `disallow` | Meta tag or header. Overrides the shared `robots.txt` group for that page |
+| `ai-grounding` | `allow`, `disallowextended`, `disallow` | Meta tag or header only. There is no `robots.txt` form |
+
+```http
+X-Robots-Tag: Bingbot: ai-training:disallow
+X-Robots-Tag: Bingbot: ai-grounding:disallowextended
+```
+
+The meta tag form is `<meta name="Bingbot" content="ai-grounding:disallow">`. Both default to `allow`. `disallowextended` lets Microsoft's own products use the page, but not the grounding services it provides to other companies. Neither preference affects whether you appear in ordinary Bing results. Microsoft explains both in its [FAQ](https://www.bing.com/webmasters/help/new-ai-preferences-2t1cc16d).
+
+**If you rely on `noarchive` or `nocache` to keep Bing's AI away from your content, that stops working.** Microsoft will no longer read either as a training or grounding preference after 1 March 2027, and your old restriction does not carry over. Before that date:
+
+- Publish the new training preference, on the pages or in `robots.txt`.
+- Publish the new grounding preference on the pages.
+- Record a temporary grounding preference in Bing Webmaster Tools, which covers pages Bing has not visited again yet. It is open only to sites that used either rule on 15 December 2026, and it ends on 30 September 2027 at the latest.
+
+These settings are Microsoft's own. This site does not use them, because it has nothing to restrict.
 
 ## Common mistakes
 
