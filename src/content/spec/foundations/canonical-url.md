@@ -6,8 +6,8 @@ summary: "Declare the preferred URL for a page so search engines and crawlers co
 status: recommended
 order: 70
 appliesTo: [all]
-relatedSlugs: [title, meta-description, open-graph, no-vary-search]
-updated: "2026-11-11T00:00:00.000Z"
+relatedSlugs: [title, meta-description, open-graph, no-vary-search, pagination]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 6596 — The Canonical Link Relation"
     url: "https://www.rfc-editor.org/rfc/rfc6596"
@@ -44,7 +44,7 @@ The same content often lives at multiple URLs without anyone meaning it to:
 - `/page` and `/page/` (with and without trailing slash)
 - `/page?utm_source=newsletter` and `/page` (tracking parameters)
 - `/page?sort=date` and `/page?sort=name` (filter and sort variants)
-- Paginated archives, printer-friendly views, AMP versions
+- Printer-friendly views, AMP versions
 
 Without a canonical, crawlers may index every variant separately, splitting ranking signals and backlinks across duplicates. Consolidating them gives a stronger ranking for the page you actually want to rank, and a cleaner index.
 
@@ -86,14 +86,14 @@ Link: <https://example.com/whitepaper.pdf>; rel="canonical"
 ## Common mistakes
 
 - Pointing every page's canonical at the homepage. This tells crawlers your inner pages are duplicates of the homepage and de-indexes them.
-- Canonicalising paginated archives (`?page=2`) to page 1. Each pagination page is distinct content; let them index normally.
+- Canonicalising paginated archives (`?page=2`) to page 1. Each page lists different items; [let them index normally](/spec/seo/pagination/).
 - Setting a canonical on `https://` that points to `http://`, or vice versa.
 - Forgetting to update the canonical when the site moves domain.
 - Generating canonicals from `window.location` in client-side JS only. Crawlers may not run JS; render server-side.
 
 ## Verification
 
-- View source on a few pages with query parameters. The canonical should ignore the parameters and point to the clean URL.
+- View source on a few pages with query parameters. The canonical should drop tracking and sort parameters, and keep those that select different content, such as `?page=2`.
 - Run `document.querySelector('link[rel=canonical]').href` in DevTools.
 - Crawl the site and list canonical targets. Every target should return 200 OK, not a redirect.
 - Request the non-preferred form of a URL. It should return a single permanent redirect to the canonical form.

@@ -6,8 +6,8 @@ summary: "URLs are the most stable identifier on the web. Keep them lowercase, h
 status: recommended
 order: 50
 appliesTo: [all]
-relatedSlugs: [canonical-url, redirects, internal-linking, breadcrumbs]
-updated: "2026-05-29T09:13:20.000Z"
+relatedSlugs: [canonical-url, redirects, internal-linking, breadcrumbs, pagination]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 3986 — Uniform Resource Identifier (URI): Generic Syntax"
     url: "https://www.rfc-editor.org/rfc/rfc3986"
@@ -45,7 +45,7 @@ Treat URLs as a public API:
 - **Descriptive slugs.** `/articles/csp` beats `/articles/12345`. Both work, but the readable one survives social sharing better.
 - **Avoid deep nesting.** Aim for three or fewer path segments after the host. Deep URLs (`/section/sub/sub/sub/post`) signal low priority and are hard to refactor.
 - **Pick trailing-slash or no-trailing-slash and stick with it.** Both work; mixing creates duplicate-content risk. Use a 301 to enforce the chosen form.
-- **Query parameters are for filters, not content.** Canonical content should have a clean path. Parameters are fine for sort order, pagination, and tracking, but the canonical link should strip them.
+- **Query parameters are for filters, not content.** Canonical content should have a clean path. Parameters are fine for sort order, pagination, and tracking. The canonical link should strip those that do not change what the page contains, such as tracking and usually sort order, but keep the page number: `?page=2` lists different items and is [its own canonical](/spec/seo/pagination/).
 - **ASCII where possible.** Modern browsers handle IDNs and percent-encoded UTF-8 fine, but non-ASCII URLs break in older tooling, copy-paste, and email clients.
 
 ```
