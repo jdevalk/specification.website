@@ -7,7 +7,7 @@ status: required
 order: 10
 appliesTo: [all]
 relatedSlugs: [image-optimization, critical-css, lazy-loading, server-side-rendering, server-timing, long-tasks]
-updated: "2026-05-29T20:27:54.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "web.dev — Web Vitals"
     url: "https://web.dev/articles/vitals"
@@ -21,6 +21,12 @@ sources:
   - title: "web.dev — Cumulative Layout Shift (CLS)"
     url: "https://web.dev/articles/cls"
     publisher: "web.dev"
+  - title: "Experimental soft navigation metrics now available in CrUX"
+    url: "https://web.dev/blog/crux-experimental-soft-navs"
+    publisher: "web.dev"
+  - title: "Measuring soft navigations"
+    url: "https://developer.chrome.com/docs/web-platform/soft-navigations"
+    publisher: "Chrome for Developers"
   - title: "Chrome for Developers — Break up long tasks with scheduler.yield()"
     url: "https://developer.chrome.com/blog/use-scheduler-yield"
     publisher: "Chrome for Developers"
@@ -55,6 +61,20 @@ Slow pages lose users. Field studies consistently show conversion, bounce rate, 
 **INP** — break up long JavaScript tasks, defer non-critical work, and avoid heavy work in event handlers. Inside a long task, `await scheduler.yield()` between chunks so the browser can process input — the continuation runs at boosted priority, so your work finishes before other queued tasks. To schedule new low-priority work, use `scheduler.postTask(fn, {priority: 'background'})` or `requestIdleCallback`. Audit third-party scripts.
 
 **CLS** — set explicit `width` and `height` on images, iframes, and video. Reserve space for ads and embeds. Avoid inserting content above existing content. Preload fonts to reduce FOUT swaps.
+
+### Single-page apps
+
+When a single-page app changes the view and the URL with JavaScript, that is a **soft navigation**. The official scores do not count it as a page view. LCP is recorded for the first load only, and every later interaction and layout shift is added to the URL where the visitor arrived. So a poor INP on a landing page may come from a view several clicks later, and a slow in-app view has no LCP at all.
+
+That is changing. Chrome and Edge 151 (July 2026) added performance entries for soft navigations, which makes it possible to measure LCP, INP and CLS for each view. Firefox and Safari do not support them, and the specification is still a draft. Since October 2026 CrUX publishes the combined figures as experimental metrics. Google aims to make them the standard ones in May 2027; until then the official scores do not change.
+
+If your site is a single-page app:
+
+- Report real-user metrics per view as well as per page load. Version 6 of the `web-vitals` library does this with `reportSoftNavs: true`.
+- Keep the two sets apart. Later views reuse code that is already loaded, so they usually look faster and can hide a slow first visit.
+- Compare the experimental CrUX metrics with your current scores before the switch.
+
+Sites that load a new document for every page, like this one, have nothing to change.
 
 ## Common mistakes
 
