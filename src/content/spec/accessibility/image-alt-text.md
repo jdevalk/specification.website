@@ -7,10 +7,13 @@ status: required
 order: 20
 appliesTo: [all]
 relatedSlugs: [semantic-html, link-text]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "WCAG 1.1.1 — Non-text Content (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
+    publisher: "W3C"
+  - title: "WCAG 1.4.5 — Images of Text (Level AA)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/images-of-text.html"
     publisher: "W3C"
   - title: "Accessibility Checker — Image Missing Alternative Text"
     url: "https://equalizedigital.com/accessibility-checker/missing-alternative-text/"
@@ -58,16 +61,35 @@ Two further rules:
 - **Don't say "image of"** or "photo of". The screen reader already announces "graphic".
 - **Don't use the file name.** "DSC_0142.jpg" is worse than no alt at all because users can't skip past it cleanly.
 
+### Images of text
+
+Good alt text does not make a picture of words acceptable. Alt text helps people who cannot see the image. It does nothing for someone who *can* see it but needs larger letters, other colours, a different font or more line spacing. They cannot change text that is baked into pixels. Nor can it be selected, or translated with the rest of the page.
+
+WCAG 1.4.5 (Level AA) says to use real text wherever your technology can produce the same look. With web fonts and CSS that is nearly always: banners, buttons, quotes, headings. To put words over a photo, place HTML text on top of the image.
+
+These are allowed:
+
+- **Logos** and brand names.
+- **Text whose exact look is the point**, such as a font sample or a scan of an old letter.
+- **Pictures that contain more than text**: charts, screenshots, diagrams. They still need alt text or a description.
+- **An image that repeats visible text.** If all you have is a poster, publish it and put its text on the page next to it.
+
+For a logo, scan or poster, the alt text gives the words in the image. When the same text sits right next to it, a short alt that names the image is enough.
+
+SVG can go either way. `<text>` elements in an inline SVG are real text. Letters converted to outlines are an image of text.
+
 ## Common mistakes
 
 - Missing `alt` attribute entirely (different from `alt=""`).
 - Decorative images with descriptive alts that interrupt the reading flow.
 - Functional icon-only buttons with `alt=""`, leaving the button nameless.
 - Duplicating the adjacent caption verbatim in the alt.
+- Banners, opening hours or price lists published as an image, with the details only in the picture.
 - Stuffing keywords into alt text for SEO.
 
 ## Verification
 
 - Run an automated checker — Equalize Digital and axe both flag missing and suspicious alts.
 - Disable images in the browser and read the page top to bottom. Does it still make sense?
+- Try to select the words in every banner and button. If you cannot, it is an image of text.
 - Listen to the page with a screen reader; decorative images should be silent.
