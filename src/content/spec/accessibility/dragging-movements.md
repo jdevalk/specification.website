@@ -2,7 +2,7 @@
 title: "Dragging movements"
 slug: dragging-movements
 category: accessibility
-summary: "Anything you can drag must also work with a single pointer that never drags. Sliders, sortable lists, and drag-to-pan maps each need a click or tap alternative."
+summary: "Provide click or tap alternatives to dragging, pinching and directional gestures. Let people cancel a mistaken press and operate motion controls without moving the device."
 status: recommended
 order: 146
 appliesTo: [all]
@@ -10,8 +10,7 @@ relatedSlugs:
   [touch-target-size, keyboard-navigation, native-interactive-elements, mobile-form-inputs]
 updated: "2026-12-25T00:00:00.000Z"
 wcag:
-  covers: ["2.5.2", "2.5.4", "2.5.7"]
-  partly: ["2.5.1"]
+  covers: ["2.5.1", "2.5.2", "2.5.4", "2.5.7"]
 sources:
   - title: "WCAG 2.5.7 — Dragging Movements (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"
@@ -35,21 +34,30 @@ sources:
 
 ## What it is
 
-**Dragging Movements** is WCAG 2.2 Success Criterion 2.5.7, at **Level AA**. A dragging movement is any operation where the pointer presses down on one point, moves along a path while held, and releases somewhere else — dragging a slider thumb, reordering a list, panning a map, swiping a carousel.
+**Dragging Movements** is WCAG 2.2 Success Criterion 2.5.7, at **Level AA**. A dragging movement is any operation where the pointer presses down on one point, moves along a path while held, and releases somewhere else — dragging a slider thumb, reordering a list, panning a map.
 
 The criterion says that all functionality using a dragging movement must also be achievable **with a single pointer that never drags**, unless dragging is essential or the behaviour belongs to the user agent rather than to you.
 
-Three exceptions apply. Dragging may be **essential** — a drawing canvas or a signature field is the drag. The functionality may be **determined by the user agent and not modified by the author**, which exempts native scrollbars, touch scrolling, and the scrolling a browser supplies for a CSS `overflow` container. And a **path-based gesture** that traces a specific shape is governed by SC 2.5.1 Pointer Gestures instead.
+The two exceptions are essential dragging and unmodified browser behaviour, such as a native scrollbar. A gesture that depends on a particular path has a separate test under 2.5.1.
 
 ### It does not ban drag and drop
 
 The wrong belief to correct is that 2.5.7 outlaws dragging. It does not. Dragging is a fine interaction and most people like it. The criterion is purely **additive**: keep the drag, and add a second path to the same outcome that a single tap or click can walk. A sortable list that offers both drag handles and "move up" / "move down" buttons passes. A list that offers only the buttons also passes — but nobody asked you to remove the handles.
 
-The other common confusion is with SC 2.5.1 Pointer Gestures. That criterion is about **multipoint or path-based** gestures — pinch-to-zoom, a two-finger swipe, tracing an L-shape. 2.5.7 is about the humble **single-pointer drag**. A control can fail one and pass the other, so check both.
+### Pointer gestures
+
+WCAG 2.5.1 (Level A) covers gestures that your site interprets. If a function takes several simultaneous points of contact or a particular path, offer the same result with one pointer following no prescribed path. A sequence of taps is fine. A keyboard shortcut alone leaves out someone using a single touch or a head pointer.
+
+- **Multiple contacts.** If pinching a map changes its scale, put zoom buttons beside the map. Let people reach the same range of scales by tapping them.
+- **A required path.** If a gallery recognises a leftward swipe, provide a Next button. A rightward swipe needs a Previous button. Both should work with touch and mouse.
+
+Ask what the code measures. Moving a pin to a destination by any route is a drag. Recognising a traced shape depends on the route itself. Tap-to-place can replace a drag, while a button can replace a gesture command.
+
+A path can be essential when the task itself is to practise tracing a letter. Tracing that same letter to open a menu is a design choice. Gestures supplied by the browser or assistive technology, such as browser zoom, are outside this criterion.
 
 ## Why it matters
 
-A drag is a sustained, precise, path-following press. It asks the user to keep contact while moving accurately, then release at exactly the right place. That combination excludes people who can point but cannot drag:
+A drag requires sustained contact. It asks the user to keep contact while moving accurately, then release at exactly the right place. That combination excludes people who can point but cannot drag:
 
 - Users with tremor, spasticity, or limited dexterity, for whom holding a press steady through a movement is unreliable.
 - Users of head-pointers, eye-tracking, or mouth-sticks, where "press and hold while moving" is slow and error-prone.
@@ -103,13 +111,14 @@ This site has no drag, press or motion handlers, so there is nothing to ship her
 - Drag-only reordering with no per-row move controls.
 - A drag-and-drop upload zone with no file input behind it.
 - Assuming keyboard operability is enough — the criterion is specifically about single-pointer use.
-- Treating pinch-to-zoom as covered here; that is SC 2.5.1.
+- Providing controls for dragging but leaving a two-finger rotate gesture as the only way to turn an image.
 - Closing a dialog or deleting an item on `pointerdown` or `touchstart`.
 - Shake or tilt features with no button and no off switch.
 - Adding "move up" / "move down" buttons that are hidden until hover, so touch users never see them.
 
 ## Verification
 
+- List every gesture handled by the site. For each pinch, multi-finger action or directional swipe, put down the keyboard and repeat the task with single taps. Compare the result, including the available zoom range or all slides in the gallery.
 - For every draggable control, complete the same task using only single clicks or taps — press and release in one spot, never moving while held. If you cannot, it fails.
 - Test with the pointer only. Put the keyboard aside; keyboard access does not discharge this criterion.
 - Press each control, slide off it, then let go. Nothing should happen.

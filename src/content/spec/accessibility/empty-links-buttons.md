@@ -6,8 +6,8 @@ summary: "A link or button with no accessible name is invisible to screen reader
 status: avoid
 order: 100
 appliesTo: [all]
-relatedSlugs: [link-text, aria-usage, form-labels]
-updated: "2026-05-29T09:13:20.000Z"
+relatedSlugs: [accessible-names, link-text, aria-usage, form-labels]
+updated: "2026-12-25T00:00:00.000Z"
 wcag:
   partly: ["2.4.4", "4.1.2"]
 sources:
