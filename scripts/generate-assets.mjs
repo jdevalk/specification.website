@@ -316,6 +316,13 @@ const marketingPages = [
       "New topics, status changes, and honest removals. Newest first, with sources.",
   },
   {
+    slug: "wcag-coverage",
+    eyebrow: "WCAG 2.2",
+    title: "Which criteria we cover.",
+    subtitle:
+      "Every success criterion, the pages that help you meet it, and the gaps.",
+  },
+  {
     slug: "considered",
     eyebrow: "CONSIDERED",
     title: "What we left out.",

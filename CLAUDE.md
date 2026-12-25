@@ -20,6 +20,7 @@ The whole site is generated from one source of truth: Markdown files under `src/
 - `/spec/<category>/<slug>.md` — the raw Markdown endpoint with YAML frontmatter. Built by `src/pages/spec/[category]/[slug].md.ts`.
 - `/llms.txt` and `/llms-full.txt` — the agent-facing indexes. Built by `src/pages/llms.txt.ts` and `src/pages/llms-full.txt.ts`.
 - `/okf/` — the Open Knowledge Format bundle: one Markdown concept per spec page (`okf/<category>/<slug>.md`), a `references/` concept per distinct cited source, per-directory `index.md`, a `log.md` from the changelog, and a root `index.md` carrying `okf_version`. Built by `src/lib/okf.ts` + the endpoints under `src/pages/okf/`; packaged into `/okf.tar.gz` by the `astro-okf-tarball.mjs` integration (hand-rolled ustar writer, no tar dependency) in `astro:build:done`. Advertised in `/llms.txt`, the api-catalog Linkset, and the AI Catalog. **Do not hand-edit the bundle.**
+- `/wcag-coverage/` — every WCAG 2.2 success criterion against the pages that help meet it, with the gaps. Built by `src/pages/wcag-coverage.astro` from the optional `wcag` front matter and the criteria list in `src/lib/wcag.ts`.
 - `/sitemap-index.xml` — built by `@astrojs/sitemap`.
 - `/rss.xml` — built by `src/pages/rss.xml.ts`.
 - The Pagefind search index — built by `pagefind --site dist` in the `build` script. Powers the `/search/` page and the global ⌘K overlay.
@@ -128,6 +129,7 @@ The Worker in `mcp/` has its own scripts, run from there: `npm test`, `npm run t
 
 1. Copy an existing entry in `src/content/spec/<category>/`.
 2. Update the front matter: `title`, `slug`, `summary`, `status`, `order`, `relatedSlugs`, `sources`, `updated`.
+   If the page helps meet a WCAG 2.2 success criterion, add `wcag:` with `covers` (the page explains the criterion and how to meet it) and/or `partly` (one aspect, or only names it). Claim no more than the body says: `/wcag-coverage/` shows it as fact.
 3. Write the body using the canonical section structure.
 4. Run `npm run dev` and open the page on port 31337.
 5. Verify: it appears on `/spec/`, on `/spec/<category>/`, on `/checklist/`, in `/llms.txt`, in `/sitemap-index.xml`, and is served at `.md` with frontmatter.

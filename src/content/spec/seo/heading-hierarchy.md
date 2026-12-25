@@ -8,6 +8,9 @@ order: 80
 appliesTo: [all]
 relatedSlugs: [internal-linking, breadcrumbs, structured-data]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["2.4.6"]
+  partly: ["1.3.1", "2.4.10"]
 sources:
   - title: "HTML Living Standard — Headings and outlines"
     url: "https://html.spec.whatwg.org/multipage/sections.html#headings-and-outlines-2"

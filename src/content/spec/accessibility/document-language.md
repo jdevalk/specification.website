@@ -8,6 +8,8 @@ order: 120
 appliesTo: [all]
 relatedSlugs: [html-lang, semantic-html]
 updated: "2026-05-29T09:13:20.000Z"
+wcag:
+  covers: ["3.1.1", "3.1.2"]
 sources:
   - title: "WCAG 3.1.1 — Language of Page (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
