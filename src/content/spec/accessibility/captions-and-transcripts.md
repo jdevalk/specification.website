@@ -7,13 +7,22 @@ status: required
 order: 135
 appliesTo: [all]
 relatedSlugs: [image-alt-text, semantic-html, reduced-motion]
-updated: "2026-05-29T10:57:27.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "WCAG 1.2.2 — Captions (Prerecorded) Level A"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/captions-prerecorded.html"
     publisher: "W3C"
   - title: "WCAG 1.2.3 — Audio Description or Media Alternative (Prerecorded) Level A"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-or-media-alternative-prerecorded.html"
+    publisher: "W3C"
+  - title: "WCAG 1.2.4 — Captions (Live) (Level AA)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/captions-live.html"
+    publisher: "W3C"
+  - title: "WCAG 1.2.5 — Audio Description (Prerecorded) (Level AA)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/audio-description-prerecorded.html"
+    publisher: "W3C"
+  - title: "H96: Using the track element to provide audio descriptions"
+    url: "https://www.w3.org/WAI/WCAG22/Techniques/html/H96"
     publisher: "W3C"
   - title: "WCAG 1.2.1 — Audio-only and Video-only (Prerecorded) Level A"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/audio-only-and-video-only-prerecorded.html"
@@ -31,11 +40,12 @@ sources:
 
 ## What it is
 
-Any time-based media a page plays — a video, a podcast episode, a recorded talk — must come with a text alternative that conveys the same information. In practice this means three things:
+Any time-based media a page plays — a video, a podcast episode, a recorded talk — must come with a text alternative that conveys the same information. In practice this means four things:
 
-- **Captions** for video with sound (WCAG 1.2.2, Level A).
+- **Captions** for recorded video with sound (WCAG 1.2.2, Level A).
+- **Live captions** for live video with sound (WCAG 1.2.4, Level AA). This covers broadcasts such as webcasts, not two-way video calls.
 - **A transcript** for audio-only content such as podcasts (WCAG 1.2.1, Level A).
-- **Audio description** — or a full text alternative — when the visuals carry meaning the soundtrack does not (WCAG 1.2.3, Level A).
+- **Audio description** when the visuals carry meaning the soundtrack does not: a voice that says what is on screen, placed in the pauses in the dialogue. At Level A a full text alternative will do instead (WCAG 1.2.3). At Level AA it will not (WCAG 1.2.5).
 
 Captions are not the same as subtitles. Subtitles translate dialogue for hearing viewers. Captions are written for deaf and hard-of-hearing viewers and include speaker identification, laughter, music cues, and other non-speech sound.
 
@@ -43,7 +53,7 @@ Captions are not the same as subtitles. Subtitles translate dialogue for hearing
 
 Without captions and transcripts, a video or podcast simply does not exist for a large part of the audience. Deaf and hard-of-hearing users need captions. Blind users need either a soundtrack that already describes the visuals, or a separate audio description track. People in noisy or quiet environments, second-language speakers, and search engines all benefit from the same text layer.
 
-WCAG 1.2.1, 1.2.2, and 1.2.3 are all Level A — the minimum legal accessibility bar in most jurisdictions, including the European Accessibility Act and the US Section 508.
+WCAG 1.2.1, 1.2.2, and 1.2.3 are Level A. Do not stop there: rules such as US Section 508 ask for Level AA, which adds live captions and audio description.
 
 ## How to implement
 
@@ -58,12 +68,6 @@ For self-hosted video, attach a WebVTT caption file using the HTML5 `<track>` el
     srclang="en"
     label="English"
     default
-  />
-  <track
-    kind="descriptions"
-    src="/media/intro.en.desc.vtt"
-    srclang="en"
-    label="English audio description"
   />
 </video>
 ```
@@ -82,7 +86,15 @@ ANNA: Welcome to the show.
 
 For audio-only content, publish a full transcript on the same page as the player — not behind a download link.
 
-If visuals carry meaning the dialogue does not (an unspoken demo, a chart, an on-screen face), either record a version with descriptive narration baked in, add a `kind="descriptions"` track, or provide a media alternative in text.
+If visuals carry meaning the dialogue does not (an unspoken demo, a chart, on-screen text), describe them out loud:
+
+- **Say it in the script.** A presenter who reads out the figures on the slide needs no separate description. This has to be planned before recording.
+- **Mix a description into the soundtrack**, in the pauses between the dialogue.
+- **Offer a second, described version** of the video, linked next to the player.
+
+**A `kind="descriptions"` track does not do this for you.** The HTML Standard defines it as text for the browser to speak, but no browser does so (checked December 2026). Such a file only helps when your player has its own script to read the cues aloud, so test that before you rely on it.
+
+For a live stream, arrange captions before the event: a human captioner or a captioning service whose output you have checked.
 
 For embedded video on YouTube or Vimeo, the responsibility still sits with you as the publisher: upload a corrected caption file, do not rely on auto-captions.
 
@@ -93,6 +105,8 @@ For embedded video on YouTube or Vimeo, the responsibility still sits with you a
 - Shipping YouTube auto-captions unedited. They miss punctuation, mishear names, and are not WCAG-compliant.
 - Treating subtitles as captions: dialogue only, no speaker labels, no sound effects.
 - Putting the transcript on a separate page that is hard to find.
+- Shipping a `kind="descriptions"` track in a plain `<video>` and counting it as audio description. Nobody hears it.
+- Offering only a text description of the visuals and claiming Level AA.
 - Forgetting audio description on tutorial or demo videos where the screen carries the message.
 - Setting `kind="subtitles"` when you mean `kind="captions"`.
 
