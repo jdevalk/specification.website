@@ -7,10 +7,16 @@ status: required
 order: 70
 appliesTo: [all]
 relatedSlugs: [aria-usage, skip-links, keyboard-navigation]
-updated: "2026-07-28T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "WCAG 1.3.1 — Info and Relationships (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
+    publisher: "W3C"
+  - title: "WCAG 1.3.2 — Meaningful Sequence (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/meaningful-sequence.html"
+    publisher: "W3C"
+  - title: "CSS Display Module Level 3 — Reordering and Accessibility"
+    url: "https://www.w3.org/TR/css-display-3/#order-accessibility"
     publisher: "W3C"
   - title: "MDN — HTML elements reference"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements"
@@ -74,16 +80,32 @@ Key rules:
 - **Lists are lists.** Wrap navigation items in `<ul>`; screen readers announce "list, six items".
 - **ARIA roles only when no semantic equivalent exists.** Prefer `<nav>` over `role="navigation"`.
 
+### Source order is reading order
+
+CSS can show elements in a different order from the HTML, but it only moves the pixels. Screen readers and the Tab key still follow the source. A "Buy" button moved above the price with `order: -1` is still read after it, and focus jumps back up the page to reach it.
+
+WCAG 1.3.2 (Level A) requires a correct reading order in the code wherever the order affects the meaning: steps, a heading and the text below it, a label and its value. Independent blocks, such as a main article and a sidebar, may come in either order.
+
+- **Write the HTML in the order it should be read**, then lay it out.
+- **Use the CSS `order` property for looks only.** The specification itself says authors must not use it for logical reordering. The same applies to `row-reverse`, `column-reverse`, grid placement that jumps around, and absolute positioning.
+- **When the order changes per screen size,** let the source match the narrow, single-column layout. That is usually the logical order.
+- **In a tool that lets editors drag blocks around,** move the blocks in the HTML, not in the CSS.
+
+A new CSS property, `reading-flow`, lets the browser follow the visual order of a flex or grid container. It is not Baseline: as of December 2026 only Chromium-based browsers support it (since version 137), so it cannot replace a sensible source order yet.
+
 ## Common mistakes
 
 - A whole page of `<div>` and `<span>`, with no landmarks at all.
 - Two `<main>` elements, or no `<main>`.
 - Multiple unnamed `<nav>` elements — the landmark list shows "navigation, navigation, navigation".
+- Content rearranged with `order` or `row-reverse`, so that what is read and what is seen no longer match.
 - Headings used for size rather than structure (`<h4>` because "I wanted it smaller").
 - A `<button>` that is actually a `<div role="button" onclick>` with no keyboard support.
 
 ## Verification
 
 - Open the accessibility tree in the browser devtools and look at the landmark list.
+- Turn off CSS, or read the page in the browser's accessibility tree. The content should still make sense from top to bottom.
+- Tab through the page. Focus should move the way you read, without jumping back.
 - Use a screen reader's landmark and heading shortcuts to navigate the page.
 - Run an automated checker; missing landmarks and skipped heading levels are standard rules.
