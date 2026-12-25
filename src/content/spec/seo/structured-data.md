@@ -7,7 +7,7 @@ status: recommended
 order: 100
 appliesTo: [all]
 relatedSlugs: [breadcrumbs, heading-hierarchy, xml-sitemaps, canonical-url, schemamap, server-side-rendering]
-updated: "2026-08-03T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Schema.org"
     url: "https://schema.org/"
@@ -17,6 +17,9 @@ sources:
     publisher: "Google Search Central"
   - title: "Introduction to structured data markup in Google Search"
     url: "https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data"
+    publisher: "Google Search Central"
+  - title: "Subscription and Paywalled Content Markup"
+    url: "https://developers.google.com/search/docs/appearance/structured-data/paywalled-content"
     publisher: "Google Search Central"
   - title: "JSON-LD 1.1 Specification"
     url: "https://www.w3.org/TR/json-ld11/"
@@ -78,6 +81,31 @@ Rules:
 - **Use absolute URLs** in `@id`, `url`, `image`, and `sameAs`.
 - **Keep dates in ISO 8601.**
 - **Validate.** Schema.org evolves; what is valid one year may be deprecated the next.
+
+## Paywalled content
+
+If readers must subscribe or register to see an article, and you let search engines read all of it, say so in the markup. Showing a crawler more than a visitor sees looks like cloaking, which is a spam violation. `isAccessibleForFree` tells Google that the difference is a paywall:
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "NewsArticle",
+  "headline": "Bridge reopens after two years",
+  "isAccessibleForFree": false,
+  "hasPart": {
+    "@type": "WebPageElement",
+    "isAccessibleForFree": false,
+    "cssSelector": ".paywall"
+  }
+}
+```
+
+- **`cssSelector` names the class around the paid part.** Google accepts class selectors only. For several paid sections, give `hasPart` an array and do not nest them.
+- **The markup describes a paywall; it does not create one.** If the server sends the full article and a script hides it, anyone can read it in the page source. Send the paid part only after checking the subscription.
+- **Give the full text to crawlers you have verified**, by IP address or reverse DNS. A user-agent string is easily copied.
+- **You need none of this if you do not want the paid text indexed.** Publish the free part and leave it there.
+
+This site does not ship it: everything here is free to read.
 
 ## Common mistakes
 
