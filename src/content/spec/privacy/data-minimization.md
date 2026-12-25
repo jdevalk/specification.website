@@ -6,7 +6,7 @@ summary: "Collect only the personal data you actually need for a specific purpos
 status: recommended
 order: 60
 appliesTo: [all]
-relatedSlugs: [privacy-policy, analytics-privacy, third-party-scripts, security/referrer-policy]
+relatedSlugs: [privacy-policy, analytics-privacy, third-party-scripts, referrer-policy]
 updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "GDPR Article 5 — Principles relating to processing of personal data"
