@@ -6,7 +6,7 @@ summary: "The Redirect-By response header names the software that issued a redir
 status: recommended
 order: 60
 appliesTo: [all]
-relatedSlugs: [redirects, deprecation-and-sunset, stable-urls]
+relatedSlugs: [redirects, deprecation-and-sunset, stable-urls, open-redirects]
 updated: "2026-07-14T00:00:00.000Z"
 sources:
   - title: "WordPress Developer Reference — the x_redirect_by filter"
