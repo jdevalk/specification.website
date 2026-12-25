@@ -14,6 +14,7 @@ relatedSlugs:
     semantic-html,
     inert-attribute,
     dragging-movements,
+    client-side-navigation,
   ]
 updated: "2026-05-29T09:13:20.000Z"
 sources:

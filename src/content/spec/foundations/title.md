@@ -6,7 +6,7 @@ summary: "Every HTML document must have exactly one non-empty <title> element in
 status: required
 order: 50
 appliesTo: [all]
-relatedSlugs: [meta-description, canonical-url, open-graph, heading-hierarchy]
+relatedSlugs: [meta-description, canonical-url, open-graph, heading-hierarchy, client-side-navigation]
 updated: "2026-07-09T00:00:00.000Z"
 sources:
   - title: "HTML Living Standard — The title element"
