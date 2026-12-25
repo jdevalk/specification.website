@@ -404,9 +404,6 @@ html[lang] {
     padding: 0.5rem;
     break-inside: avoid;
   }
-  .checklist-page {
-    color-scheme: light;
-  }
   .article-page aside {
     display: none;
   }

@@ -288,8 +288,14 @@ body {
   border-radius: 0.125rem;
 }
 
-/* Print */
+/* Print. Paper is light whatever theme the visitor picked, so the scheme is
+   reset on the root: light-dark() then resolves the ink scale and the page
+   background together. */
 @media print {
+  :root,
+  :root[data-theme] {
+    color-scheme: light;
+  }
   header,
   footer,
   nav,
