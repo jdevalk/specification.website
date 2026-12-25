@@ -6,7 +6,7 @@ summary: "When a form submission fails, errors must be identified in text, assoc
 status: required
 order: 110
 appliesTo: [all]
-relatedSlugs: [form-labels, aria-usage, color-contrast, mobile-form-inputs, accessible-authentication, redundant-entry, status-messages]
+relatedSlugs: [form-labels, aria-usage, color-contrast, mobile-form-inputs, accessible-authentication, redundant-entry, status-messages, review-before-submit]
 updated: "2026-11-11T00:00:00.000Z"
 wcag:
   covers: ["3.3.1", "3.3.3"]

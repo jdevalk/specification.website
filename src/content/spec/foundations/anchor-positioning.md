@@ -6,7 +6,7 @@ summary: "Tether tooltips, menus, and popovers to the element that triggers them
 status: recommended
 order: 140
 appliesTo: [all]
-relatedSlugs: [popover-api, native-interactive-elements, scroll-driven-animations, container-queries]
+relatedSlugs: [popover-api, native-interactive-elements, scroll-driven-animations, container-queries, hover-and-focus-content]
 updated: "2026-12-11T00:00:00.000Z"
 sources:
   - title: "CSS Anchor Positioning Module Level 1"

@@ -5,7 +5,7 @@ description: Query and apply The Website Specification — a platform-agnostic s
 
 # specification.website
 
-The Website Specification is a single source of truth for what a good website does. Ten categories, 189 pages, every item tagged with a status. Agents can use keyword search, per-page Markdown, llms.txt / llms-full.txt and an MCP server.
+The Website Specification is a single source of truth for what a good website does. Ten categories, 194 pages, every item tagged with a status. Agents can use keyword search, per-page Markdown, llms.txt / llms-full.txt and an MCP server.
 
 ## When to use this skill
 

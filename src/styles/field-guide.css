@@ -152,7 +152,8 @@ a {
   border-radius: 0;
   padding: 1.5rem;
 }
-.prose-spec a {
+.prose-spec a,
+.prose-spec :where(p, li) > code {
   overflow-wrap: anywhere;
 }
 .article-page {
@@ -467,6 +468,13 @@ html[lang] {
     padding-inline: 2.5rem;
   }
 }
+/* A desktop window zoomed to 400% is about 256px high: a sticky header would
+   take a third of it. Give the space back to the content. */
+@media (max-height: 30rem) {
+  .site-header {
+    position: relative;
+  }
+}
 @media (min-width: 64rem) {
   .article-page > div.grid {
     grid-template-columns: minmax(0, 1fr) 15rem;
@@ -487,7 +495,6 @@ html[lang] {
   }
   .site-header a > span > span:first-child {
     font-size: 0.9375rem;
-    white-space: nowrap;
   }
   .site-header > div:first-child > div {
     gap: 0.5rem;
