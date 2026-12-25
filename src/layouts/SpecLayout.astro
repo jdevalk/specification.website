@@ -149,7 +149,8 @@ const breadcrumbJsonLd = {
         <StatusBadge status={status} />
         {updated && (
           <span class="text-ink-500">
-            Updated <time datetime={updated}>{updated.slice(0, 10)}</time>
+            Updated{" "}
+            <time datetime={updated.slice(0, 10)}>{updated.slice(0, 10)}</time>
           </span>
         )}
       </div>
