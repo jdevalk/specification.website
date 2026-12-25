@@ -687,7 +687,7 @@ function renderDashboard(
   <script>(function(){try{var t=localStorage.getItem("theme");if(t!=="light"&&t!=="dark")t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.setAttribute("data-theme",t);var m=document.createElement("meta");m.name="theme-color";m.id="theme-color-meta";m.content=t==="dark"?"#0e0e13":"#15803d";document.head.appendChild(m)}catch(e){}})();</script>
   <script src="/theme-toggle.js" defer integrity="sha384-g3Tyri38WB7taCWP0tLpgW4HCLdo1EoPNu6tO0eDX2GytYHQVFIrZaJLmfAAjt5G" crossorigin="anonymous"></script>
   <style>
-    @font-face { font-family:Archivo; src:url(/fonts/archivo-extrabold.ttf); font-weight:800; font-display:swap }
+    @font-face { font-family:Archivo; src:url(/fonts/archivo-extrabold.woff2) format("woff2"); font-weight:800; font-display:swap }
     :root { --ink:#142d27; --muted:#546961; --line:#dce5df; --green:#126838; --paper:#fff; }
     * { box-sizing:border-box }
     body { margin:auto; padding:0 clamp(16px,4vw,56px) 80px; max-width:1280px; background:#f6f8f5; color:var(--ink); font:15px/1.5 system-ui,sans-serif; font-variant-numeric:tabular-nums }

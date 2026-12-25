@@ -7,7 +7,7 @@ status: recommended
 order: 52
 appliesTo: [all]
 relatedSlugs: [cache-control, vary, compression, markdown-source-endpoints, stable-urls]
-updated: "2026-06-09T11:00:00.000Z"
+updated: "2026-12-24T00:00:00.000Z"
 sources:
   - title: "RFC 9110 §13 — Conditional Requests"
     url: "https://www.rfc-editor.org/rfc/rfc9110.html#section-13"
@@ -29,14 +29,14 @@ A conditional request asks the server for a resource _only if it has changed_. T
 
 ```http
 ETag: "87d3702ef9500aacbb5164d5fb9d82a4"
-Last-Modified: Mon, 09 Jun 2026 09:00:00 GMT
+Last-Modified: Tue, 09 Jun 2026 09:00:00 GMT
 ```
 
 On the next fetch the client echoes that validator back:
 
 ```http
 If-None-Match: "87d3702ef9500aacbb5164d5fb9d82a4"
-If-Modified-Since: Mon, 09 Jun 2026 09:00:00 GMT
+If-Modified-Since: Tue, 09 Jun 2026 09:00:00 GMT
 ```
 
 If the resource is unchanged, the server answers `304 Not Modified` with **empty body** and the client reuses its cached copy. If it changed, the server returns the full `200`. This is the revalidation step that `Cache-Control` defers to — see [Cache-Control headers](/spec/performance/cache-control/).
