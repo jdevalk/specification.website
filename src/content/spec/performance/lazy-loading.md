@@ -6,7 +6,7 @@ summary: 'Native lazy loading defers off-screen images, iframes, and (recently) 
 status: recommended
 order: 30
 appliesTo: [all]
-relatedSlugs: [image-optimization, core-web-vitals, preload-prefetch-preconnect]
+relatedSlugs: [image-optimization, video-delivery, core-web-vitals, preload-prefetch-preconnect]
 updated: "2026-05-29T09:51:43.000Z"
 sources:
   - title: "MDN — <img> loading attribute"
