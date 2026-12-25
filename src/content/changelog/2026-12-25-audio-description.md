@@ -5,4 +5,4 @@ type: changed
 relatedSlugs: [captions-and-transcripts]
 ---
 
-The [captions and transcripts page](/spec/accessibility/captions-and-transcripts/) no longer offers a `kind="descriptions"` track as a way to provide audio description, because no browser speaks it. It now asks for description in the soundtrack or in a second version of the video, and covers live captions and the Level AA rules.
+The [captions and transcripts page](/spec/accessibility/captions-and-transcripts/) now explains how to check live captions and audio description. A `kind="descriptions"` track supplies timed text. Test that viewers can actually hear the description, or provide a described soundtrack or a second version of the recording.

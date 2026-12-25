@@ -5,4 +5,4 @@ type: changed
 relatedSlugs: [dragging-movements]
 ---
 
-The [dragging movements page](/spec/accessibility/dragging-movements/) now covers two neighbouring Level A rules. Controls should act when the pointer is released, so that people can slide off a mistaken press, and anything triggered by shaking or tilting needs a button and an off switch.
+The [dragging movements page](/spec/accessibility/dragging-movements/) now explains how to let people cancel a mistaken press. It also covers alternatives to shaking or tilting a device, how to disable motion controls and when exceptions apply.

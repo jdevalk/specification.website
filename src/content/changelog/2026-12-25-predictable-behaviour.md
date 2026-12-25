@@ -5,4 +5,4 @@ type: changed
 relatedSlugs: [native-interactive-elements]
 ---
 
-The [native interactive elements page](/spec/accessibility/native-interactive-elements/) now covers predictable behaviour. Focusing a control or changing its value should not load a page, submit a form or move the focus, and a control that returns on several pages should be recognisable each time.
+The [native interactive elements page](/spec/accessibility/native-interactive-elements/) now covers predictable behaviour. Moving focus to a control must leave the user in the same context. Explain any change of context before someone changes a value. Identify controls with the same function consistently across pages.
