@@ -7,7 +7,7 @@ status: recommended
 order: 20
 appliesTo: [all]
 relatedSlugs: [error-pages, monitoring-uptime, graceful-degradation, robots-for-ai-crawlers, problem-details]
-updated: "2026-08-04T00:00:00.000Z"
+updated: "2026-12-24T00:00:00.000Z"
 sources:
   - title: "RFC 9110 — HTTP Semantics: 503 Service Unavailable"
     url: "https://www.rfc-editor.org/rfc/rfc9110.html#name-503-service-unavailable"
@@ -44,7 +44,7 @@ A maintenance page that returns `200 OK` is indistinguishable from your real sit
 Configure the edge or load balancer to return the maintenance response, not the application itself — the application is the thing you're taking down.
 
 - Status code: `503`.
-- `Retry-After` header: either an integer number of seconds (`Retry-After: 1800`) or an HTTP date (`Retry-After: Wed, 29 May 2026 14:00:00 GMT`). Use the form that matches your confidence in the ETA.
+- `Retry-After` header: either an integer number of seconds (`Retry-After: 1800`) or an HTTP date (`Retry-After: Fri, 29 May 2026 14:00:00 GMT`). Use the form that matches your confidence in the ETA.
 - Body: a single HTML page that loads no external dependencies, no analytics, and no fonts from CDNs that may also be down.
 - Tell the user: what is happening, when you expect to be back, and where to get updates (status page, social account).
 
