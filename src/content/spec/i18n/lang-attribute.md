@@ -8,6 +8,8 @@ order: 20
 appliesTo: [all]
 relatedSlugs: [hreflang, rtl-support, locale-content, language-switcher, localised-metadata, translate-attribute]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["3.1.2"]
 sources:
   - title: "WCAG 3.1.2 — Language of Parts (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html"

@@ -8,6 +8,8 @@ order: 50
 appliesTo: [all]
 relatedSlugs: [meta-description, canonical-url, open-graph, heading-hierarchy]
 updated: "2026-07-09T00:00:00.000Z"
+wcag:
+  covers: ["2.4.2"]
 sources:
   - title: "HTML Living Standard — The title element"
     url: "https://html.spec.whatwg.org/multipage/semantics.html#the-title-element"

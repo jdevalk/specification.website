@@ -8,6 +8,8 @@ order: 15
 appliesTo: [all]
 relatedSlugs: [color-contrast, color-scheme, reduced-motion, contrast-color]
 updated: "2026-06-22T00:00:00.000Z"
+wcag:
+  partly: ["1.4.1"]
 sources:
   - title: "CSS Media Queries Level 5 — forced-colors"
     url: "https://drafts.csswg.org/mediaqueries-5/#forced-colors"

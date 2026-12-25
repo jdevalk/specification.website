@@ -15,6 +15,8 @@ relatedSlugs:
     native-interactive-elements,
   ]
 updated: "2026-06-26T09:00:00.000Z"
+wcag:
+  partly: ["2.4.3"]
 sources:
   - title: "HTML Standard — The inert attribute"
     url: "https://html.spec.whatwg.org/multipage/interaction.html#the-inert-attribute"

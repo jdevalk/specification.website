@@ -8,6 +8,8 @@ order: 100
 appliesTo: [all]
 relatedSlugs: [link-text, aria-usage, form-labels]
 updated: "2026-05-29T09:13:20.000Z"
+wcag:
+  partly: ["2.4.4", "4.1.2"]
 sources:
   - title: "WCAG 2.4.4 — Link Purpose (In Context) (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
