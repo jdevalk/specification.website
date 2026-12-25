@@ -7,7 +7,7 @@ status: recommended
 order: 40
 appliesTo: [all]
 relatedSlugs: [cookie-consent, analytics-privacy, storage-access-api, security/content-security-policy, security/subresource-integrity]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "MDN — Content Security Policy (CSP)"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CSP"
@@ -18,6 +18,9 @@ sources:
   - title: "MDN — Subresource Integrity"
     url: "https://developer.mozilla.org/en-US/docs/Web/Security/Defenses/Subresource_Integrity"
     publisher: "MDN"
+  - title: "A03 Software Supply Chain Failures — OWASP Top 10:2025"
+    url: "https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/"
+    publisher: "OWASP"
 ---
 
 ## What it is
@@ -44,6 +47,17 @@ Treat every third party as a liability you are choosing to take on.
 - **Use Subresource Integrity** for any script you must load from a third party where the URL is stable. An SRI hash ensures the file has not changed since you audited it. See `security/subresource-integrity`.
 - **Set a Referrer-Policy** of `strict-origin-when-cross-origin` or stricter. It trims the URL carried in the `Referer` header the browser sends when it fetches a third-party resource, so a pixel or image endpoint sees your origin rather than the full path and query string.
 
+### Keep libraries up to date
+
+Hosting a library yourself, or pinning it with an integrity hash, settles who can change the file. It does not make the file safe. A pinned copy stays exactly as vulnerable as it was on the day you added it, and nobody tells you when a flaw is found. Self-hosted code is the code most often forgotten, because it no longer shows up as a third party.
+
+- **Keep a list** of every front-end library you serve, with its version. Include the ones that arrived inside a theme, plugin, widget or slider.
+- **Check the list automatically** against published vulnerabilities, on every build and on a schedule. A site that has not been deployed for a year still needs the check.
+- **Update or remove.** An unmaintained library gets no fixes, so plan its replacement. Removing one you no longer use costs nothing and closes the question.
+- **Update the integrity hash** in the same change as the file, or the browser will refuse the new version.
+
+OWASP lists this under software supply chain failures, third in its Top 10 for 2025, and names client-side components explicitly.
+
 ## Common mistakes
 
 - Loading dozens of marketing tags through a tag manager and treating the tag manager as the audit.
@@ -52,3 +66,4 @@ Treat every third party as a liability you are choosing to take on.
 - Setting a permissive CSP (`script-src *`) that defeats the protection.
 - Expecting `Referrer-Policy` to hide the URL from a third-party script. It controls the `Referer` header only. A script loaded with `<script src>` runs inside your document and reads `location.href` directly, whatever the policy says. The policy limits what a fetched resource is told, not what an executing script can see, so the two protections are not interchangeable.
 - Auditing once at launch and never again.
+- Self-hosting a library and then never updating it.
