@@ -1,11 +1,14 @@
 import { defineCollection, z } from "astro:content";
 import { glob } from "astro/loaders";
+import { wcagNumbers } from "./lib/wcag";
 
 const sourceSchema = z.object({
   title: z.string(),
   url: z.string().url(),
   publisher: z.string().optional(),
 });
+
+const wcagCriterion = z.enum(wcagNumbers as [string, ...string[]]);
 
 const spec = defineCollection({
   loader: glob({ pattern: "**/*.{md,mdx}", base: "./src/content/spec" }),
@@ -30,6 +33,15 @@ const spec = defineCollection({
       .default("recommended"),
     appliesTo: z.array(z.string()).default(["all"]),
     relatedSlugs: z.array(z.string()).default([]),
+    // WCAG 2.2 success criteria this page helps meet; /wcag-coverage/ is built
+    // from it. `covers`: the page explains the criterion and how to meet it.
+    // `partly`: it deals with one aspect, or only names the criterion.
+    wcag: z
+      .strictObject({
+        covers: z.array(wcagCriterion).default([]),
+        partly: z.array(wcagCriterion).default([]),
+      })
+      .optional(),
     sources: z.array(sourceSchema).default([]),
     order: z.number().default(100),
     draft: z.boolean().default(false),

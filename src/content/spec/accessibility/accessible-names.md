@@ -9,6 +9,8 @@ appliesTo: [all]
 relatedSlugs:
   [aria-usage, empty-links-buttons, form-labels, link-text, native-interactive-elements]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["2.5.3", "4.1.2"]
 sources:
   - title: "WCAG 2.5.3 — Label in Name (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html"

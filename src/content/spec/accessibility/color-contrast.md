@@ -8,6 +8,8 @@ order: 10
 appliesTo: [all]
 relatedSlugs: [focus-indicators, semantic-html, forced-colors, contrast-color]
 updated: "2026-07-09T00:00:00.000Z"
+wcag:
+  covers: ["1.4.3", "1.4.6", "1.4.11"]
 sources:
   - title: "WCAG 1.4.3 — Contrast (Minimum) (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html"

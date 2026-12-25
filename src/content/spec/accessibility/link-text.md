@@ -8,6 +8,8 @@ order: 90
 appliesTo: [all]
 relatedSlugs: [accessible-names, empty-links-buttons, semantic-html]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["2.4.4", "2.4.9"]
 sources:
   - title: "WCAG 2.4.4 — Link Purpose (In Context) (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
