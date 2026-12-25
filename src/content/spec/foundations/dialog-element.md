@@ -7,9 +7,9 @@ status: recommended
 order: 135
 appliesTo: [all]
 relatedSlugs: [popover-api, invoker-commands, inert-attribute, native-interactive-elements, focus-indicators]
-updated: "2026-12-18T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 wcag:
-  partly: ["2.4.3"]
+  partly: ["2.2.4", "2.4.3"]
 sources:
   - title: "HTML Standard — The dialog element"
     url: "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"
@@ -17,6 +17,12 @@ sources:
   - title: "MDN — <dialog>: The Dialog element"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog"
     publisher: "MDN"
+  - title: "Interstitials and dialogs"
+    url: "https://developers.google.com/search/docs/appearance/avoid-intrusive-interstitials"
+    publisher: "Google Search Central"
+  - title: "Understanding Success Criterion 2.2.4: Interruptions"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/interruptions.html"
+    publisher: "W3C"
 ---
 
 ## What it is
@@ -38,6 +44,15 @@ Modal dialogs are where hand-rolled overlays fail hardest and most accessibly: k
 - **Contain the scroll.** A modal blocks interaction with the page, not its scroll chaining: give the dialog's scroll container `overscroll-behavior: contain` so a long dialog does not scroll the page behind it.
 - **Style the backdrop, keep the semantics.** `::backdrop` is the styling hook for the overlay behind a modal dialog. Animating entry and exit is fine — `@starting-style` with `transition-behavior: allow-discrete` covers the top-layer case — provided `prefers-reduced-motion` is respected (see [reduced motion](/spec/accessibility/reduced-motion/)).
 
+## Do not open one on arrival
+
+A dialog should answer something the visitor did. A newsletter form or app promotion that opens by itself, over content they have just come to read, uses the element correctly and still fails them. It also moves keyboard focus and makes the page inert before the visitor knows what the page is.
+
+- **Use a banner or an inline block for promotions.** It takes up a small part of the screen and can be ignored.
+- **Never cover the whole page, and never redirect to a separate consent or sign-up page.** Google lists both as mistakes, because they make the content hard to reach and to index. If every URL redirects to one page, only that page stays in search results.
+- **Some overlays are required by law**, such as an age gate. Google exempts these from its guidance. Even so, put the dialog on top of the page and leave the content in the HTML underneath.
+- **Let people switch interruptions off.** WCAG 2.2 asks for this at level AAA (2.2.4): except in an emergency, an interruption can be postponed or suppressed. A dismissed promotion should at least stay dismissed.
+
 ## Common mistakes
 
 - Rebuilding a dialog as a positioned div with `role="dialog"` and a JavaScript focus trap, then missing the cases the platform handles: Esc, inertness, focus return, top-layer stacking over other overlays.
@@ -48,6 +63,7 @@ Modal dialogs are where hand-rolled overlays fail hardest and most accessibly: k
 
 ## Verification
 
+- Open a page from search results in a private window, on a phone-sized screen. The content is readable at once, without closing anything that the law does not require.
 - Open the dialog with the keyboard alone: focus enters it, Tab cycles within it while it is modal, Esc closes it, and focus returns to the button that opened it.
 - With a screen reader, confirm the dialog is announced as a dialog with its accessible name on open.
 - Scroll a long dialog to its end and confirm the page behind does not move.
