@@ -130,27 +130,15 @@
     });
   });
 
-  // ⌘K / Ctrl-K toggles from anywhere; "/" opens, GitHub-style. The Component
-  // UI only registers shortcuts scoped to the open modal (arrow nav, esc), so
-  // these global bindings never collide with it.
+  // ⌘K / Ctrl-K toggles from anywhere. The Component UI only registers
+  // shortcuts scoped to the open modal (arrow nav, esc), so this global binding
+  // never collides with it. Keep a modifier on any page-wide shortcut: a bare
+  // character key (such as "/") that cannot be turned off fails WCAG 2.1.4.
   document.addEventListener("keydown", function (ev) {
     if (ev.key === "k" && (ev.metaKey || ev.ctrlKey)) {
       ev.preventDefault();
       if (ready && modal.isOpen) modal.close();
       else open();
-      return;
-    }
-    if (ev.key === "/" && !(ready && modal.isOpen)) {
-      var target = ev.target;
-      var inField =
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable);
-      if (!inField) {
-        ev.preventDefault();
-        open();
-      }
     }
   });
 })();

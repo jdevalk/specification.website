@@ -17,6 +17,9 @@ relatedSlugs:
     dragging-movements,
   ]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["3.2.1", "3.2.2", "3.2.4"]
+  partly: ["2.1.1", "4.1.2"]
 sources:
   - title: "WHATWG HTML — The details element"
     url: "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-details-element"
