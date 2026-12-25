@@ -6,7 +6,7 @@ summary: "If you offer help — a contact link, a phone number, a chat widget, a
 status: recommended
 order: 117
 appliesTo: [all]
-relatedSlugs: [redundant-entry, accessible-authentication, form-errors, error-pages]
+relatedSlugs: [redundant-entry, accessible-authentication, form-errors, error-pages, accessibility-statement]
 updated: "2026-07-10T00:00:00.000Z"
 sources:
   - title: "WCAG 3.2.6 — Consistent Help (Level A)"
