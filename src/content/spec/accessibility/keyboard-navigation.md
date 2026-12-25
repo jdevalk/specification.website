@@ -14,6 +14,7 @@ relatedSlugs:
     semantic-html,
     inert-attribute,
     dragging-movements,
+    client-side-navigation,
   ]
 updated: "2026-12-25T00:00:00.000Z"
 wcag:
