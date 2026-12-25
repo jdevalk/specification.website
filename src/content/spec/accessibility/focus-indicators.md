@@ -8,6 +8,9 @@ order: 50
 appliesTo: [all]
 relatedSlugs: [keyboard-navigation, color-contrast, inert-attribute, focus-not-obscured]
 updated: "2026-07-28T00:00:00.000Z"
+wcag:
+  covers: ["2.4.7", "2.4.13"]
+  partly: ["1.4.11"]
 sources:
   - title: "WCAG 2.4.7 — Focus Visible (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html"

@@ -8,6 +8,8 @@ order: 75
 appliesTo: [all]
 relatedSlugs: [title, lazy-loading, third-party-scripts, frame-ancestors, aria-usage]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  partly: ["4.1.2"]
 sources:
   - title: "H64: Using the title attribute of the iframe element"
     url: "https://www.w3.org/WAI/WCAG22/Techniques/html/H64"
