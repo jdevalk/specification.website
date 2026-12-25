@@ -123,7 +123,6 @@ body {
   margin-top: 2.5rem;
   margin-bottom: 0.75rem;
   letter-spacing: -0.01em;
-  scroll-margin-top: 7rem;
   /* Even out short heading wraps so they don't strand a lone word.
      Falls back to normal wrapping where unsupported. See
      /spec/foundations/text-wrap/. */
@@ -140,7 +139,6 @@ body {
   color: var(--color-ink-900);
   margin-top: 1.75rem;
   margin-bottom: 0.5rem;
-  scroll-margin-top: 7rem;
   text-wrap: balance;
 }
 .prose-spec h4 {

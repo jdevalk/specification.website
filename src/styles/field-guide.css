@@ -61,13 +61,11 @@ a {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-:where([id]) {
-  scroll-margin-top: 10rem;
-}
-/* Leave keyboard focus clear of both rows of the sticky header. */
-@media (min-height: 30rem) {
-  :where(main, .sibling-banner, .site-footer) :focus-visible {
-    scroll-margin-top: 10rem;
+/* Reserve space on the scroller itself. Keyboard navigation can scroll
+   a search result into view before the link matches :focus-visible. */
+@media (height > 30rem) {
+  html {
+    scroll-padding-top: 10rem;
   }
 }
 .site-header {
@@ -208,9 +206,6 @@ a {
   grid-template-columns: minmax(0, 1fr);
   gap: 0 2.5rem;
 }
-.catalog-page section {
-  scroll-margin-top: 10rem;
-}
 .catalog-page section h2 {
   font-size: 2rem;
 }
@@ -329,9 +324,6 @@ a {
 .checklist-tools__note a {
   text-decoration: underline;
 }
-.checklist-page section {
-  scroll-margin-top: 10rem;
-}
 .checklist-page section h2 {
   font-size: 2rem;
   line-height: 1.2;
@@ -396,9 +388,6 @@ a {
 .wcag-table:not(.wcag-summary) th:nth-child(2) {
   width: 3.5rem;
 }
-.wcag-table tr {
-  scroll-margin-top: 7rem;
-}
 .wcag-table tr:target {
   background: var(--color-ink-100);
 }
@@ -432,9 +421,6 @@ a {
 }
 .history-page li h3 {
   font-size: 1.375rem;
-}
-.history-page li {
-  scroll-margin-top: 10rem;
 }
 .sibling-banner {
   margin-top: 4rem;
@@ -575,9 +561,6 @@ html[lang] {
 /* The checklist has its own in-page category navigation. */
 body:has(.checklist-page) .site-header > div:last-child {
   display: none;
-}
-.prose-spec :is(h2, h3) {
-  scroll-margin-top: 10rem;
 }
 .error-page > div > a {
   border-radius: 0;

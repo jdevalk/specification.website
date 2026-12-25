@@ -314,7 +314,6 @@ body:has(.field-guide) > .site-header > div:last-child {
   display: grid;
   gap: var(--field-space-xl);
   padding-block: var(--field-space-2xl);
-  scroll-margin-top: 7rem;
 }
 .agent-section > div > p {
   margin-top: var(--field-space-lg);
