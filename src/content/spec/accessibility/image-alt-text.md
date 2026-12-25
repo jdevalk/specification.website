@@ -6,7 +6,7 @@ summary: "Every <img> element must have an alt attribute. The value describes th
 status: required
 order: 20
 appliesTo: [all]
-relatedSlugs: [semantic-html, link-text]
+relatedSlugs: [semantic-html, link-text, ai-content-disclosure]
 updated: "2026-05-29T09:13:20.000Z"
 sources:
   - title: "WCAG 1.1.1 — Non-text Content (Level A)"
