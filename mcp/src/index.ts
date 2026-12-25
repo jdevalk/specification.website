@@ -132,10 +132,10 @@ const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
   'Access-Control-Allow-Headers':
-    'Content-Type, Mcp-Session-Id, Mcp-Protocol-Version, Mcp-Method, Mcp-Name',
+    'Content-Type, If-None-Match, Mcp-Session-Id, Mcp-Protocol-Version, Mcp-Method, Mcp-Name',
   // Deprecation/Sunset/Link are exposed so a browser-based client can
   // actually read them — without this they are invisible to fetch().
-  'Access-Control-Expose-Headers': 'Mcp-Session-Id, Deprecation, Sunset, Link',
+  'Access-Control-Expose-Headers': 'ETag, Mcp-Session-Id, Deprecation, Sunset, Link',
   'Access-Control-Max-Age': '86400',
 };
 
@@ -377,7 +377,7 @@ function htmlLanding(): Response {
 
 <h2>Discovery</h2>
 <ul>
-  <li>MCP server card: <a href="https://specification.website/.well-known/mcp/server-card.json">specification.website/.well-known/mcp/server-card.json</a></li>
+  <li>MCP server card: <a href="/mcp/server-card"><code>/mcp/server-card</code></a></li>
   <li>A2A agent card: <a href="https://specification.website/.well-known/agent-card.json">specification.website/.well-known/agent-card.json</a></li>
   <li>Spec pages: <a href="https://specification.website/spec/agent-readiness/mcp-and-tool-discovery/">mcp-and-tool-discovery</a>, <a href="https://specification.website/spec/agent-readiness/a2a-agent-cards/">a2a-agent-cards</a></li>
   <li>Source: <a href="https://github.com/jdevalk/specification.website">github.com/jdevalk/specification.website</a></li>
@@ -390,35 +390,58 @@ function htmlLanding(): Response {
   });
 }
 
-function metadata(): Response {
-  return new Response(
-    JSON.stringify(
-      {
-        name: SERVER_INFO.name,
-        title: SERVER_INFO.title,
-        version: SERVER_INFO.version,
-        protocolVersion: PROTOCOL_VERSION,
-        transport: 'http',
-        endpoint: 'https://mcp.specification.website/mcp',
-        capabilities: { tools: true, prompts: true },
-        tools: TOOLS.map((t) => ({ name: t.name, description: t.description })),
-        prompts: PROMPTS.map((p) => ({ name: p.name, description: p.description })),
-        manifest: {
-          generatedAt: manifest.generatedAt,
-          pages: manifest.pages.length,
-          categories: manifest.categories.length,
-        },
-        sources: {
-          site: 'https://specification.website',
-          repo: 'https://github.com/jdevalk/specification.website',
-          spec: 'https://specification.website/spec/agent-readiness/mcp-and-tool-discovery/',
-        },
-      },
-      null,
-      2,
-    ),
-    { headers: JSON_HEADERS },
-  );
+// MCP Server Card (SEP-2127), served at `<streamable-http-url>/server-card`,
+// the location the extension reserves. The same document stays available at the
+// older /.well-known/mcp/server-card.json, here and on the Pages site
+// (public/.well-known/mcp/server-card.json, which `npm test` compares to this).
+// A card says where to connect. It lists no tools or prompts: clients read
+// those from the live server.
+const SERVER_CARD = {
+  $schema: 'https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json',
+  // Reverse-DNS namespace, then the runtime serverInfo name.
+  name: `website.specification/${SERVER_INFO.name}`,
+  title: SERVER_INFO.title,
+  version: SERVER_INFO.version,
+  // The schema caps this at 100 characters.
+  description: 'Search, read and audit against The Website Specification, with the status of every item.',
+  websiteUrl: SERVER_INFO.websiteUrl,
+  repository: {
+    url: 'https://github.com/jdevalk/specification.website',
+    source: 'github',
+    subfolder: 'mcp',
+  },
+  icons: SERVER_INFO.icons,
+  remotes: [
+    {
+      type: 'streamable-http',
+      url: 'https://mcp.specification.website/mcp',
+      supportedProtocolVersions: SUPPORTED_PROTOCOL_VERSIONS,
+    },
+  ],
+};
+
+async function serverCardResponse(request: Request): Promise<Response> {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response('Method not allowed.', {
+      status: 405,
+      headers: { Allow: 'GET, HEAD, OPTIONS', 'Content-Type': 'text/plain', ...CORS_HEADERS },
+    });
+  }
+  const body = JSON.stringify(SERVER_CARD, null, 2);
+  const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(body));
+  const hex = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, '0')).join('');
+  const etag = `"${hex.slice(0, 32)}"`;
+  const headers = { 'Cache-Control': 'public, max-age=3600', ETag: etag, ...CORS_HEADERS };
+  // Weak comparison: an intermediary that compresses may have added the W/.
+  const match = (request.headers.get('if-none-match') || '')
+    .split(',')
+    .map((t) => t.trim().replace(/^W\//, ''));
+  if (match.includes(etag) || match.includes('*')) {
+    return new Response(null, { status: 304, headers });
+  }
+  return new Response(request.method === 'HEAD' ? null : body, {
+    headers: { 'Content-Type': 'application/mcp-server-card+json', ...headers },
+  });
 }
 
 function agentCardResponse(): Response {
@@ -785,8 +808,9 @@ export default {
       case '/a2a/v1':
       case '/a2a/v1/':
         return handleA2a(request, env);
+      case '/mcp/server-card':
       case '/.well-known/mcp/server-card.json':
-        return metadata();
+        return serverCardResponse(request);
       case '/.well-known/agent-card.json':
         return agentCardResponse();
       case '/.well-known/glama.json':

@@ -136,8 +136,8 @@
       "anchor": "https://mcp.specification.website/mcp",
       "service-desc": [
         {
-          "href": "https://specification.website/.well-known/mcp/server-card.json",
-          "type": "application/json",
+          "href": "https://mcp.specification.website/mcp/server-card",
+          "type": "application/mcp-server-card+json",
           "title": "MCP server card"
         }
       ],

@@ -7,11 +7,8 @@ status: optional
 order: 80
 appliesTo: [all]
 relatedSlugs: [agent-readiness-overview, machine-readable-formats, llms-txt, link-headers, api-catalog, agent-skills-discovery, a2a-agent-cards, webmcp, nlweb, agentic-resource-discovery, oauth-protected-resource, deprecation-and-sunset, universal-commerce-protocol, agentic-commerce-protocol, search-for-agents]
-updated: "2026-12-11T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
-  - title: "Model Context Protocol"
-    url: "https://modelcontextprotocol.io/"
-    publisher: "Anthropic / MCP project"
   - title: "MCP specification"
     url: "https://modelcontextprotocol.io/specification"
     publisher: "MCP project"
@@ -20,6 +17,9 @@ sources:
     publisher: "MCP project"
   - title: "MCP 2026-07-28 — Streamable HTTP transport"
     url: "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http"
+    publisher: "MCP project"
+  - title: "SEP-2127: MCP Server Cards - HTTP Server Discovery"
+    url: "https://modelcontextprotocol.io/seps/2127-mcp-server-cards"
     publisher: "MCP project"
 ---
 
@@ -35,7 +35,7 @@ The practical consequence is that an MCP server is now a plain request/response 
 
 This is relevant when your site exposes actions a user might want an agent to take: search a catalogue, create a ticket, book an appointment, query an account. For static content sites and blogs, MCP often adds little — well-cached HTML and a feed are enough. The exception is structured content sites where the data is filterable: a documentation set, a spec, a knowledge base. There an MCP server lets an agent ask "list all required SEO topics" or "give me the canonical CSP page" in a single typed call, instead of crawling and parsing.
 
-This site ships such a server as a worked example. See [mcp.specification.website](https://mcp.specification.website/) for the live endpoint, [`/.well-known/mcp/server-card.json`](/.well-known/mcp/server-card.json) for the discovery document, and the [`mcp/` directory of the source repo](https://github.com/jdevalk/specification.website/tree/main/mcp) for the Cloudflare Worker implementation. Its reference tools declare `readOnlyHint: true` and an `outputSchema`, so clients get typed results alongside the human-readable text. It serves 2026-07-28 and still answers the handshake-based revisions back to 2025-03-26 on the same endpoint — see [supporting both eras](#supporting-both-eras) below.
+This site ships such a server as a worked example. See [mcp.specification.website](https://mcp.specification.website/) for the live endpoint, [`/mcp/server-card`](https://mcp.specification.website/mcp/server-card) for its [server card](#publish-a-server-card), and the [`mcp/` directory of the source repo](https://github.com/jdevalk/specification.website/tree/main/mcp) for the Cloudflare Worker implementation. Its reference tools declare `readOnlyHint: true` and an `outputSchema`, so clients get typed results alongside the human-readable text. It serves 2026-07-28 and still answers the handshake-based revisions back to 2025-03-26 on the same endpoint — see [supporting both eras](#supporting-both-eras) below.
 
 Larger reference sites are reaching the same conclusion. In 2026 MDN — the canonical web-platform documentation — [shipped its own MCP server](https://developer.mozilla.org/en-US/blog/introducing-mdn-mcp-server/), exposing its docs and Baseline browser-compatibility data over the same protocol so agents query it directly instead of scraping pages. When the material a developer would otherwise read by hand becomes a typed, queryable tool, that is the signal a corpus is worth serving over MCP.
 
@@ -55,12 +55,43 @@ Adoption is real but uneven. Treat it as an emerging convention worth investing 
 - Decide what you want agents to do. Read-only tools (`search_products`, `get_order_status`) are a safe first step; write tools (`create_ticket`, `update_address`) come with stronger auth requirements.
 - Build an MCP server. The reference SDKs cover TypeScript, Python, and others; see [modelcontextprotocol.io](https://modelcontextprotocol.io/).
 - Host it at a discoverable URL such as `/mcp` or a subdomain like `mcp.example.com`. Document the endpoint in your developer docs and link it from [/llms.txt](/spec/agent-readiness/llms-txt/).
-- **Publish a server card.** Ship `/.well-known/mcp/server-card.json` describing the server's name, version, transport, endpoint URL, capabilities, tools, and prompts. Add a `Link: </.well-known/mcp/server-card.json>; rel="mcp"` header on your main site so the card is discoverable without guessing the path — see [HTTP Link headers](/spec/agent-readiness/link-headers/) and [`/.well-known/api-catalog`](/spec/well-known/api-catalog/).
+- **Publish a server card**, so a client can find the endpoint and connect without manual set-up. See [below](#publish-a-server-card).
 - Use OAuth 2.1 (the MCP spec aligns with it) for any tool that touches user data. Never accept long-lived API keys in tool calls.
 - Keep tool descriptions short and precise. Agents pick which tool to call from the description. State what the tool does *not* cover and which sibling tool to use instead, so the agent disambiguates without a trial call.
 - **Declare behaviour with annotations.** Each tool can carry hints — `readOnlyHint`, `idempotentHint`, `destructiveHint`, `openWorldHint` — that tell a client whether the tool has side effects, is safe to retry, or reaches beyond a closed corpus. A read-only search over bundled data should advertise `readOnlyHint: true` and `openWorldHint: false`. Clients and gateways read these to decide what to call without prompting the user.
 - **Return structured output, not just prose.** Since the 2025-06-18 revision a tool can declare an `outputSchema` and return a matching `structuredContent` object next to the human-readable text. A calling agent then consumes typed data instead of re-parsing Markdown. Document every field and version the output schema as carefully as the input one.
 - Version the schema. Renaming a tool or changing its input shape is a breaking change.
+
+### Publish a server card
+
+A server card is a small JSON file that tells a client where your server is and which protocol versions it speaks:
+
+```json
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/v1/server-card.schema.json",
+  "name": "com.example/orders",
+  "version": "1.2.0",
+  "description": "Search the catalogue and check the status of an order.",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://example.com/mcp",
+      "supportedProtocolVersions": ["2026-07-28"]
+    }
+  ]
+}
+```
+
+- **Serve it at your endpoint's URL plus `/server-card`**, for example `https://example.com/mcp/server-card`. Any URL is allowed, but this is the reserved one.
+- **List it in your [AI Catalog](/spec/agent-readiness/agentic-resource-discovery/).** Clients learn the card's address from there and do not guess it.
+- **Send `Content-Type: application/mcp-server-card+json` and `Access-Control-Allow-Origin: *`**, plus `Cache-Control` and an `ETag`.
+- **Write the name as `namespace/name`**, with your domain reversed, and keep the description to 100 characters.
+
+**A card is not a list of tools.** The format leaves out tools, resources, prompts and capabilities on purpose, because they can differ by user and by deployment. A client gets them from the live server, and where the two disagree the live server wins.
+
+Older guides, including an earlier version of this page, put the card at `/.well-known/mcp/server-card.json`. The [discovery document](https://github.com/modelcontextprotocol/ext-server-card/blob/main/docs/discovery.md) now lists a `.well-known` location as considered and not recommended. This site still serves an identical copy there for clients that look for it.
+
+The proposal is Final, but the extension's repository still labels the work experimental, so the format can change.
 
 ### Supporting both eras
 
@@ -86,6 +117,7 @@ Watch the [deprecated features registry](https://modelcontextprotocol.io/specifi
 - Mixing read and write tools without clear naming. Make destructive actions obvious in the tool name.
 - Annotations that lie. Marking a write tool `readOnlyHint: true` is worse than omitting the hint — clients trust it and skip the confirmation a destructive call deserves.
 - Treating MCP as a replacement for documentation. It complements it; it does not replace it.
+- Listing tools in the server card. The list goes stale, and clients are told to ask the server instead.
 - Assuming a session exists. Anything the old handshake let you stash for the duration of a connection — negotiated version, client identity, per-session state — now has to arrive on each request or be derived from it.
 - Dropping legacy support the day you adopt the new revision. Older clients cannot fall forward; they just break.
 
@@ -93,6 +125,7 @@ Watch the [deprecated features registry](https://modelcontextprotocol.io/specifi
 
 - Connect your server with the MCP Inspector or a reference client and confirm tools list, call, and return as expected.
 - Call `server/discover` and check it reports the versions you actually serve. A version you list here is one a client may send on its next request.
+- Fetch the server card from the URL in your AI Catalog. Its `version` and `supportedProtocolVersions` should match what the server reports.
 - Send a request whose `MCP-Protocol-Version` header disagrees with the body, and one for a version you do not implement. The first must be rejected as a header mismatch, the second with the list of versions you do support.
 - If you serve both eras, run an old client through `initialize` after every change. It is the path that breaks silently, because nothing in your own tooling exercises it.
 - Review the OAuth flow end to end.

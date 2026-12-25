@@ -3,7 +3,7 @@
 A Cloudflare Worker exposing [The Website Specification](https://specification.website) as an [MCP](https://modelcontextprotocol.io/) server. Public read-only reference tools, plus an optional public GitHub feedback writer.
 
 **Live endpoint:** <https://mcp.specification.website/mcp>
-**Server card:** <https://specification.website/.well-known/mcp/server-card.json>
+**Server card:** <https://mcp.specification.website/mcp/server-card>
 **Spec page:** [/spec/agent-readiness/mcp-and-tool-discovery/](https://specification.website/spec/agent-readiness/mcp-and-tool-discovery/)
 
 ## Tools

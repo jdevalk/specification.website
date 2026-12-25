@@ -25,7 +25,7 @@ export const site = {
   mcp: {
     endpoint: "https://mcp.specification.website/mcp",
     landing: "https://mcp.specification.website/",
-    serverCard: "/.well-known/mcp/server-card.json",
+    serverCard: "https://mcp.specification.website/mcp/server-card",
   },
 } as const;
 
