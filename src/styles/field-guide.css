@@ -1,13 +1,13 @@
 @font-face {
   font-family: "Field Archivo";
-  src: url("/fonts/archivo-regular.ttf") format("truetype");
+  src: url("/fonts/archivo-regular.woff2") format("woff2");
   font-weight: 400;
   font-style: normal;
   font-display: swap;
 }
 @font-face {
   font-family: "Field Archivo";
-  src: url("/fonts/archivo-extrabold.ttf") format("truetype");
+  src: url("/fonts/archivo-extrabold.woff2") format("woff2");
   font-weight: 800;
   font-style: normal;
   font-display: swap;
