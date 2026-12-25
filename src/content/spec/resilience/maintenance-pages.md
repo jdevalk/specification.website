@@ -6,7 +6,7 @@ summary: "When the site is intentionally offline, return HTTP 503 with a Retry-A
 status: recommended
 order: 20
 appliesTo: [all]
-relatedSlugs: [error-pages, monitoring-uptime, graceful-degradation, robots-for-ai-crawlers]
+relatedSlugs: [error-pages, monitoring-uptime, graceful-degradation, robots-for-ai-crawlers, problem-details]
 updated: "2026-12-24T00:00:00.000Z"
 sources:
   - title: "RFC 9110 — HTTP Semantics: 503 Service Unavailable"
