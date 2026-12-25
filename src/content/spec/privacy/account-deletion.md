@@ -6,7 +6,7 @@ summary: "If people can create an account on your site, let them delete it there
 status: recommended
 order: 70
 appliesTo: [all]
-relatedSlugs: [privacy-policy, data-minimization, security/clear-site-data]
+relatedSlugs: [privacy-policy, data-minimization, clear-site-data]
 updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Privacy Principles"
