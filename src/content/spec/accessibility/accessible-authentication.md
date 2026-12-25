@@ -9,6 +9,8 @@ appliesTo: [all]
 relatedSlugs:
   [form-labels, form-errors, mobile-form-inputs, webauthn, redundant-entry, consistent-help, passkeys]
 updated: "2026-07-09T00:00:00.000Z"
+wcag:
+  covers: ["3.3.8", "3.3.9"]
 sources:
   - title: "WCAG 3.3.8 — Accessible Authentication (Minimum) (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/accessible-authentication-minimum.html"
