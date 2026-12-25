@@ -6,8 +6,8 @@ summary: "Keep main-thread tasks under the 50 ms long-task threshold: break up l
 status: recommended
 order: 15
 appliesTo: [all]
-relatedSlugs: [core-web-vitals, script-loading, visibility-aware-rendering]
-updated: "2026-11-16T00:00:00.000Z"
+relatedSlugs: [core-web-vitals, script-loading, css-containment, visibility-aware-rendering]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Long Animation Frames API"
     url: "https://www.w3.org/TR/long-animation-frames/"
@@ -18,6 +18,9 @@ sources:
   - title: "web.dev — Optimize long tasks"
     url: "https://web.dev/articles/optimize-long-tasks"
     publisher: "web.dev"
+  - title: "Optimize DOM size"
+    url: "https://developer.chrome.com/docs/performance/insights/dom-size"
+    publisher: "Chrome for Developers"
   - title: "MDN — Scheduler.yield()"
     url: "https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield"
     publisher: "MDN"
@@ -39,6 +42,7 @@ INP is a Core Web Vital, and its failures are rarely mysterious in retrospect: a
 - **Yield with `scheduler.yield()`.** Awaiting it returns control to the browser so pending input and rendering can run, then resumes your task ahead of lower-priority queued work — unlike `setTimeout(0)`, which rejoins the back of the queue. Check a deadline (`performance.now()` against a 50 ms budget) or an abort signal each iteration rather than yielding on every step; yielding itself is not free. The Scheduler API is not Baseline as of November 2026 — Chrome and Edge since version 129 (September 2024), Firefox since 142 (August 2025), Safari has not shipped it — so feature-detect and fall back to a `setTimeout` or message-channel yield.
 - **Schedule by priority where you can.** `scheduler.postTask()` with `user-blocking`, `user-visible`, and `background` priorities lets input-critical work jump the queue ahead of analytics and prefetch bookkeeping on the same API surface.
 - **Do not create the tasks in the first place.** Defer non-critical scripts (see [script loading](/spec/performance/script-loading/)), split initialisation so first render is not gated on every feature's setup, and keep event handlers thin: record the intent, do the heavy state and DOM work in yielded slices.
+- **Keep the DOM small enough to update quickly.** Not every long task is JavaScript. After a script changes the page, the browser recalculates styles and layout, and `scheduler.yield()` cannot split that work. It grows with the number of elements affected, so one class change high in a very large page can cost more than the script that made it. There is no safe number of elements. The old Lighthouse audit complained above 1,400 nodes, but since version 13 (October 2025) its "Optimize DOM size" insight fails only when a single layout or style recalculation takes more than 40 ms. If yours does: remove wrapper elements, page through long lists instead of rendering them whole, add hidden panels when they are opened, and use [CSS containment](/spec/performance/css-containment/) so that a change in one part leaves the rest alone.
 - **Measure in the field, not only in the lab.** A lab trace shows your machine's tasks. LoAF entries (`long-animation-frame`, over 50 ms) with their script attribution show your users': aggregate by source in your real-user monitoring and fix the offenders by total blocking contribution, not by count.
 
 ## Common mistakes
@@ -47,11 +51,13 @@ INP is a Core Web Vital, and its failures are rarely mysterious in retrospect: a
 - Breaking up rendering work but not third-party work: tag managers, consent tooling, and chat widgets are frequent top long-task sources and the least examined.
 - Treating hydration or initialisation as exempt because it happens "at load": a 2-second blocked main thread during load is also delayed input for the user already trying to scroll or tap.
 - Optimising the lab's INP with synthetic clicks while field LoAF data points at different scripts entirely.
+- Cutting elements to reach a target count on a page whose updates are already fast, or blaming scripts for time that the trace shows as "Recalculate Style" or "Layout".
 - Yielding unconditionally inside hot loops, paying the yield overhead thousands of times for tasks that would have finished within budget unsliced.
 
 ## Verification
 
 - In your RUM data, list long-animation-frame entries by script source for real sessions; the top contributors should be known, budgeted, and shrinking.
 - Throttle CPU (4–6×) in DevTools and repeat the page's core interactions: input responses stay visibly immediate, with no main-thread task over 50 ms in the trace attributable to first-party code.
+- In the same trace, look at the "Recalculate Style" and "Layout" entries. Selecting a "Recalculate Style" entry shows how many elements it affected.
 - Audit third-party scripts the same way and raise offenders with their vendors, with LoAF attribution as evidence.
 - Confirm the yield path feature-detects `scheduler.yield` and that the fallback still caps task length on browsers without it.
