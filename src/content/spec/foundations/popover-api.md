@@ -6,7 +6,7 @@ summary: "Replace ARIA-puzzled JavaScript modals, menus, and tooltips with a nat
 status: recommended
 order: 130
 appliesTo: [all]
-relatedSlugs: [semantic-html, aria-usage, keyboard-navigation, focus-indicators, anchor-positioning, invoker-commands, customizable-select, dialog-element]
+relatedSlugs: [semantic-html, aria-usage, keyboard-navigation, focus-indicators, anchor-positioning, invoker-commands, customizable-select, dialog-element, hover-and-focus-content]
 updated: "2026-12-18T00:00:00.000Z"
 sources:
   - title: "HTML Standard — Popover"
