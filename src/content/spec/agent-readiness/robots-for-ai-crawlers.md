@@ -6,7 +6,7 @@ summary: "Major AI vendors publish named user-agents for their crawlers. Setting
 status: recommended
 order: 40
 appliesTo: [all]
-relatedSlugs: [robots-txt, meta-robots, content-signals, tdmrep, agent-readiness-overview, llms-txt, web-bot-auth]
+relatedSlugs: [robots-txt, meta-robots, content-signals, tdmrep, agent-readiness-overview, llms-txt, web-bot-auth, verifying-crawlers]
 updated: "2026-11-04T00:00:00.000Z"
 sources:
   - title: "OpenAI — Overview of OpenAI Crawlers"
