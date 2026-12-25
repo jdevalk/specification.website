@@ -7,7 +7,7 @@ status: required
 order: 10
 appliesTo: [all]
 relatedSlugs: [tls-configuration, hsts, cookie-attributes, caa-records, content-security-policy, mixed-content, dane]
-updated: "2026-12-22T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 9846 — The Transport Layer Security (TLS) Protocol Version 1.3"
     url: "https://www.rfc-editor.org/rfc/rfc9846"
@@ -27,6 +27,9 @@ sources:
   - title: "Mozilla SSL Configuration Generator"
     url: "https://ssl-config.mozilla.org/"
     publisher: "Mozilla"
+  - title: "Latest Baseline Requirements"
+    url: "https://cabforum.org/working-groups/server/baseline-requirements/requirements/"
+    publisher: "CA/Browser Forum"
 ---
 
 ## What it is
@@ -78,7 +81,7 @@ This site has no authenticated API, so it ships only the redirect.
 Cipher and protocol checklist:
 
 - TLS 1.3 enabled, TLS 1.2 enabled, everything older disabled.
-- OCSP stapling on.
+- OCSP stapling only if your certificate authority still runs OCSP. See [certificate lifetimes](#certificate-lifetimes) below.
 - ECDHE key exchange only, on TLS 1.2 as well as 1.3.
 - Hybrid post-quantum key agreement offered on TLS 1.3 — `X25519MLKEM768`.
 - A complete certificate chain — serve the intermediate, not just the leaf.
@@ -91,6 +94,22 @@ The fourth line is the newer one. RFC 10024 (August 2026) put three hybrid mecha
 
 It is worth being precise about what this protects, because "post-quantum" gets used as though it were one switch. Hybrid key agreement defends **confidentiality**, and it defends it retroactively: traffic captured today can be stored and decrypted years from now once a sufficient quantum computer exists, so the fix has to be deployed before the threat arrives rather than after. **Authentication** — the certificate chain proving you are the right host — is a separate migration, still governed by CA and root-programme timelines, and nothing you configure on your server today completes it. Turning on `X25519MLKEM768` is real progress on the first problem and no progress at all on the second.
 
+### Certificate lifetimes
+
+A certificate used to be something you renewed once a year. That is no longer possible. The CA/Browser Forum rules, which every publicly trusted certificate authority follows, set a maximum validity that keeps falling:
+
+| Certificate issued from | Maximum validity |
+| ----------------------- | ---------------- |
+| 15 March 2026           | 200 days         |
+| 15 March 2027           | 100 days         |
+| 15 March 2029           | 47 days          |
+
+The time a CA may reuse an earlier check that you control the domain falls too, to 10 days from March 2029. So the validation step has to be automated as well, not only the installation of the certificate.
+
+"We already automate it" is not the end of the matter. Automation that renews on a fixed number of days breaks when the lifetime drops below that number. Let's Encrypt moves its default from 90 days to 64 in February 2027 and to 45 in February 2028, and [warns that a hardcoded 60-day interval will then be too long](https://letsencrypt.org/2025/12/02/from-90-to-45). Use an ACME client that supports [ACME Renewal Information](https://www.rfc-editor.org/rfc/rfc9773) (RFC 9773), which lets the CA say when to renew, or renew at about two thirds of the certificate's lifetime. Then [monitor the expiry date](/spec/resilience/monitoring-uptime/) from outside, because a failed renewal is silent until the certificate runs out.
+
+OCSP, the older way to check whether a certificate was revoked, is on its way out. CAs have not been obliged to run it since March 2024, and Let's Encrypt [switched its service off in August 2025](https://letsencrypt.org/2025/08/06/ocsp-service-has-reached-end-of-life). Its certificates contain no OCSP address, so a server has nothing to staple. Leaving stapling on does no good there, and older checklists that demand it are out of date.
+
 ## Common mistakes
 
 - [Mixed content](/spec/security/mixed-content/): an HTTPS page that loads a script, image, or iframe over HTTP. Browsers block it.
@@ -100,13 +119,15 @@ It is worth being precise about what this protects, because "post-quantum" gets 
 - Carrying `DHE` or RSA key exchange suites in a TLS 1.2 configuration written before July 2026. Both are now `MUST NOT`.
 - Treating post-quantum readiness as a certificate purchase. Hybrid key agreement is a server configuration change; post-quantum certificates are a separate, later migration.
 - Letting a platform-wide "always use HTTPS" redirect cover an authenticated API. The call succeeds, and the credential leaks on every request.
-- Forgetting to renew. Automate it.
+- A yearly renewal reminder in a calendar. No certificate issued since March 2026 lasts that long.
+- Automated renewal on a fixed interval, with nobody alerted when it fails.
 
 ## Verification
 
 - Run the [Qualys SSL Labs test](https://www.ssllabs.com/ssltest/) and aim for an A or A+.
 - `curl -vI https://example.com` should report `TLS 1.3` or `TLS 1.2` and a valid chain.
 - Check the negotiated group from a current browser or from SSL Labs; on TLS 1.3 it should read `X25519MLKEM768`, not plain `x25519`.
+- `openssl s_client -connect example.com:443 -servername example.com </dev/null | openssl x509 -noout -dates` prints the validity dates. Less than a quarter of the lifetime left means that renewal has probably stopped working.
 - Visit `http://example.com` and confirm it 301s to `https://`.
 - For an authenticated API, send a made-up token with `curl -i -H "Authorization: Bearer test" http://api.example.com/`. Expect a `403` or a refused connection, not a `301`. Never test with a real key.
 - Check the browser console for mixed-content warnings.
