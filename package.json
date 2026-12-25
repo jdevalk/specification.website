@@ -67,6 +67,9 @@
     "webmcp-types": "^0.2.1"
   },
   "overrides": {
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
     "esbuild": "$esbuild",
     "glob": "^14.0.7",
     "minimatch": "^11.0.10"

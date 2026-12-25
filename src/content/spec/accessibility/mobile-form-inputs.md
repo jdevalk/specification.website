@@ -8,6 +8,8 @@ order: 150
 appliesTo: [all]
 relatedSlugs: [form-labels, form-errors, touch-target-size, meta-viewport, accessible-authentication, redundant-entry, autofill]
 updated: "2026-09-19T00:00:00.000Z"
+wcag:
+  partly: ["1.3.5", "1.4.4"]
 sources:
   - title: "HTML Living Standard — The inputmode attribute"
     url: "https://html.spec.whatwg.org/multipage/interaction.html#input-modalities:-the-inputmode-attribute"

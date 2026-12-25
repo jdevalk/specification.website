@@ -8,6 +8,8 @@ order: 40
 appliesTo: [all]
 relatedSlugs: [doctype, meta-charset, theme-color, dynamic-viewport-units, mobile-form-inputs, reflow-and-text-resizing]
 updated: "2026-12-15T00:00:00.000Z"
+wcag:
+  partly: ["1.4.4"]
 sources:
   - title: "MDN — Viewport meta tag"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/meta/name/viewport"

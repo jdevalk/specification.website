@@ -8,6 +8,8 @@ order: 17
 appliesTo: [all]
 relatedSlugs: [meta-viewport, container-queries, focus-not-obscured, data-tables, mobile-form-inputs]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["1.3.4", "1.4.4", "1.4.10", "1.4.12"]
 sources:
   - title: "WCAG 1.4.10 — Reflow (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/reflow.html"

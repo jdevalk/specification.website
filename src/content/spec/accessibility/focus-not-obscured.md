@@ -8,6 +8,8 @@ order: 55
 appliesTo: [all]
 relatedSlugs: [focus-indicators, keyboard-navigation, skip-links, cookie-consent, inert-attribute, reflow-and-text-resizing]
 updated: "2026-07-17T00:00:00.000Z"
+wcag:
+  covers: ["2.4.11", "2.4.12"]
 sources:
   - title: "WCAG 2.4.11 — Focus Not Obscured (Minimum) (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html"

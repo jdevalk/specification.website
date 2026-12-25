@@ -1,0 +1,204 @@
+---
+import BaseLayout from "~/layouts/BaseLayout.astro";
+import Breadcrumbs from "~/components/Breadcrumbs.astro";
+import {
+  wcagPrinciples,
+  wcagUnderstandingUrl,
+  type WcagLevel,
+} from "~/lib/wcag";
+import { getCollection } from "astro:content";
+
+// Derived from the `wcag` front matter of the spec pages. A gap closes when a
+// page claims the criterion there; nothing on this page is edited by hand.
+interface PageLink {
+  title: string;
+  href: string;
+}
+
+const entries = await getCollection("spec", ({ data }) => !data.draft);
+entries.sort(
+  (a, b) =>
+    a.data.order - b.data.order || a.data.title.localeCompare(b.data.title),
+);
+
+const pagesFor = (num: string, field: "covers" | "partly"): PageLink[] =>
+  entries
+    .filter((e) => e.data.wcag?.[field].includes(num))
+    .map((e) => ({
+      title: e.data.title,
+      href: `/spec/${e.data.category}/${e.data.slug ?? e.id.split("/").pop()}/`,
+    }));
+
+const principles = wcagPrinciples.map((p) => ({
+  ...p,
+  criteria: p.criteria.map((c) => {
+    const covers = pagesFor(c.num, "covers");
+    const partly = pagesFor(c.num, "partly");
+    return {
+      ...c,
+      anchor: `sc-${c.num.replaceAll(".", "-")}`,
+      covers,
+      partly,
+      state: covers.length ? "covered" : partly.length ? "partly" : "gap",
+    };
+  }),
+}));
+
+const all = principles.flatMap((p) => p.criteria);
+const levels: WcagLevel[] = ["A", "AA", "AAA"];
+const count = (level: WcagLevel, state: string) =>
+  all.filter((c) => c.level === level && c.state === state).length;
+
+// Level AA conformance needs A and AA, so these are the gaps that matter most.
+const openGaps = all.filter((c) => c.level !== "AAA" && c.state === "gap");
+---
+
+<BaseLayout
+  title="WCAG 2.2 coverage"
+  description="Every WCAG 2.2 success criterion, the pages of the Website Specification that help you meet it, and the criteria no page covers yet."
+  ogImage="/og/wcag-coverage.png"
+>
+  <div class="field-page wcag-page mx-auto max-w-4xl px-4 py-10">
+    <Breadcrumbs
+      crumbs={[{ label: "Home", href: "/" }, { label: "WCAG 2.2 coverage" }]}
+    />
+    <header class="mt-5 border-b border-ink-200 pb-5">
+      <h1 class="text-3xl font-bold tracking-tight text-ink-900 sm:text-4xl">
+        WCAG 2.2 coverage
+      </h1>
+      <p class="mt-2 text-ink-600">
+        Every success criterion in{" "}
+        <a
+          class="underline hover:text-accent-700"
+          href="https://www.w3.org/TR/WCAG22/"
+          rel="external"
+        >
+          WCAG 2.2
+        </a>
+        , the pages here that help you meet it, and the ones we do not cover
+        yet.
+      </p>
+      <p class="mt-2 text-ink-600">
+        This is a map of our guidance, not a conformance claim for this site or
+        for yours. Following every page listed does not make a site conform:
+        that takes testing against the criteria themselves.
+      </p>
+    </header>
+
+    <section class="mt-10">
+      <h2 class="text-xl font-bold text-ink-900">Summary</h2>
+      <p class="mt-2 text-sm text-ink-600">
+        <strong>Covered</strong> means at least one page explains the criterion
+        and how to meet it. <strong>Partly</strong> means a page deals with one
+        aspect of it, or only names it.
+      </p>
+      <table class="wcag-table wcag-summary mt-4">
+        <caption class="sr-only">
+          Criteria covered, by conformance level
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col">Level</th>
+            <th scope="col">Covered</th>
+            <th scope="col">Partly</th>
+            <th scope="col">Not covered</th>
+          </tr>
+        </thead>
+        <tbody>
+          {levels.map((level) => (
+            <tr>
+              <th scope="row">{level}</th>
+              <td>{count(level, "covered")}</td>
+              <td>{count(level, "partly")}</td>
+              <td>{count(level, "gap")}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p class="mt-4 text-sm text-ink-600">
+        Gaps at level AAA are expected. W3C advises against requiring AAA across
+        an entire site, because some content cannot meet all of it.
+      </p>
+    </section>
+
+    {openGaps.length > 0 && (
+      <section class="mt-10">
+        <h2 class="text-xl font-bold text-ink-900">
+          Level A and AA criteria no page covers yet
+        </h2>
+        <ul class="wcag-gaps mt-3">
+          {openGaps.map((c) => (
+            <li>
+              <a href={`#${c.anchor}`}>
+                {c.num} {c.title}
+              </a>{" "}
+              ({c.level})
+            </li>
+          ))}
+        </ul>
+        <p class="mt-3 text-sm text-ink-600">
+          Want to fill one?{" "}
+          <a class="underline hover:text-accent-700" href="/contribute/">
+            Propose a page
+          </a>
+          .
+        </p>
+      </section>
+    )}
+
+    {principles.map((p) => (
+      <section class="mt-10">
+        <h2 class="text-xl font-bold text-ink-900" id={`principle-${p.num}`}>
+          {p.num}. {p.title}
+        </h2>
+        <table class="wcag-table mt-3" aria-labelledby={`principle-${p.num}`}>
+          <thead>
+            <tr>
+              <th scope="col">Success criterion</th>
+              <th scope="col">Level</th>
+              <th scope="col">Pages</th>
+            </tr>
+          </thead>
+          <tbody>
+            {p.criteria.map((c) => (
+              <tr id={c.anchor}>
+                <th scope="row">
+                  <a href={wcagUnderstandingUrl(c)} rel="external">
+                    {c.num} {c.title}
+                  </a>
+                </th>
+                <td>{c.level}</td>
+                <td>
+                  {c.state === "gap" && (
+                    <span class="text-ink-500">Not covered</span>
+                  )}
+                  {c.covers.length > 0 && (
+                    <ul>
+                      {c.covers.map((page) => (
+                        <li>
+                          <a href={page.href}>{page.title}</a>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {c.partly.length > 0 && (
+                    <>
+                      <p class="text-ink-500">Partly:</p>
+                      <ul>
+                        {c.partly.map((page) => (
+                          <li>
+                            <a href={page.href}>{page.title}</a>
+                          </li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    ))}
+  </div>
+</BaseLayout>

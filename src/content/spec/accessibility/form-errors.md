@@ -8,6 +8,9 @@ order: 110
 appliesTo: [all]
 relatedSlugs: [form-labels, aria-usage, color-contrast, mobile-form-inputs, accessible-authentication, redundant-entry, status-messages]
 updated: "2026-11-11T00:00:00.000Z"
+wcag:
+  covers: ["3.3.1", "3.3.3"]
+  partly: ["1.4.1", "4.1.3"]
 sources:
   - title: "WCAG 3.3.1 — Error Identification (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/error-identification.html"
