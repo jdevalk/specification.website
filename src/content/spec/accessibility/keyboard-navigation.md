@@ -16,6 +16,8 @@ relatedSlugs:
     dragging-movements,
   ]
 updated: "2026-05-29T09:13:20.000Z"
+wcag:
+  covers: ["2.1.1", "2.1.2", "2.4.3"]
 sources:
   - title: "WCAG 2.1.1 — Keyboard (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"

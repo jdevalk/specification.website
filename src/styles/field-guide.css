@@ -277,6 +277,57 @@ a {
   margin-top: 0.5rem;
   line-height: 1.6;
 }
+/* /wcag-coverage/: criteria tables. Fixed layout so all four line up and the
+   page never scrolls sideways on a phone. */
+.wcag-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  color: var(--color-ink-700);
+}
+.wcag-table :is(th, td) {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-bottom: 1px solid var(--color-ink-200);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: break-word;
+}
+.wcag-table th {
+  color: var(--color-ink-900);
+  font-weight: 600;
+}
+.wcag-table:not(.wcag-summary) th:first-child {
+  width: 46%;
+}
+.wcag-table:not(.wcag-summary) th:nth-child(2) {
+  width: 3.5rem;
+}
+.wcag-table tr {
+  scroll-margin-top: 7rem;
+}
+.wcag-table tr:target {
+  background: var(--color-ink-100);
+}
+.wcag-table li + li,
+.wcag-table ul + p {
+  margin-top: 0.375rem;
+}
+.wcag-page :is(.wcag-table, .wcag-gaps) a {
+  text-decoration: underline;
+}
+.wcag-page :is(.wcag-table, .wcag-gaps) a:hover {
+  color: var(--link-color);
+}
+.wcag-gaps {
+  columns: 2 18rem;
+  font-size: 0.875rem;
+  color: var(--color-ink-700);
+}
+.wcag-gaps li {
+  padding-block: 0.25rem;
+  break-inside: avoid;
+}
 .history-page > div > section > h2 {
   font-size: 1.5rem;
   color: var(--field-green);

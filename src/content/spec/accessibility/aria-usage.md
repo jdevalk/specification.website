@@ -8,6 +8,9 @@ order: 80
 appliesTo: [all]
 relatedSlugs: [semantic-html, form-labels, keyboard-navigation, status-messages]
 updated: "2026-08-21T00:00:00.000Z"
+wcag:
+  covers: ["4.1.2"]
+  partly: ["2.1.1", "2.5.3"]
 sources:
   - title: "ARIA in HTML (W3C Recommendation)"
     url: "https://www.w3.org/TR/html-aria/"
