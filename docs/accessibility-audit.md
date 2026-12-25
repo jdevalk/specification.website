@@ -27,3 +27,9 @@ The following groups cover the 55 current A and AA criteria. Interaction checks 
 ## Further verification
 
 Test the reading and announcement order with VoiceOver/Safari and NVDA/Firefox, particularly dynamic search results and checklist feedback. Check browser zoom and text enlargement on physical devices. Automated scans and simulated keyboard input do not reproduce these experiences.
+
+### Search and navigation regression checks
+
+- On the Search page and in the search dialog, try a query with no matches, a single match and more than ten matches. Compare the spoken total with the visible summary. Reach a result past the first ten. The dialog needs its own status because the rest of the page becomes inert while it is open.
+- Open the dialog from the Search button, then dismiss it and verify focus returns to that button. Repeat from another control using the keyboard shortcut and verify focus returns to the original control.
+- On a category index, check that the category navigation identifies the current page. Open a topic and confirm that the same category is identified as the current location. Use the screen reader's landmarks list to find “On this page” and follow a link to an article heading.

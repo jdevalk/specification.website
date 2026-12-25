@@ -47,9 +47,10 @@ import {
         autofocus
       ></pagefind-input>
       <pagefind-summary instance="page" class="mt-4 block"></pagefind-summary>
+      {/* Pagefind announces the length of the result list, while the summary
+          uses the full count. Let it lazy-load all matches on both surfaces. */}
       <pagefind-results
         instance="page"
-        max-results="10"
         max-sub-results="3"
         class="mt-2 block"
       ></pagefind-results>

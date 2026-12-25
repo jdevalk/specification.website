@@ -175,7 +175,7 @@ a {
 .article-page .prose-spec {
   font-size: 1.0625rem;
 }
-.article-page aside > div,
+.article-page aside > :is(nav, div),
 .article-page .not-prose {
   border-radius: 0;
   padding: 1.5rem;
