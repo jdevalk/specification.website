@@ -6,8 +6,8 @@ summary: "Collect only the personal data you actually need for a specific purpos
 status: recommended
 order: 60
 appliesTo: [all]
-relatedSlugs: [privacy-policy, analytics-privacy, third-party-scripts]
-updated: "2026-05-29T09:13:20.000Z"
+relatedSlugs: [privacy-policy, analytics-privacy, third-party-scripts, referrer-policy]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "GDPR Article 5 — Principles relating to processing of personal data"
     url: "https://gdpr-info.eu/art-5-gdpr/"
@@ -18,6 +18,9 @@ sources:
   - title: "EDPB Guidelines 4/2019 on Article 25 Data Protection by Design and by Default"
     url: "https://www.edpb.europa.eu/documents/guidelines/guidelines-42019-on-article-25-data-protection-by-design-and-by-default_en"
     publisher: "EDPB"
+  - title: "RFC 9110 — HTTP Semantics, section 17.9: Disclosure of Sensitive Information in URIs"
+    url: "https://www.rfc-editor.org/rfc/rfc9110.html#name-disclosure-of-sensitive-inf"
+    publisher: "IETF"
 ---
 
 ## What it is
@@ -34,7 +37,7 @@ Minimisation is also the principle regulators reach for when no other rule clear
 
 ## How to implement
 
-Apply minimisation at four points: collection, storage, logging, and retention.
+Apply minimisation at five points: collection, URLs, storage, logging, and retention.
 
 **Collection.** Walk through every form and every API. For each field, name the purpose. Drop anything that fails the test.
 
@@ -42,6 +45,14 @@ Apply minimisation at four points: collection, storage, logging, and retention.
 - A contact form needs a way to reply. If you reply by email, you do not need a phone number.
 - A delivery address is necessary to deliver a physical product. It is not necessary to download a PDF.
 - Use a country dropdown instead of asking for a full address when only country matters for tax or compliance.
+
+**URLs.** Keep personal data and secrets out of the address, including the query string. HTTPS encrypts a URL on the way to the server, but that is the only place it is protected. The HTTP standard puts it plainly: URLs are "intended to be shared, not secured". They end up in browser history, server and proxy logs, screenshots, copied links, and in every [third-party script](/spec/privacy/third-party-scripts/) on the page, which can read the full address whatever your [`Referrer-Policy`](/spec/security/referrer-policy/) says.
+
+- Submit forms that carry personal details with `POST`, not `GET`.
+- Do not pass an email address, name or account number to the next page in the query string (`/thanks?email=…`). Analytics records it with the page view.
+- Never put a session token or API key in a URL. Use a header or a cookie.
+- Search on sensitive subjects, such as health, needs care: `/search?q=…` is a record of what someone asked. Do not send the query to analytics.
+- Password-reset and sign-in links have to carry a token. Make it single-use and short-lived, load no third-party scripts on the page it opens, and redirect to an address without the token once it has been checked.
 
 **Storage.** Separate identifiers from behavioural data where you can. Hash or tokenise where the raw value is not needed for the operation. For free-text fields, expect users to paste in personal data and plan accordingly.
 
@@ -54,6 +65,7 @@ Apply minimisation at four points: collection, storage, logging, and retention.
 - Treating "we might want this later" as a purpose.
 - Asking for a phone number "in case we need to call" when you never call.
 - Storing IP addresses in analytics or logs indefinitely.
+- Assuming HTTPS makes a query string private.
 - Logging request bodies, including login payloads, in production.
 - A retention policy in the privacy notice that no system enforces.
 - Forgetting that backups age out on their own schedule — deletion needs to flow through to them too.
