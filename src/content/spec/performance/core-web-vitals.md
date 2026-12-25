@@ -7,7 +7,7 @@ status: required
 order: 10
 appliesTo: [all]
 relatedSlugs: [image-optimization, critical-css, lazy-loading, server-side-rendering, server-timing, long-tasks]
-updated: "2026-05-29T20:27:54.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "web.dev — Web Vitals"
     url: "https://web.dev/articles/vitals"
@@ -50,7 +50,7 @@ Slow pages lose users. Field studies consistently show conversion, bounce rate, 
 
 ## How to implement
 
-**LCP** — identify the LCP element (usually a hero image or heading) and make it arrive fast. Serve it from the origin, preload it, avoid lazy-loading it, and keep it out of client-rendered components.
+**LCP** — identify the LCP element (usually a hero image or heading) and make it arrive fast. Serve it from the origin, put it in the HTML with [`fetchpriority="high"`](/spec/performance/preload-prefetch-preconnect/), avoid lazy-loading it, and keep it out of client-rendered components.
 
 **INP** — break up long JavaScript tasks, defer non-critical work, and avoid heavy work in event handlers. Inside a long task, `await scheduler.yield()` between chunks so the browser can process input — the continuation runs at boosted priority, so your work finishes before other queued tasks. To schedule new low-priority work, use `scheduler.postTask(fn, {priority: 'background'})` or `requestIdleCallback`. Audit third-party scripts.
 
