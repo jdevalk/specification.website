@@ -6,8 +6,8 @@ summary: "Serve images in modern formats (AVIF, WebP), at the right size for the
 status: required
 order: 20
 appliesTo: [all]
-relatedSlugs: [lazy-loading, core-web-vitals, preload-prefetch-preconnect]
-updated: "2026-10-19T00:00:00.000Z"
+relatedSlugs: [lazy-loading, core-web-vitals, preload-prefetch-preconnect, ai-content-disclosure]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "HTML Standard — 4.8.4 Images"
     url: "https://html.spec.whatwg.org/multipage/images.html"
@@ -64,7 +64,7 @@ Keep the `<picture>` chain anyway. "Widely available" describes browser versions
 
 **Compress aggressively.** Quality 75–80 in WebP is visually indistinguishable from quality 95 for photos. Use tools such as `sharp`, `squoosh`, or `cwebp`.
 
-**Strip metadata.** EXIF, colour profiles, and thumbnails can add tens of kilobytes per image.
+**Strip most metadata.** Camera data, location and embedded thumbnails can add tens of kilobytes per image. Keep the few fields that carry meaning: creator, copyright, and the Digital Source Type that marks an [AI-generated image](/spec/foundations/ai-content-disclosure/). Keep a colour profile too, unless you convert the image to sRGB.
 
 ## Common mistakes
 
