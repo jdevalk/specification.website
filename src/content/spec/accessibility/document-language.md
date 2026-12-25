@@ -6,7 +6,7 @@ summary: "Set the page's primary language on <html lang> and mark any inline con
 status: required
 order: 120
 appliesTo: [all]
-relatedSlugs: [foundations/html-lang, semantic-html]
+relatedSlugs: [html-lang, semantic-html]
 updated: "2026-05-29T09:13:20.000Z"
 wcag:
   covers: ["3.1.1", "3.1.2"]
