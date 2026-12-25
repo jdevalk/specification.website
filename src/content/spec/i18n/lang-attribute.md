@@ -7,7 +7,7 @@ status: required
 order: 20
 appliesTo: [all]
 relatedSlugs: [hreflang, rtl-support, locale-content, language-switcher, localised-metadata, translate-attribute]
-updated: "2026-05-29T18:54:03.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "WCAG 3.1.2 — Language of Parts (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html"
@@ -31,7 +31,7 @@ something worse by trying to improve it.</p>
 
 ## Why it matters
 
-WCAG 2.4.2 Level A requires a page-level language. [WCAG 3.1.2 Level AA](https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html) requires per-part language declarations for any passage or phrase whose language differs from the surrounding text. The benefits are concrete:
+WCAG 3.1.1 Level A requires a page-level language. [WCAG 3.1.2 Level AA](https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html) requires per-part language declarations for any passage or phrase whose language differs from the surrounding text. The benefits are concrete:
 
 - **Screen readers** switch voice and pronunciation rules. VoiceOver reads a French sentence with a French voice when it sees `lang="fr"`; without it, it mangles the words with the document-language voice.
 - **Browsers** apply the correct spellcheck dictionary, font fallback, hyphenation rules, and quotation marks.
