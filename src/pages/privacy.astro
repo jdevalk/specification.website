@@ -61,13 +61,14 @@ const updated = "2026-12-25";
 
       <h2 id="what-we-collect">What we collect</h2>
       <p>
-        The site sets <strong>no cookies</strong>. It keeps one setting in your
-        browser: if you use the theme switch in the header, your choice,{" "}
-        <code>light</code> or <code>dark</code>, is saved in{" "}
+        The site sets <strong>no cookies</strong>. It can keep two things in
+        your browser. One is your <a href="#checklist-ticks">checklist ticks</a>
+        . The other is your theme: if you use the theme switch in the header,
+        your choice, <code>light</code> or <code>dark</code>, is saved in{" "}
         <code>localStorage</code> under the name <code>theme</code>, so pages
         open in the theme you picked. It is never sent to us, and it stays until
         you clear this site's data in your browser. If you never touch the
-        switch, nothing is saved.
+        switch, no theme is saved.
       </p>
       <p>
         When you visit a page, we collect aggregate analytics via{" "}
@@ -162,6 +163,18 @@ const updated = "2026-12-25";
         </li>
         <li>No advertising network.</li>
       </ul>
+
+      <h2 id="checklist-ticks">Checklist ticks</h2>
+      <p>
+        When you tick an item on the <a href="/checklist/">checklist</a>, your
+        browser saves a list of the ticked items in its local storage, under the
+        name <code>checklist-done</code>, so they are still there when you come
+        back. The list is never sent to us or to anyone else. It stays until you
+        use “Clear all ticks” on that page or clear this site's data in your
+        browser. If you tick nothing, nothing is saved. Should the page hit a
+        JavaScript error, the <a href="#error-monitoring">error report</a> can
+        include your most recent clicks, and those may be ticks.
+      </p>
 
       <h2 id="logs-and-hosting">Logs and hosting</h2>
       <p>

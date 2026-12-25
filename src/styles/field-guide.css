@@ -236,6 +236,78 @@ a {
 .checklist-jumps a:hover {
   text-decoration: underline;
 }
+/* Hidden without script. With script, the space is reserved from the first
+   paint so the list does not jump when /checklist.js sets data-ready. */
+.checklist-tools {
+  display: none;
+  padding-block: 1.5rem;
+  border-bottom: 1px solid var(--field-rule);
+}
+@media (scripting: enabled) {
+  .checklist-tools {
+    display: block;
+    visibility: hidden;
+  }
+}
+.checklist-tools[data-ready] {
+  display: block;
+  visibility: visible;
+}
+.checklist-tools__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+.checklist-tools__field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+}
+.checklist-page .checklist-tools input[type="checkbox"] {
+  margin-top: 0;
+}
+.checklist-tools select,
+.checklist-tools button,
+.checklist-tools textarea {
+  min-height: 2.75rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--field-muted);
+  background: var(--field-paper);
+  color: var(--field-ink);
+}
+.checklist-tools button {
+  cursor: pointer;
+}
+.checklist-tools button:hover {
+  background: var(--field-soft);
+}
+.checklist-tools textarea {
+  display: block;
+  width: 100%;
+  margin-top: 0.5rem;
+  font-family: var(--field-mono);
+  font-size: 0.875rem;
+}
+#checklist-fallback {
+  margin-top: 1rem;
+}
+#checklist-progress {
+  min-height: 1.5rem;
+  margin-top: 1rem;
+  font-weight: 800;
+}
+.checklist-tools__message {
+  min-height: 1.5rem;
+}
+.checklist-tools__note {
+  color: var(--field-muted);
+  font-size: 0.875rem;
+}
+.checklist-tools__note a {
+  text-decoration: underline;
+}
 .checklist-page section {
   scroll-margin-top: 10rem;
 }
@@ -457,6 +529,13 @@ html[lang] {
   }
   .checklist-page {
     color-scheme: light;
+  }
+  .checklist-tools {
+    border-bottom: 0;
+  }
+  .checklist-jumps,
+  .checklist-tools > :not(#checklist-progress) {
+    display: none;
   }
   .article-page aside {
     display: none;
