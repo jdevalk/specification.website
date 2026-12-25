@@ -6,7 +6,7 @@ summary: "Any HTML you did not author must be sanitized before it reaches the DO
 status: recommended
 order: 93
 appliesTo: [all]
-relatedSlugs: [trusted-types, content-security-policy, subresource-integrity]
+relatedSlugs: [trusted-types, content-security-policy, subresource-integrity, hidden-ai-instructions]
 updated: "2026-12-16T00:00:00.000Z"
 sources:
   - title: "HTML Standard — HTML sanitization"
