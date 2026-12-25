@@ -6,7 +6,7 @@ summary: "A standard text file at /.well-known/security.txt tells security resea
 status: recommended
 order: 40
 appliesTo: [all]
-relatedSlugs: [well-known-overview, https-tls, hsts]
+relatedSlugs: [well-known-overview, https-tls, hsts, exposed-files]
 updated: "2026-06-08T12:00:00.000Z"
 sources:
   - title: "RFC 9116 — A File Format to Aid in Security Vulnerability Disclosure"
