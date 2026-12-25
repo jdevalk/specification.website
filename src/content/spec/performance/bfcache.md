@@ -6,7 +6,7 @@ summary: "Keep pages BFCache-eligible so back/forward navigation restores them i
 status: recommended
 order: 110
 appliesTo: [all]
-relatedSlugs: [core-web-vitals, cache-control, script-loading, speculation-rules]
+relatedSlugs: [core-web-vitals, cache-control, script-loading, speculation-rules, back-button-hijacking]
 updated: "2026-05-29T16:40:22.000Z"
 sources:
   - title: "WHATWG HTML — Navigation and session history"
