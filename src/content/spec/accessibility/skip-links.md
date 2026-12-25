@@ -8,6 +8,8 @@ order: 60
 appliesTo: [all]
 relatedSlugs: [keyboard-navigation, semantic-html, focus-indicators, inert-attribute]
 updated: "2026-06-08T00:00:00.000Z"
+wcag:
+  covers: ["2.4.1"]
 sources:
   - title: "WCAG 2.4.1 — Bypass Blocks (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/bypass-blocks.html"

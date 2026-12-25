@@ -8,6 +8,8 @@ order: 135
 appliesTo: [all]
 relatedSlugs: [popover-api, invoker-commands, inert-attribute, native-interactive-elements, focus-indicators]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  partly: ["2.2.4", "2.4.3"]
 sources:
   - title: "HTML Standard — The dialog element"
     url: "https://html.spec.whatwg.org/multipage/interactive-elements.html#the-dialog-element"

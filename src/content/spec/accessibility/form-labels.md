@@ -8,6 +8,9 @@ order: 30
 appliesTo: [all]
 relatedSlugs: [form-errors, aria-usage, mobile-form-inputs, accessible-authentication, redundant-entry]
 updated: "2026-05-29T10:57:27.000Z"
+wcag:
+  covers: ["1.3.1", "3.3.2"]
+  partly: ["4.1.2"]
 sources:
   - title: "WCAG 3.3.2 — Labels or Instructions (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/labels-or-instructions.html"
