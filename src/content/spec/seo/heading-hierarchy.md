@@ -7,13 +7,19 @@ status: required
 order: 80
 appliesTo: [all]
 relatedSlugs: [internal-linking, breadcrumbs, structured-data]
-updated: "2026-07-01T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "HTML Living Standard — Headings and outlines"
     url: "https://html.spec.whatwg.org/multipage/sections.html#headings-and-outlines-2"
     publisher: "WHATWG"
   - title: "WCAG — Headings and Labels (2.4.6)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/headings-and-labels.html"
+    publisher: "W3C"
+  - title: "WCAG 1.3.1 — Info and Relationships (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/info-and-relationships.html"
+    publisher: "W3C"
+  - title: "F43: Failure of Success Criterion 1.3.1 due to using structural markup in a way that does not represent relationships in the content"
+    url: "https://www.w3.org/WAI/WCAG22/Techniques/failures/F43"
     publisher: "W3C"
   - title: "W3C WAI Tutorials — Headings"
     url: "https://www.w3.org/WAI/tutorials/page-structure/headings/"
@@ -43,7 +49,11 @@ Headings are the only structural signal that is consistent across browsers, scre
 - **Indexable** in chunks, so search engines and AI agents can quote a section without needing the whole page.
 - **Maintainable**, because the outline matches the writing.
 
-WCAG 2.4.6 (Level AA) requires headings and labels to describe the topic or purpose. Skipping levels or using a heading for its visual weight is a direct failure.
+WCAG 2.4.6 (Level AA) requires headings and labels to describe the topic or purpose. It says nothing about levels or markup, so an outline that jumps from `<h2>` to `<h4>` does not fail it.
+
+The markup falls under WCAG 1.3.1 (Level A). It fails when a heading element is used only for its look on text that is not a heading, and when text that works as a heading is not marked up as one.
+
+Skipped levels are not a WCAG failure in themselves, although W3C advises against them because they confuse people who navigate by heading. They do break the HTML Standard: a heading may be at most one level deeper than the one before it.
 
 ## How to implement
 
