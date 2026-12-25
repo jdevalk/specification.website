@@ -8,6 +8,8 @@ order: 118
 appliesTo: [all]
 relatedSlugs: [mobile-form-inputs, form-labels, redundant-entry, accessible-authentication]
 updated: "2026-11-11T00:00:00.000Z"
+wcag:
+  covers: ["1.3.5"]
 sources:
   - title: "HTML Standard — Autofill"
     url: "https://html.spec.whatwg.org/multipage/form-control-infrastructure.html#autofill"

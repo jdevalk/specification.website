@@ -8,6 +8,8 @@ order: 20
 appliesTo: [all]
 relatedSlugs: [semantic-html, link-text]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["1.1.1", "1.4.5"]
 sources:
   - title: "WCAG 1.1.1 — Non-text Content (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/non-text-content.html"
