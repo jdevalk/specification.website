@@ -6,7 +6,7 @@ summary: "Every HTML document must start with <!doctype html> as its first line.
 status: required
 order: 10
 appliesTo: [all]
-relatedSlugs: [html-lang, meta-charset, meta-viewport]
+relatedSlugs: [html-lang, meta-charset, meta-viewport, html-conformance]
 updated: "2026-07-27T00:00:00.000Z"
 sources:
   - title: "HTML Living Standard — The DOCTYPE"

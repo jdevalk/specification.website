@@ -210,8 +210,9 @@ a {
 .spec-card > div {
   flex-wrap: wrap;
 }
-.spec-card h3 {
+.spec-card :is(h2, h3) {
   font-size: 1.25rem;
+  letter-spacing: -0.035em;
   line-height: 1.3;
 }
 .spec-card p {
