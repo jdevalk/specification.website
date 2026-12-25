@@ -6,9 +6,11 @@ interface Props {
   title: string;
   summary: string;
   status: "required" | "recommended" | "optional" | "avoid";
+  /** Heading level that follows the page's outline where the card is used. */
+  heading?: "h2" | "h3";
 }
 
-const { href, title, summary, status } = Astro.props;
+const { href, title, summary, status, heading: Heading = "h3" } = Astro.props;
 ---
 
 <a
@@ -16,9 +18,9 @@ const { href, title, summary, status } = Astro.props;
   class="spec-card group block rounded-lg border border-ink-200 bg-ink-50 p-4 transition hover:border-accent-300 hover:shadow-sm"
 >
   <div class="flex items-start justify-between gap-3">
-    <h3 class="text-base font-semibold text-ink-900 group-hover:text-accent-700">
+    <Heading class="text-base font-semibold text-ink-900 group-hover:text-accent-700">
       {title}
-    </h3>
+    </Heading>
     <StatusBadge status={status} />
   </div>
   <p class="mt-1.5 text-sm leading-relaxed text-ink-600">{summary}</p>
