@@ -6,7 +6,7 @@ summary: "RFC 9727 publishes a machine-readable index of the APIs and resources 
 status: recommended
 order: 35
 appliesTo: [all]
-relatedSlugs: [well-known-overview, link-headers, llms-txt, machine-readable-formats, a2a-agent-cards]
+relatedSlugs: [well-known-overview, link-headers, llms-txt, machine-readable-formats, a2a-agent-cards, openapi-description]
 updated: "2026-07-09T00:00:00.000Z"
 sources:
   - title: "RFC 9727 — api-catalog: A Well-Known URI and Link Relation to Help Discovery of APIs"
