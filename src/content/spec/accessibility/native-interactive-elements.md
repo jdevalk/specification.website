@@ -15,6 +15,7 @@ relatedSlugs:
     inert-attribute,
     invoker-commands,
     dragging-movements,
+    agent-operable-interfaces,
   ]
 updated: "2026-07-08T00:00:00.000Z"
 sources:
