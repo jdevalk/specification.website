@@ -6,8 +6,8 @@ summary: "ARIA can make custom widgets accessible, but the first rule of ARIA is
 status: recommended
 order: 80
 appliesTo: [all]
-relatedSlugs: [semantic-html, form-labels, keyboard-navigation, status-messages]
-updated: "2026-08-21T00:00:00.000Z"
+relatedSlugs: [accessible-names, semantic-html, form-labels, keyboard-navigation, status-messages]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "ARIA in HTML (W3C Recommendation)"
     url: "https://www.w3.org/TR/html-aria/"
@@ -44,7 +44,7 @@ The four rules of ARIA, in plain English:
 3. **All interactive ARIA controls must be keyboard-operable.** A `role="button"` div without Space/Enter handlers is broken.
 4. **Don't set `role="presentation"` or `aria-hidden="true"` on focusable elements.** You will hide controls from the very users who need them.
 
-One more requirement sits outside that list but is enforced by WCAG all the same: every interactive element needs an accessible name — a visible label, `aria-label`, or `aria-labelledby`.
+One more requirement sits outside that list but is enforced by WCAG all the same: every interactive element needs an accessible name — a visible label, `aria-label`, or `aria-labelledby`. If the control shows text, the name must contain it; see [accessible names](/spec/accessibility/accessible-names/).
 
 Common, useful ARIA attributes:
 

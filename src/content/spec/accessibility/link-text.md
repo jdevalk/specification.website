@@ -6,14 +6,20 @@ summary: "Every link's text must describe where it goes. 'Click here' and 'read 
 status: required
 order: 90
 appliesTo: [all]
-relatedSlugs: [empty-links-buttons, semantic-html]
-updated: "2026-05-29T10:57:27.000Z"
+relatedSlugs: [accessible-names, empty-links-buttons, semantic-html]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "WCAG 2.4.4 — Link Purpose (In Context) (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-in-context.html"
     publisher: "W3C"
   - title: "WCAG 2.4.9 — Link Purpose (Link Only) (Level AAA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/link-purpose-link-only.html"
+    publisher: "W3C"
+  - title: "WCAG 2.5.3 — Label in Name (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/label-in-name.html"
+    publisher: "W3C"
+  - title: "G201: Giving users advanced warning when opening a new window"
+    url: "https://www.w3.org/WAI/WCAG22/Techniques/general/G201"
     publisher: "W3C"
   - title: "Accessibility Checker — Ambiguous Anchor Text"
     url: "https://equalizedigital.com/accessibility-checker/ambiguous-anchor-text/"
@@ -49,9 +55,13 @@ For repeated "Read more" patterns on a card list, give each link a unique access
 <article>
   <h2 id="post-42">How we cut bundle size by 60%</h2>
   <p>…</p>
-  <a href="/blog/bundle-size" aria-labelledby="post-42">Read more</a>
+  <a id="more-42" href="/blog/bundle-size" aria-labelledby="more-42 post-42">
+    Read more
+  </a>
 </article>
 ```
+
+The link refers to itself first, so its name is "Read more How we cut bundle size by 60%". Without `more-42` the heading would *replace* "Read more", and someone who says "click read more" to a voice-control program would get no response. See [accessible names](/spec/accessibility/accessible-names/).
 
 Or include the title visually-hidden inside the link:
 
@@ -69,12 +79,13 @@ Further rules:
 - **Different link text for different destinations.** Two links named "Documentation" pointing at different pages are a fail.
 - **Same link text for the same destination.** Two different names for the same URL is confusing.
 - **Indicate file type and language changes** when relevant: "Annual report (PDF, 2.4 MB)".
+- **Say so when a link opens a new tab or window**, in the text or with an icon that has a text equivalent: "Terms (opens in a new tab)". The Back button does not work there, which is confusing if you did not see the tab change. WCAG treats the warning as good practice, not a requirement. The simpler fix is to open links in the same tab.
 
 ## Common mistakes
 
 - "Click here", "read more", "learn more", "here", with no context in the link itself.
 - Image links with no alt text — the screen reader falls back to the URL.
-- Identical link text on every card in a list, with no `aria-label` to disambiguate.
+- Identical link text on every card in a list, with nothing in the accessible name to tell them apart. If you use `aria-label` for that, start it with the visible words: "Read more about bundle size".
 - A long sentence wrapped in `<a>` so the entire paragraph becomes the link text.
 - Whitespace-only links produced by CSS background images.
 
