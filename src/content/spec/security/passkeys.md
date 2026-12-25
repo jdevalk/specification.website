@@ -8,6 +8,8 @@ order: 98
 appliesTo: [all]
 relatedSlugs: [accessible-authentication, webauthn, passkey-endpoints, cookie-attributes]
 updated: "2026-11-11T00:00:00.000Z"
+wcag:
+  partly: ["3.3.8"]
 sources:
   - title: "Web Authentication: An API for accessing Public Key Credentials — Level 3"
     url: "https://www.w3.org/TR/webauthn-3/"

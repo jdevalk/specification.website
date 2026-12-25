@@ -104,6 +104,9 @@ export const GET: APIRoute = async () => {
     `- [Checklist](${site.url}/checklist/): The whole spec as a flat checklist. Also as a copy-and-paste [Markdown task list](${site.url}/checklist.md).`,
   );
   lines.push(
+    `- [WCAG 2.2 coverage](${site.url}/wcag-coverage/): Every WCAG 2.2 success criterion, the spec pages that help meet it, and the criteria no page covers yet.`,
+  );
+  lines.push(
     `- [Considered, not adopted](${site.url}/considered/): Standards deliberately left out of the spec, with the reason for each and what would change it.`,
   );
   lines.push(

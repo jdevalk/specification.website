@@ -8,6 +8,8 @@ order: 112
 appliesTo: [all]
 relatedSlugs: [form-errors, aria-usage, semantic-html, css-state-selectors]
 updated: "2026-09-25T00:00:00.000Z"
+wcag:
+  covers: ["4.1.3"]
 sources:
   - title: "WCAG 4.1.3 — Status Messages (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html"
