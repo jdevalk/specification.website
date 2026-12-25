@@ -9,6 +9,9 @@ appliesTo: [all]
 relatedSlugs:
   [touch-target-size, keyboard-navigation, native-interactive-elements, mobile-form-inputs]
 updated: "2026-07-10T00:00:00.000Z"
+wcag:
+  covers: ["2.5.7"]
+  partly: ["2.5.1"]
 sources:
   - title: "WCAG 2.5.7 — Dragging Movements (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/dragging-movements.html"
