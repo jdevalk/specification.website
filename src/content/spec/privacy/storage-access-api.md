@@ -7,7 +7,7 @@ status: optional
 order: 45
 appliesTo: [all]
 relatedSlugs: [third-party-scripts, cookie-consent, security/cookie-attributes, security/permissions-policy]
-updated: "2026-11-28T10:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "The Storage Access API"
     url: "https://privacycg.github.io/storage-access/"
@@ -33,6 +33,7 @@ Firefox (Total Cookie Protection) and Safari (Intelligent Tracking Prevention) p
 
 ## How to implement
 
+- First check whether you need shared state at all. An embed that only has to remember something per site, such as an open chat or a map position, should set a [`Partitioned` cookie](/spec/security/cookie-attributes/) instead. That needs no prompt and no user gesture.
 - Reach for it only when embedded content genuinely needs its own unpartitioned cookies — SSO, federated identity, a signed-in widget. A first-party site setting its own cookies never needs it.
 - From the embed, call `hasStorageAccess()`; if it is false, call `requestStorageAccess()` inside a click or tap handler — it requires transient activation (a user gesture). Await the promise, load the credentialed view on success, and degrade gracefully on rejection.
 - Cookies must be `SameSite=None; Secure` to travel cross-site (see [cookie attributes](/spec/security/cookie-attributes/)), and the whole flow works only in a secure (HTTPS) context.
