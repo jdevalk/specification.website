@@ -6,7 +6,7 @@ summary: "An XML file listing the canonical URLs of a site, with optional metada
 status: recommended
 order: 20
 appliesTo: [all]
-relatedSlugs: [sitemap-index, image-sitemaps, robots-txt, canonical-url, schemamap]
+relatedSlugs: [sitemap-index, image-sitemaps, robots-txt, canonical-url, schemamap, publication-dates]
 updated: "2026-12-17T00:00:00.000Z"
 sources:
   - title: "Sitemaps XML format"

@@ -6,7 +6,7 @@ summary: "Machine-readable annotations that describe the content of a page using
 status: recommended
 order: 100
 appliesTo: [all]
-relatedSlugs: [breadcrumbs, heading-hierarchy, xml-sitemaps, canonical-url, schemamap, server-side-rendering]
+relatedSlugs: [breadcrumbs, heading-hierarchy, xml-sitemaps, canonical-url, schemamap, server-side-rendering, publication-dates]
 updated: "2026-08-03T00:00:00.000Z"
 sources:
   - title: "Schema.org"
