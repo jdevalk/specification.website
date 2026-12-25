@@ -16,7 +16,9 @@ relatedSlugs:
     dragging-movements,
     client-side-navigation,
   ]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  covers: ["2.1.1", "2.1.2", "2.1.4", "2.4.3"]
 sources:
   - title: "WCAG 2.1.1 — Keyboard (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/keyboard.html"
@@ -26,6 +28,9 @@ sources:
     publisher: "W3C"
   - title: "WCAG 2.4.3 — Focus Order (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/focus-order.html"
+    publisher: "W3C"
+  - title: "WCAG 2.1.4 — Character Key Shortcuts (Level A)"
+    url: "https://www.w3.org/WAI/WCAG22/Understanding/character-key-shortcuts.html"
     publisher: "W3C"
 ---
 
@@ -59,6 +64,18 @@ When you build a custom widget, you must add it back yourself:
 
 Manage focus on view changes. When a dialog opens, move focus into it and trap it inside until it closes; then return focus to the element that opened it. Single-page navigations should move focus to the main heading of the new view.
 
+### Single-key shortcuts
+
+Shortcuts such as `/` for search or `J` and `K` for next and previous look like a gift to keyboard users. For some of them they are a trap. Certain voice-control programs turn speech into key presses, so one stray word can fire a whole series of commands. People who hit the wrong key by accident have the same problem.
+
+WCAG 2.1.4 (Level A) therefore applies to any shortcut made only of printable characters: letters, digits, punctuation or symbols, including a sequence like `G` then `A`, and including characters typed with Shift. Do at least one of these:
+
+- Let people **turn it off**.
+- Let people **remap it** to include a key such as Ctrl or Alt.
+- Make it work **only while the component it belongs to has focus**, as letter keys do in an open list.
+
+Ignoring the key while the user is typing in a field is sensible, but it is not one of the three. The simplest answer is to use a modifier key from the start. This site does that: search opens with Ctrl+K or ⌘K, and there is no single-key shortcut.
+
 ## Common mistakes
 
 - Click handlers attached to `<div>` or `<span>` with no role, tabindex, or key handlers.
@@ -66,9 +83,11 @@ Manage focus on view changes. When a dialog opens, move focus into it and trap i
 - Custom dropdowns that open on click but cannot be opened or operated from the keyboard.
 - Positive `tabindex` values used to "fix" focus order, which then desynchronises with the visual layout.
 - Hover-only menus that never receive focus.
+- A page-wide single-key shortcut with no way to turn it off or change it.
 
 ## Verification
 
 - Unplug the mouse. Walk through every interactive feature.
 - Check that the focus order matches the visual reading order.
 - Open every dialog, menu, and dropdown — press Escape and Tab to confirm focus is managed and never trapped.
+- Click an empty part of the page and press every letter, digit and punctuation key, with and without Shift. If anything happens, check that the shortcut can be turned off or changed.

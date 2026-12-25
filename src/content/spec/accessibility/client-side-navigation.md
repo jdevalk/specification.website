@@ -8,6 +8,8 @@ order: 45
 appliesTo: [all]
 relatedSlugs: [keyboard-navigation, title, status-messages, bfcache, server-side-rendering, soft-404]
 updated: "2026-12-25T00:00:00.000Z"
+wcag:
+  partly: ["2.4.2", "2.4.3"]
 sources:
   - title: "Understanding Success Criterion 2.4.2: Page Titled"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/page-titled.html"
