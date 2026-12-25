@@ -11,7 +11,7 @@ A Cloudflare Worker exposing [The Website Specification](https://specification.w
 | Tool | Purpose |
 |---|---|
 | `report_feedback(...)` | Create a public GitHub issue with reproduction steps and a proposed fix. |
-| `search(query, limit?)` | Full-text search across all 96 spec pages, ranked, with body excerpts. |
+| `search(query, limit?)` | Full-text search across every spec page, ranked, with body excerpts. Standards the spec evaluated and left out come back separately, under `considered`. |
 | `list_topics({ category?, status?, limit? })` | Filtered list of spec items. |
 | `get_topic({ slug })` | Full canonical Markdown for one spec page (frontmatter + body). |
 | `get_checklist({ category?, status? })` | Audit-style flat checklist grouped by category. |

@@ -1,6 +1,13 @@
-import { rankPages } from './search';
+import { rankPages, tokenise } from './search';
 import { REPORT_FEEDBACK_TOOL } from './feedback';
-import type { Category, Page, Manifest, Status, ChangelogEntry } from './types';
+import type {
+  Category,
+  Page,
+  Manifest,
+  Status,
+  ChangelogEntry,
+  ConsideredEntry,
+} from './types';
 
 // --- helpers ------------------------------------------------------------
 
@@ -15,19 +22,46 @@ function filterPages(
   });
 }
 
+// Words that appear in the names of many standards and identify none of them.
+const GENERIC_TERMS = new Set(['http', 'meta', 'name', 'header', 'link', 'rfc', 'the', 'of', 'draft', 'ietf']);
+
+// Entries the query is about, judged by name only. A body match does not count:
+// these are not advice, so one should never appear because it happens to share
+// words with a question about something else. An entry matches when the query
+// contains its id ("why no AGENTS.md?"), contains a number from its name ("RFC
+// 9211", "419"), or consists mostly of words from its name ("cache status").
+function matchConsidered(entries: ConsideredEntry[], query: string): ConsideredEntry[] {
+  const terms = [...new Set(tokenise(query))].filter((t) => !GENERIC_TERMS.has(t));
+  const words = ` ${query.toLowerCase().replace(/[^a-z0-9]+/g, ' ')} `;
+  return entries
+    .map((entry) => {
+      const idWords = entry.id.replaceAll('-', ' ');
+      const names = new Set(tokenise(`${entry.title} ${idWords}`));
+      const hits = terms.filter((t) => names.has(t));
+      const matched =
+        words.includes(` ${idWords} `) ||
+        hits.some((t) => /\d{3}/.test(t)) ||
+        hits.length * 2 > terms.length;
+      return { entry, hits: matched ? hits.length : 0 };
+    })
+    .filter(({ hits }) => hits > 0)
+    .sort((a, b) => b.hits - a.hits)
+    .slice(0, 3)
+    .map(({ entry }) => entry);
+}
+
 // --- tool implementations -----------------------------------------------
 
 export function searchTool(m: Manifest, args: { query: string; limit?: number }) {
   const limit = Math.min(Math.max(args.limit ?? 5, 1), 25);
   const results = rankPages(m.pages, args.query, limit);
-  if (results.length === 0) {
-    return {
-      content: [{ type: 'text' as const, text: `No spec pages matched "${args.query}".` }],
-      structuredContent: { query: args.query, count: 0, results: [] },
-    };
-  }
+  const considered = matchConsidered(m.considered, args.query);
   const lines: string[] = [];
-  lines.push(`Found ${results.length} spec page${results.length === 1 ? '' : 's'} for "${args.query}":\n`);
+  lines.push(
+    results.length === 0
+      ? `No spec pages matched "${args.query}".\n`
+      : `Found ${results.length} spec page${results.length === 1 ? '' : 's'} for "${args.query}":\n`,
+  );
   for (const { page, score, matches } of results) {
     lines.push(`### ${page.title}`);
     lines.push(`- **status:** ${page.status}  ·  **category:** ${page.category}  ·  **score:** ${score}`);
@@ -36,6 +70,18 @@ export function searchTool(m: Manifest, args: { query: string; limit?: number })
     lines.push(`- ${page.summary}`);
     for (const m of matches) lines.push(`  > …${m.snippet}…`);
     lines.push('');
+  }
+  if (considered.length > 0) {
+    lines.push('## Considered, not adopted\n');
+    lines.push('Not requirements. The spec evaluated these and left them out; do not audit a site against them.\n');
+    for (const entry of considered) {
+      lines.push(`### ${entry.title}`);
+      lines.push(`- **not a requirement**  ·  **reason:** ${entry.reason}  ·  **decided:** ${entry.date}`);
+      lines.push(`- **url:** ${entry.url}\n`);
+      lines.push(entry.body);
+      if (entry.revisit) lines.push(`\n**What would change this:** ${entry.revisit}`);
+      lines.push('');
+    }
   }
   const structuredContent = {
     query: args.query,
@@ -50,6 +96,14 @@ export function searchTool(m: Manifest, args: { query: string; limit?: number })
       mdUrl: page.mdUrl,
       summary: page.summary,
       excerpts: matches.map((mm) => mm.snippet),
+    })),
+    considered: considered.map(({ title, reason, date, url, revisit, sources }) => ({
+      title,
+      reason,
+      date,
+      url,
+      revisit,
+      sources,
     })),
   };
   return {
@@ -404,7 +458,7 @@ export const TOOLS = [
     name: 'search',
     title: 'Search the spec',
     description:
-      'Read-only, deterministic full-text search across every spec page. Ranks pages by weighted keyword matches in title, slug, summary, and body, and returns the top results with status, category, canonical URL, Markdown URL, and matching body excerpts. No side effects and no live-web access — it queries an in-memory snapshot bundled at build time, so it returns in well under a millisecond. Use this for keyword/topic lookups when you do NOT already know the slug. Prefer `list_topics` when you want the complete, unranked set of pages matching a category/status filter; prefer `get_topic` when you already know the exact slug.',
+      'Read-only, deterministic full-text search across every spec page. Ranks pages by weighted keyword matches in title, slug, summary, and body, and returns the top results with status, category, canonical URL, Markdown URL, and matching body excerpts. When the query names a standard the spec evaluated and left out, that entry is returned separately under `considered` with the reason; it is never a requirement. No side effects and no live-web access — it queries an in-memory snapshot bundled at build time, so it returns in well under a millisecond. Use this for keyword/topic lookups when you do NOT already know the slug. Prefer `list_topics` when you want the complete, unranked set of pages matching a category/status filter; prefer `get_topic` when you already know the exact slug.',
     annotations: { ...READ_ONLY_ANNOTATIONS, title: 'Search the spec' },
     inputSchema: {
       type: 'object',
@@ -429,7 +483,7 @@ export const TOOLS = [
       type: 'object',
       properties: {
         query: { type: 'string', description: 'The query that was run, echoed back.' },
-        count: { type: 'integer', description: 'Number of results returned (0 if no match).' },
+        count: { type: 'integer', description: 'Number of spec pages returned (0 if no match). Excludes `considered`.' },
         results: {
           type: 'array',
           description: 'Ranked matches, most relevant first; empty when `count` is 0.',
@@ -448,8 +502,44 @@ export const TOOLS = [
             required: ['slug', 'title', 'status', 'category', 'score', 'url', 'mdUrl', 'summary'],
           },
         },
+        considered: {
+          type: 'array',
+          description:
+            'Standards named by the query that the spec evaluated and deliberately left out. Not requirements. Up to three; usually empty.',
+          items: {
+            type: 'object',
+            properties: {
+              title: { type: 'string', description: 'Name of the standard.' },
+              reason: {
+                type: 'string',
+                enum: ['too-early', 'out-of-scope', 'too-narrow'],
+                description: 'Why it was left out.',
+              },
+              date: { type: 'string', description: 'Date of the decision, YYYY-MM-DD.' },
+              url: { type: 'string', description: 'The entry on /considered/.' },
+              revisit: {
+                type: ['string', 'null'],
+                description: 'What would change the decision, or null.',
+              },
+              sources: {
+                type: 'array',
+                description: 'Sources behind the decision.',
+                items: {
+                  type: 'object',
+                  properties: {
+                    title: { type: 'string' },
+                    url: { type: 'string' },
+                    publisher: { type: 'string' },
+                  },
+                  required: ['title', 'url'],
+                },
+              },
+            },
+            required: ['title', 'reason', 'date', 'url', 'revisit', 'sources'],
+          },
+        },
       },
-      required: ['query', 'count', 'results'],
+      required: ['query', 'count', 'results', 'considered'],
     },
   },
   {

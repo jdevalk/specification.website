@@ -27,7 +27,7 @@ Tools:
 | Tool | Purpose |
 |---|---|
 | `report_feedback({ title, tool_name, problem, steps_to_reproduce, expected_behavior, actual_behavior, proposed_fix })` | Submit a public GitHub issue for maintainer review when enabled by the operator. Requires user authorisation to publish; remove private data and secrets. Never retry an uncertain submission automatically. |
-| `search(query, limit?)` | Full-text search across every page. |
+| `search(query, limit?)` | Full-text search across every page. Standards the spec evaluated and left out come back separately under `considered`; they are never requirements. |
 | `list_topics({ category?, status?, limit? })` | Filtered index — slug, title, status, summary, URL. |
 | `get_topic({ slug })` | Full canonical Markdown for one page, including its cited sources. |
 | `get_checklist({ category?, status? })` | Tickable Markdown checklist. |
@@ -149,6 +149,9 @@ lists standards that were evaluated and deliberately left out, each with a reaso
 — `too-early` (final, but nothing implements it), `out-of-scope` (a way of
 building a site, not something a site does), `too-narrow` (real, but applies to
 too few sites) — and with what would reverse the decision.
+
+With MCP, `search` returns a matching entry under `considered`, apart from the
+spec pages in `results`. The HTTP search endpoint covers spec pages only.
 
 Check it before concluding the spec has a gap, and before recommending that a
 topic be added. If the topic is listed, the useful contribution is evidence that

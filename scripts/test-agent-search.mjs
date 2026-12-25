@@ -47,7 +47,10 @@ test("Markdown search agrees with MCP and returns verifiable sources", async () 
     const text = await res.text();
     const digest = createHash("sha256").update(text).digest("base64");
     assert.equal(res.headers.get("content-digest"), `sha-256=:${digest}:`);
-    const { results } = searchTool({ pages }, { query }).structuredContent;
+    const { results } = searchTool(
+      { pages, considered: [] },
+      { query },
+    ).structuredContent;
     assert.ok(results.length > 0 && results.length <= 5);
     assert.deepEqual(
       [...text.matchAll(/^## .*?\((https:[^)]+)\)$/gm)].map((m) => m[1]),
