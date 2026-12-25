@@ -6,7 +6,7 @@ summary: "A focused control must not be hidden behind a sticky header, cookie ba
 status: recommended
 order: 55
 appliesTo: [all]
-relatedSlugs: [focus-indicators, keyboard-navigation, skip-links, cookie-consent, inert-attribute]
+relatedSlugs: [focus-indicators, keyboard-navigation, skip-links, cookie-consent, inert-attribute, reflow-and-text-resizing]
 updated: "2026-07-17T00:00:00.000Z"
 sources:
   - title: "WCAG 2.4.11 — Focus Not Obscured (Minimum) (Level AA)"
