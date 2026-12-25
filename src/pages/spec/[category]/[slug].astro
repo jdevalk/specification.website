@@ -50,6 +50,17 @@ const related = entry.data.relatedSlugs
   .filter((r): r is NonNullable<typeof r> => r !== null);
 
 const slug = entry.data.slug ?? entry.id.split("/").pop()!;
+// Loose by design: an entry lists every topic it touches, not only the page it
+// is mainly about, so the section heading says "mentioning".
+const changes = (
+  await getCollection(
+    "changelog",
+    ({ data }) => !data.draft && data.relatedSlugs.includes(slug),
+  )
+)
+  .sort((a, b) => b.data.date.localeCompare(a.data.date))
+  .slice(0, 5)
+  .map(({ id, data }) => ({ id, title: data.title, date: data.date }));
 const adoption = adoptionData.metrics[slug] ?? null;
 ---
 
@@ -60,6 +71,7 @@ const adoption = adoptionData.metrics[slug] ?? null;
   status={entry.data.status}
   sources={entry.data.sources}
   related={related}
+  changes={changes}
   updated={entry.data.updated}
   appliesTo={entry.data.appliesTo}
   slug={slug}
