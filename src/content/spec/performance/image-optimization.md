@@ -7,7 +7,7 @@ status: required
 order: 20
 appliesTo: [all]
 relatedSlugs: [lazy-loading, core-web-vitals, preload-prefetch-preconnect]
-updated: "2026-10-19T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "HTML Standard — 4.8.4 Images"
     url: "https://html.spec.whatwg.org/multipage/images.html"
@@ -77,5 +77,5 @@ Keep the `<picture>` chain anyway. "Widely available" describes browser versions
 ## Verification
 
 - DevTools → Network → Img. Sort by size. Anything over 200KB needs a second look.
-- Lighthouse flags "Properly size images" and "Serve images in next-gen formats".
+- Lighthouse's "Improve image delivery" insight lists images that are too large, poorly compressed or in an old format. (Before Lighthouse 13 these were separate audits, such as "Properly size images".)
 - Run [Squoosh](https://squoosh.app) on the worst offenders and compare.

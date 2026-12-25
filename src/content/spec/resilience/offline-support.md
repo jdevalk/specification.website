@@ -7,7 +7,7 @@ status: optional
 order: 30
 appliesTo: [all]
 relatedSlugs: [pwa-manifest, error-pages, graceful-degradation]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "MDN — Service Worker API"
     url: "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API"
@@ -88,5 +88,5 @@ Always include a version string in the cache name and clean up old caches on `ac
 
 - DevTools → **Application** → **Service Workers**: confirm the worker is active for the scope you want.
 - DevTools → **Network**: tick "Offline" and reload. The fallback page should render.
-- Lighthouse PWA audit reports the offline behaviour.
+- Do not look for this in Lighthouse. It dropped its PWA category in version 12 (April 2024), so the offline test above is the check.
 - Ship a `?sw=off` kill switch that unregisters the worker, in case you need to disable it in production.

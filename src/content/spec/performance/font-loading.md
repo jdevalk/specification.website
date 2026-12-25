@@ -7,7 +7,7 @@ status: recommended
 order: 70
 appliesTo: [all]
 relatedSlugs: [preload-prefetch-preconnect, critical-css, core-web-vitals, text-wrap]
-updated: "2026-12-18T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "CSS Fonts Module Level 4"
     url: "https://www.w3.org/TR/css-fonts-4/"
@@ -79,4 +79,4 @@ Fonts can also be heavy. A single weight of a Latin font is ~30KB in WOFF2; a fu
 
 - DevTools → Network → filter by Font. Count requests; check sizes; confirm WOFF2.
 - DevTools → Rendering → Emulate "Slow 4G" and reload. Watch for FOIT or large layout shifts.
-- Lighthouse "Ensure text remains visible during webfont load" flags missing `font-display`.
+- Lighthouse's "Font display" insight passes when `font-display` is `swap` or `optional`.
