@@ -6,8 +6,8 @@ summary: "A plain-text file at the site root that tells crawlers which paths the
 status: recommended
 order: 10
 appliesTo: [all]
-relatedSlugs: [xml-sitemaps, robots-for-ai-crawlers, redirects, meta-robots]
-updated: "2026-07-09T00:00:00.000Z"
+relatedSlugs: [xml-sitemaps, robots-for-ai-crawlers, redirects, meta-robots, maintenance-pages]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 9309 — Robots Exclusion Protocol"
     url: "https://www.rfc-editor.org/rfc/rfc9309.html"
@@ -18,6 +18,12 @@ sources:
   - title: "How Google interprets the robots.txt specification"
     url: "https://developers.google.com/crawling/docs/robots-txt/robots-txt-spec"
     publisher: "Google Crawling Infrastructure"
+  - title: "How HTTP Status Codes Affect Google's Crawlers"
+    url: "https://developers.google.com/crawling/docs/troubleshooting/http-status-codes"
+    publisher: "Google Crawling Infrastructure"
+  - title: "Moving to a CDN without overwhelming your origin (or blocking Googlebot)"
+    url: "https://developers.google.com/search/blog/2026/11/crawling-cdn"
+    publisher: "Google Search Central"
 ---
 
 ## What it is
@@ -67,6 +73,15 @@ Rules to follow:
 - `Crawl-delay` is non-standard. Google ignores it; Bing and Yandex honour it. Prefer per-crawler rate settings in their dashboards.
 - Keep the file under 500 KiB. Google truncates above that.
 
+## Allowed here, blocked at the edge
+
+`robots.txt` states what a crawler may fetch. It does not make sure the crawler can. If a CDN or web application firewall answers with a CAPTCHA, a JavaScript challenge or a `403`, a crawler you allow here still gets nothing. Google says that pages left behind such a wall will drop out of Search.
+
+- **Exempt verified crawlers from bot challenges.** Most CDNs and firewalls have a setting for this. To refuse particular crawlers, name them instead of blocking everything automated.
+- **Verify by address, not by name.** Anyone can send Googlebot's user-agent. Google publishes its crawlers' IP ranges, and a reverse DNS lookup followed by a forward one confirms a single request. [Web Bot Auth](/spec/agent-readiness/web-bot-auth/) is the emerging signature-based alternative.
+- **Slow crawlers down with `429` or `503`, never `403` or `404`.** Google treats every other `4xx` as "this page does not exist" and removes the URL from its index. Keep it short: Google suggests a few hours, or one to two days at most. See [rate limiting](/spec/resilience/maintenance-pages/) for the response itself.
+- **Never challenge `/robots.txt` itself.** RFC 9309 lets a crawler that receives a `4xx` for this file fetch anything, so a `403` removes your rules instead of enforcing them.
+
 ## Common mistakes
 
 - `Disallow: /` accidentally left over from staging. This blocks the entire site.
@@ -78,4 +93,5 @@ Rules to follow:
 ## Verification
 
 - Fetch `https://example.com/robots.txt` directly. Confirm `Content-Type: text/plain` and a `200`.
+- In Search Console, run a live test in URL Inspection and look at the rendered page. A challenge page there means the firewall is stopping Google. Sending Googlebot's user-agent with `curl` does not test this: a good firewall rejects the imitation and admits the original.
 - Use Google Search Console's robots.txt report to see the parsed rules and any warnings.
