@@ -6,7 +6,7 @@ summary: "Video needs synchronised captions, audio-only content needs a transcri
 status: required
 order: 135
 appliesTo: [all]
-relatedSlugs: [image-alt-text, semantic-html, reduced-motion]
+relatedSlugs: [image-alt-text, semantic-html, reduced-motion, video-delivery]
 updated: "2026-05-29T10:57:27.000Z"
 sources:
   - title: "WCAG 1.2.2 — Captions (Prerecorded) Level A"
