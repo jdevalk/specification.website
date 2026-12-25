@@ -17,6 +17,7 @@ interface Props {
   status: "required" | "recommended" | "optional" | "avoid";
   sources?: Source[];
   related?: { title: string; href: string; status: string }[];
+  changes?: { id: string; title: string; date: string }[];
   updated?: string;
   appliesTo?: string[];
   slug: string;
@@ -38,6 +39,7 @@ const {
   status,
   sources = [],
   related = [],
+  changes = [],
   updated,
   appliesTo = ["all"],
   slug,
@@ -59,6 +61,13 @@ const crawlLabel = adoptionCrawl
       timeZone: "UTC",
     })
   : null;
+
+const dayFmt = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+  year: "numeric",
+  timeZone: "UTC",
+});
 
 const cat = categoryFor(category);
 const canonical = new URL(`/spec/${category}/${slug}/`, site.url).toString();
@@ -213,6 +222,31 @@ const breadcrumbJsonLd = {
                   {s.publisher && (
                     <span class="text-ink-500"> — {s.publisher}</span>
                   )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {changes.length > 0 && (
+          <section
+            class="mt-10 border-t border-ink-200 pt-6"
+            data-pagefind-ignore
+          >
+            <h2 class="text-base font-semibold text-ink-900">
+              Changelog entries mentioning this topic
+            </h2>
+            <ul class="mt-3 space-y-2 text-sm">
+              {changes.map((c) => (
+                <li>
+                  <a href={`/changelog/#${c.id}`}>{c.title}</a>
+                  <span class="text-ink-500">
+                    {" "}
+                    —{" "}
+                    <time datetime={c.date}>
+                      {dayFmt.format(new Date(c.date))}
+                    </time>
+                  </span>
                 </li>
               ))}
             </ul>
