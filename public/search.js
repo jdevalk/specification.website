@@ -126,6 +126,9 @@
   triggers.forEach(function (t) {
     t.addEventListener("click", function (ev) {
       ev.preventDefault();
+      // WebKit can leave focus on the page after a tap. Give showModal()
+      // a return target without changing where keyboard shortcuts return.
+      t.focus({ preventScroll: true });
       open();
     });
   });

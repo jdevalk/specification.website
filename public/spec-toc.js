@@ -20,6 +20,7 @@
       frag.appendChild(a);
     });
     toc.appendChild(frag);
+    toc.closest("nav").hidden = false;
   }
   if (document.readyState === "loading") {
     document.addEventListener("DOMContentLoaded", init, { once: true });

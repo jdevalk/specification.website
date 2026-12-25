@@ -3,6 +3,11 @@ import { site, categories } from "~/lib/site";
 import { pinned } from "~/lib/integrity";
 import ThemeToggle from "./ThemeToggle.astro";
 const { pathname } = Astro.url;
+function currentCategory(slug: string) {
+  const href = `/spec/${slug}/`;
+  if (pathname === href) return "page";
+  if (pathname.startsWith(href)) return "location";
+}
 ---
 
 <header class="site-header sticky top-0 z-40 border-b border-ink-200 bg-ink-50/95 backdrop-blur supports-[backdrop-filter]:bg-ink-50/80">
@@ -265,9 +270,10 @@ const { pathname } = Astro.url;
                 <li>
                   <a
                     href={`/spec/${c.slug}/`}
+                    aria-current={currentCategory(c.slug)}
                     class:list={[
                       "block rounded-md px-2 py-2",
-                      pathname.startsWith(`/spec/${c.slug}`)
+                      currentCategory(c.slug)
                         ? "bg-accent-50 text-accent-800 ring-1 ring-inset ring-accent-200"
                         : "text-ink-800 hover:bg-ink-50",
                     ]}
@@ -290,11 +296,12 @@ const { pathname } = Astro.url;
     >
       <ul class="-mb-px flex items-center gap-5 text-sm whitespace-nowrap">
         {categories.map((c) => {
-          const active = pathname.startsWith(`/spec/${c.slug}`);
+          const active = currentCategory(c.slug);
           return (
             <li>
               <a
                 href={`/spec/${c.slug}/`}
+                aria-current={active}
                 class:list={[
                   "inline-flex items-center border-b-2 px-0.5 py-2.5 transition-colors",
                   active

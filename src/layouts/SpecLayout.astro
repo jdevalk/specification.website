@@ -221,12 +221,19 @@ const breadcrumbJsonLd = {
       </div>
 
       <aside class="lg:sticky lg:top-28 lg:self-start">
-        <div class="rounded-lg border border-ink-200 bg-ink-50 p-4 text-sm">
-          <p class="text-xs font-semibold tracking-wide text-ink-500 uppercase">
+        <nav
+          hidden
+          aria-labelledby="toc-title"
+          class="rounded-lg border border-ink-200 bg-ink-50 p-4 text-sm"
+        >
+          <p
+            id="toc-title"
+            class="text-xs font-semibold tracking-wide text-ink-500 uppercase"
+          >
             On this page
           </p>
           <div id="toc" class="mt-2 space-y-1 text-sm leading-snug"></div>
-        </div>
+        </nav>
         <div class="mt-4 rounded-lg border border-ink-200 bg-ink-50 p-4 text-xs text-ink-600">
           {/* Markdown source for agents is advertised in <head> (rel=alternate
               type=text/markdown) and via Accept: text/markdown content negotiation,
