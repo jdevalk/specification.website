@@ -41,6 +41,27 @@ It is _not_ a framework. It is _not_ a tutorial. It is a spec, in the same way t
 - **Resilience** — graceful failure.
 - **Internationalisation** — language, locale, direction.
 
+## Checklist exports
+
+Both specification.website and specification.email publish the same versioned format at `/export/v1/checklist.json` and `/export/v1/checklist.csv`. These files contain the full published checklist in page order. Browser progress stays private.
+
+JSON contains `version` (1), `title`, `url`, `license`, `updated` (the newest item date), `count`, `categories` and `items`. Each category has an `id`, `title`, `summary` and `url`.
+
+| Item field and CSV column | Meaning                                                                              |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| `id`                      | Topic slug. Pair it with the site origin when combining exports.                     |
+| `title`                   | Topic title                                                                          |
+| `category`                | Category ID                                                                          |
+| `status`                  | `required`, `recommended`, `optional` or `avoid`                                     |
+| `summary`                 | Short description                                                                    |
+| `url`                     | Absolute HTML URL                                                                    |
+| `markdown`                | Absolute Markdown URL                                                                |
+| `updated`                 | YYYY-MM-DD. A missing date is null in JSON and empty in CSV.                         |
+| `sources`                 | Objects with title, URL and nullable publisher in JSON. Space-separated URLs in CSV. |
+| `related`                 | Array of topic IDs in JSON. Space-separated IDs in CSV.                              |
+
+CSV uses UTF-8, a header row, quoted fields and CRLF line endings. Read columns by name. New columns may be appended within v1. Breaking changes require a new versioned path.
+
 ## Development
 
 Requirements: Node.js 22.22.3+, npm. Cloudflare Pages uses the version pinned in `.node-version`.

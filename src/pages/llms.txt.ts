@@ -92,6 +92,16 @@ export const GET: APIRoute = async () => {
     `  - [OKF bundle tarball](${site.url}/okf.tar.gz): the entire bundle as a single gzipped tar.`,
   );
   lines.push("");
+  lines.push(
+    "For scripts, trackers and spreadsheets, one record per check with its status, summary, sources and update date. Fields are only ever added within `/v1/`.",
+  );
+  lines.push(
+    `  - [Checklist as JSON](${site.url}/export/v1/checklist.json): all fields, plus the category list.`,
+  );
+  lines.push(
+    `  - [Checklist as CSV](${site.url}/export/v1/checklist.csv): the same records, with sources as space-separated URLs.`,
+  );
+  lines.push("");
   lines.push("## Project");
   lines.push("");
   lines.push(
