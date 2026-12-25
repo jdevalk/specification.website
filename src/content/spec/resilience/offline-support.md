@@ -7,17 +7,20 @@ status: optional
 order: 30
 appliesTo: [all]
 relatedSlugs: [pwa-manifest, error-pages, graceful-degradation]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
-  - title: "MDN — Service Worker API"
-    url: "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API"
-    publisher: "MDN"
   - title: "MDN — Using Service Workers"
     url: "https://developer.mozilla.org/en-US/docs/Web/API/Service_Worker_API/Using_Service_Workers"
     publisher: "MDN"
   - title: "web.dev — Common techniques to build offline applications"
     url: "https://web.dev/articles/offline-cookbook"
     publisher: "web.dev"
+  - title: "The service worker lifecycle"
+    url: "https://web.dev/articles/service-worker-lifecycle"
+    publisher: "web.dev"
+  - title: "Removing buggy service workers"
+    url: "https://developer.chrome.com/docs/workbox/remove-buggy-service-workers"
+    publisher: "Chrome for Developers"
   - title: "W3C — Service Workers"
     url: "https://www.w3.org/TR/service-workers/"
     publisher: "W3C"
@@ -57,6 +60,14 @@ self.addEventListener('install', (event) => {
   self.skipWaiting();
 });
 
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+    )
+  );
+});
+
 self.addEventListener('fetch', (event) => {
   if (event.request.mode === 'navigate') {
     event.respondWith(
@@ -74,7 +85,37 @@ Pick a caching strategy per resource type:
 - **Network-first** for HTML pages and API responses. Fresh by default, with the cache as the fallback.
 - **Stale-while-revalidate** for images and non-critical content. Serve cached, then update in the background.
 
-Always include a version string in the cache name and clean up old caches on `activate`, or you'll ship stale code on the next deploy.
+Always include a version string in the cache name and clean up old caches on `activate`, as above, or you'll ship stale code on the next deploy.
+
+### Updating a worker
+
+The browser checks for a new worker when a visitor navigates to a page in its scope, and installs it if the file differs by even one byte. By default it does not use the HTTP cache for that check, so a long `max-age` on `sw.js` does not delay a release. Two rules follow:
+
+- **Keep the worker at one URL.** A versioned name such as `sw-v2.js` can strand people: the old worker serves the old HTML, and the old HTML registers the old worker.
+- **Use `skipWaiting()` knowingly.** Normally a new worker waits until every tab using the old one has closed. `skipWaiting()` ends that wait, so the new worker takes over pages that loaded with the old one. That is harmless for a worker that only serves an offline page, as above. If your worker also caches scripts and styles, an open page can ask for a file the new version no longer has.
+
+### Removing a worker
+
+Deleting `sw.js` does not remove the worker. When the file returns a `404`, the update fails and the installed worker stays in control. To remove it, deploy a replacement at the **same URL** that clears up and unregisters itself:
+
+```js
+// sw.js: replaces and removes the previous worker
+self.addEventListener('install', () => self.skipWaiting());
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) await caches.delete(key);
+    await self.registration.unregister();
+    for (const page of await self.clients.matchAll({ type: 'window' })) {
+      page.navigate(page.url);
+    }
+  })());
+});
+```
+
+Remove the `register()` call from your pages in the same release, or they will install the worker again. The last step reloads open tabs, which discards anything typed into a form; leave it out if the old worker is merely unwanted and not broken. The script deletes every cache on the origin, so filter by name if another application shares it. Keep it deployed for as long as people with the old worker may return.
+
+This site ships no service worker, so there is nothing here to update or remove.
 
 ## Common mistakes
 
@@ -82,11 +123,12 @@ Always include a version string in the cache name and clean up old caches on `ac
 - Forgetting to bump the cache version on deploy, so users never see new content.
 - Registering the service worker before the page is interactive and blocking first paint.
 - Caching responses with `Cache-Control: no-store` or authenticated API calls.
-- No way to unregister a shipped worker. Because it outlives the deploy, plan the kill switch before you launch, not after it misbehaves.
+- No way to unregister a shipped worker. Because it outlives the deploy, write [the replacement that removes it](#removing-a-worker) before you launch, not after it misbehaves.
+- Relying on a switch in the page, such as a `?sw=off` parameter. Only visitors who know about it are helped, and a broken worker may never load the page that reads it.
 
 ## Verification
 
 - DevTools → **Application** → **Service Workers**: confirm the worker is active for the scope you want.
 - DevTools → **Network**: tick "Offline" and reload. The fallback page should render.
 - Lighthouse PWA audit reports the offline behaviour.
-- Ship a `?sw=off` kill switch that unregisters the worker, in case you need to disable it in production.
+- In staging, install the worker, then deploy the removal script and reload. The Service Workers panel no longer lists it, and its caches are gone.
