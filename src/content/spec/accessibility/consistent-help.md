@@ -2,15 +2,14 @@
 title: "Consistent help"
 slug: consistent-help
 category: accessibility
-summary: "If you offer help — a contact link, a phone number, a chat widget, an FAQ — put it in the same relative place on every page that has it. Moving it around is the failure."
+summary: "Keep repeated navigation and help in a predictable order. Visitors should be able to find a link, a search control or a way to ask for help where they found it before."
 status: recommended
 order: 117
 appliesTo: [all]
 relatedSlugs: [redundant-entry, accessible-authentication, form-errors, error-pages]
-updated: "2026-07-10T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 wcag:
-  covers: ["3.2.6"]
-  partly: ["3.2.3"]
+  covers: ["3.2.3", "3.2.6"]
 sources:
   - title: "WCAG 3.2.6 — Consistent Help (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/consistent-help.html"
@@ -60,6 +59,14 @@ Users build a spatial and sequential memory of a site within a page or two. A co
 - **If the mechanism differs by page, that's fine.** A contact link on marketing pages and a chat widget in the account area are different mechanisms, not an inconsistency. The criterion applies to each mechanism across the pages where it is repeated.
 - **User-initiated change is allowed.** If someone collapses a help panel or dismisses a chat bubble, honouring that choice on the next page does not fail the criterion.
 
+## Consistent navigation
+
+WCAG 3.2.3 (Level AA) applies to navigation repeated across a set of pages. Keep the shared controls in the same relative order. Someone who uses a magnifier can then find Search after Products without scanning the whole header again.
+
+Suppose a shop uses **Home → Products → Search → Basket**. On a product page, inserting a list of departments under Products preserves that order. Moving Basket before Search on the payment page reverses two shared controls. A different number of links or a different distance from the top of the screen is fine.
+
+Render the shared links from one ordered list. Mark the current page with `aria-current="page"` instead of moving it to the front. A visitor can choose to reorder a personalised menu. Automatically promoting the most popular destination on each page is a change the site initiates.
+
 ## Common mistakes
 
 - A "Contact us" link in the header everywhere except checkout, where it moves to the footer.
@@ -70,6 +77,8 @@ Users build a spatial and sequential memory of a site within a page or two. A co
 
 ## Verification
 
+- Compare the home page, a listing, a detail page and a form. For each repeated menu, write down the links in reading order. Remove page-specific additions and compare the remaining sequences. Check the order of repeated blocks such as search and site navigation too.
+- Open the mobile menu on the same pages and compare again. Use Tab to check keyboard order and look for changes introduced by a different template.
 - List the help mechanisms your site repeats. For each, open every page in the set and note its position in the source order.
 - Tab through several pages in sequence. The help affordance should be reached at the same point in the tab order relative to the surrounding landmarks.
 - Check the pages that skip the shared layout — checkout, login, 404, maintenance — since those are where the inconsistency lives.
