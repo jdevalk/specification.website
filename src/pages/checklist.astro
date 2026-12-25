@@ -21,6 +21,20 @@ for (const k of Object.keys(grouped)) {
   description="The Website Specification as a flat checklist — required, recommended, optional. Print-friendly."
   ogImage="/og/checklist.png"
 >
+  <Fragment slot="head">
+    <link
+      rel="alternate"
+      type="application/json"
+      title="Checklist data as JSON"
+      href="/export/v1/checklist.json"
+    />
+    <link
+      rel="alternate"
+      type="text/csv"
+      title="Checklist data as CSV"
+      href="/export/v1/checklist.csv"
+    />
+  </Fragment>
   <div class="field-page checklist-page mx-auto max-w-4xl px-4 py-10">
     <Breadcrumbs
       crumbs={[{ label: "Home", href: "/" }, { label: "Checklist" }]}
@@ -41,7 +55,23 @@ for (const k of Object.keys(grouped)) {
           Markdown version
         </a>{" "}
         — GitHub-style <code>- [ ]</code> task list, ready to paste into an
-        issue or a note.
+        issue or a note. For a spreadsheet or a script, use the{" "}
+        <a
+          class="font-medium text-accent-700 underline hover:text-accent-800"
+          href="/export/v1/checklist.csv"
+          data-no-speculate
+        >
+          CSV
+        </a>{" "}
+        or{" "}
+        <a
+          class="font-medium text-accent-700 underline hover:text-accent-800"
+          href="/export/v1/checklist.json"
+          data-no-speculate
+        >
+          JSON
+        </a>
+        .
       </p>
     </header>
 

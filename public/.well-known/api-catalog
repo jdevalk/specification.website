@@ -129,6 +129,16 @@
           "href": "https://specification.website/checklist.md",
           "type": "text/markdown",
           "title": "The checklist as a copy-and-paste Markdown task list"
+        },
+        {
+          "href": "https://specification.website/export/v1/checklist.json",
+          "type": "application/json",
+          "title": "Every checklist item with its status, sources and update date, as JSON"
+        },
+        {
+          "href": "https://specification.website/export/v1/checklist.csv",
+          "type": "text/csv",
+          "title": "Every checklist item with its status, sources and update date, as CSV"
         }
       ]
     },

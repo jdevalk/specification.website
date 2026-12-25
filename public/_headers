@@ -112,6 +112,21 @@
   Content-Type: text/markdown; charset=utf-8
   Cache-Control: public, max-age=3600, stale-if-error=86400
 
+# Checklist data as JSON and CSV. They are alternates of
+# /checklist/ only, so the Link header sits on that path and not under /*.
+/checklist/
+  Link: </export/v1/checklist.json>; rel="alternate"; type="application/json"; title="Checklist data as JSON", </export/v1/checklist.csv>; rel="alternate"; type="text/csv"; title="Checklist data as CSV"
+
+/export/*
+  Cache-Control: public, max-age=3600, stale-if-error=86400
+  Access-Control-Allow-Origin: *
+
+/export/v1/checklist.json
+  Content-Type: application/json
+
+/export/v1/checklist.csv
+  Content-Type: text/csv; charset=utf-8; header=present
+
 # OKF bundle — Markdown concept tree served as text/markdown
 /okf/*
   Content-Type: text/markdown; charset=utf-8
