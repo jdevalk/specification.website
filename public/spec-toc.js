@@ -10,6 +10,8 @@
     if (!headings.length) return;
     var frag = document.createDocumentFragment();
     headings.forEach(function (h) {
+      // Let Safari move VoiceOver to the fragment without adding a Tab stop.
+      h.tabIndex = -1;
       var a = document.createElement("a");
       a.href = "#" + h.id;
       a.textContent = h.textContent || "";

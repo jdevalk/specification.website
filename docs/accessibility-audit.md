@@ -24,9 +24,15 @@ The following groups cover the 55 current A and AA criteria. Interaction checks 
 - **3.3.1–3.3.4, 3.3.7, 3.3.8.** Check labels and instructions for filters, search and copy fallback. Ticks can be reversed and clearing the list requires confirmation. There is no account, checkout or multi-step submission flow.
 - **4.1.2, 4.1.3.** Check the stable “Dark theme” name and changing switch state. Inspect the search dialog after Pagefind loads for duplicate IDs. Check live results, progress after ticking a box, persistence on reload and feedback when storage or clipboard access fails.
 
+## Safari and VoiceOver follow-up, 25 December 2026
+
+On a Mac running macOS 15.7.7 and Safari 18.6, we checked VoiceOver’s caption panel while navigating the production site and a local production build with the keyboard. VoiceOver announced zero, one and eleven search results across the dialog and Search page. It also read the selected result, focus returning after Escape, the theme switch state, the current category on its index, checkbox changes, progress totals and the open-items filter.
+
+Following an article contents link or checklist category scrolled the page but left VoiceOver describing the link. Making the destination heading focusable with `tabindex="-1"` fixed both cases. VoiceOver announced the destination heading and level, including on a zoomed article. Tab from the Foundations heading reached the first checkbox.
+
 ## Further verification
 
-Test the reading and announcement order with VoiceOver/Safari and NVDA/Firefox, particularly dynamic search results and checklist feedback. Check browser zoom and text enlargement on physical devices. Automated scans and simulated keyboard input do not reproduce these experiences.
+NVDA with Firefox and screen readers on physical phones remain separate checks. A narrow Safari window exercises the responsive menu but does not reproduce touch exploration.
 
 ### Search and navigation regression checks
 

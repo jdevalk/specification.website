@@ -114,7 +114,7 @@
     sections.forEach(function (section) {
       section.hidden = !section.querySelector("li:not([hidden])");
       var jump = document.querySelector(
-        '.checklist-jumps a[href="#' + section.id + '"]',
+        '.checklist-jumps a[href="#' + section.querySelector("h2").id + '"]',
       );
       if (jump) jump.hidden = section.hidden;
     });
