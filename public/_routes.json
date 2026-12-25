@@ -20,6 +20,7 @@
     "/search-overlay.js",
     "/spec-toc.js",
     "/admin-stats.js",
+    "/checklist.js",
     "/okf/*",
     "/okf.tar.gz"
   ]

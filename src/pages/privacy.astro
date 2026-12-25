@@ -2,7 +2,7 @@
 import BaseLayout from "~/layouts/BaseLayout.astro";
 import Breadcrumbs from "~/components/Breadcrumbs.astro";
 
-const updated = "2026-10-15";
+const updated = "2026-12-25";
 ---
 
 <BaseLayout
@@ -61,9 +61,10 @@ const updated = "2026-10-15";
 
       <h2 id="what-we-collect">What we collect</h2>
       <p>
-        The site sets <strong>no cookies</strong> and stores nothing in your
-        browser. For ordinary browser visits, the only data we collect is
-        aggregate page-view analytics via
+        The site sets <strong>no cookies</strong>. It stores two things in your
+        browser: your light or dark theme, if you switch it, and your{" "}
+        <a href="#checklist-ticks">checklist ticks</a>. For ordinary browser
+        visits, the only data we collect is aggregate page-view analytics via
         <a href="https://plausible.io" rel="external">
           Plausible
         </a>{" "}
@@ -142,6 +143,18 @@ const updated = "2026-10-15";
         </li>
         <li>No advertising network.</li>
       </ul>
+
+      <h2 id="checklist-ticks">Checklist ticks</h2>
+      <p>
+        When you tick an item on the <a href="/checklist/">checklist</a>, your
+        browser saves a list of the ticked items in its local storage, under the
+        name <code>checklist-done</code>, so they are still there when you come
+        back. The list is never sent to us or to anyone else. It stays until you
+        use “Clear all ticks” on that page or clear this site's data in your
+        browser. If you tick nothing, nothing is saved. Should the page hit a
+        JavaScript error, the <a href="#error-monitoring">error report</a> can
+        include your most recent clicks, and those may be ticks.
+      </p>
 
       <h2 id="logs-and-hosting">Logs and hosting</h2>
       <p>
