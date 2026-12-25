@@ -6,7 +6,7 @@ summary: "As browsers partition and block third-party cookies, embedded cross-si
 status: optional
 order: 45
 appliesTo: [all]
-relatedSlugs: [third-party-scripts, cookie-consent, security/cookie-attributes, security/permissions-policy]
+relatedSlugs: [third-party-scripts, cookie-consent, cookie-attributes, permissions-policy]
 updated: "2026-11-28T10:00:00.000Z"
 sources:
   - title: "The Storage Access API"
