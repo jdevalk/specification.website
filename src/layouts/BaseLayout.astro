@@ -185,7 +185,7 @@ const webmcpSrc = versioned("/webmcp.js", webmcpSri);
   <body class="bg-ink-50 text-ink-800">
     <a href="#main" class="skip-link">Skip to main content</a>
     {!bare && <SiteHeader />}
-    <main id="main">
+    <main id="main" tabindex="-1">
       <slot />
     </main>
     <SiblingBanner />
@@ -197,7 +197,7 @@ const webmcpSrc = versioned("/webmcp.js", webmcpSri);
         `:not(:defined)` rule in global.css keeps it hidden until then. */
     }
     <pagefind-config excerpt-length="30"></pagefind-config>
-    <pagefind-modal id="search-modal" reset-on-close>
+    <pagefind-modal reset-on-close>
       <pagefind-modal-header>
         <pagefind-input placeholder="Search the spec…"></pagefind-input>
       </pagefind-modal-header>

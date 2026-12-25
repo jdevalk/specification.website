@@ -61,8 +61,12 @@ a {
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-:where([id]) {
-  scroll-margin-top: 10rem;
+/* Reserve space on the scroller itself. Keyboard navigation can scroll
+   a search result into view before the link matches :focus-visible. */
+@media (height > 30rem) {
+  html {
+    scroll-padding-top: 10rem;
+  }
 }
 .site-header {
   background: var(--field-paper);
@@ -75,6 +79,7 @@ a {
   padding-inline: 1.5rem;
 }
 .site-header > div:first-child > a {
+  overflow-wrap: anywhere;
   font-weight: 800;
 }
 .site-header a > svg {
@@ -104,6 +109,7 @@ a {
   min-height: 36px;
 }
 .mobile-menu__panel {
+  overflow-wrap: anywhere;
   border-radius: 0;
 }
 .field-page {
@@ -153,7 +159,8 @@ a {
   padding: 1.5rem;
 }
 .prose-spec a,
-.prose-spec :where(p, li) > code {
+.prose-spec :is(code, table),
+.catalog-page {
   overflow-wrap: anywhere;
 }
 .article-page {
@@ -177,6 +184,17 @@ a {
 .article-page aside {
   top: 10rem;
 }
+@media (min-width: 64rem) and (min-height: 31rem) {
+  .article-page aside {
+    max-height: calc(100dvh - 11rem);
+    overflow: auto;
+  }
+}
+@media (max-height: 31rem) {
+  .article-page aside {
+    position: static;
+  }
+}
 .article-page aside #toc a {
   display: block;
   padding-block: 0.25rem;
@@ -187,9 +205,6 @@ a {
 .catalog-page ul.grid {
   grid-template-columns: minmax(0, 1fr);
   gap: 0 2.5rem;
-}
-.catalog-page section {
-  scroll-margin-top: 10rem;
 }
 .catalog-page section h2 {
   font-size: 2rem;
@@ -309,9 +324,6 @@ a {
 .checklist-tools__note a {
   text-decoration: underline;
 }
-.checklist-page section {
-  scroll-margin-top: 10rem;
-}
 .checklist-page section h2 {
   font-size: 2rem;
   line-height: 1.2;
@@ -376,9 +388,6 @@ a {
 .wcag-table:not(.wcag-summary) th:nth-child(2) {
   width: 3.5rem;
 }
-.wcag-table tr {
-  scroll-margin-top: 7rem;
-}
 .wcag-table tr:target {
   background: var(--color-ink-100);
 }
@@ -412,9 +421,6 @@ a {
 }
 .history-page li h3 {
   font-size: 1.375rem;
-}
-.history-page li {
-  scroll-margin-top: 10rem;
 }
 .sibling-banner {
   margin-top: 4rem;
@@ -502,6 +508,9 @@ html[lang] {
   .field-page {
     padding-inline: 1.5rem;
   }
+  .prose-spec :is(th, td) {
+    padding-inline: 0.25rem;
+  }
   .field-page h1 {
     font-size: 2.75rem;
   }
@@ -552,9 +561,6 @@ html[lang] {
 /* The checklist has its own in-page category navigation. */
 body:has(.checklist-page) .site-header > div:last-child {
   display: none;
-}
-.prose-spec :is(h2, h3) {
-  scroll-margin-top: 10rem;
 }
 .error-page > div > a {
   border-radius: 0;
