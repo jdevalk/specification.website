@@ -7,7 +7,7 @@ status: recommended
 order: 120
 appliesTo: [all]
 relatedSlugs: [feed-discovery, websub, canonical-url, machine-readable-formats, llms-txt]
-updated: "2026-12-24T00:00:00.000Z"
+updated: "2026-12-26T00:00:00.000Z"
 sources:
   - title: "RSS 2.0 Specification"
     url: "https://www.rssboard.org/rss-specification"
@@ -24,16 +24,16 @@ sources:
   - title: "RFC 5005 — Feed Paging and Archiving"
     url: "https://www.rfc-editor.org/rfc/rfc5005"
     publisher: "IETF"
-  - title: "W3C Feed Validation Service"
-    url: "https://validator.w3.org/feed/"
-    publisher: "W3C"
+  - title: "RSS Validator"
+    url: "https://www.rssboard.org/rss-validator/"
+    publisher: "RSS Advisory Board"
 ---
 
 ## What it is
 
 [`Feed discovery`](/spec/foundations/feed-discovery/) tells the world *where* your feed is. Feed hygiene is about whether the feed itself is well-formed once they fetch it. Aggregators, feed readers, and AI agents all behave better — and waste fewer of your bytes — when the channel identifies itself, every item has a stable identifier, and the publishing cadence is declared.
 
-The conventions are old and stable. The base specs are RSS 2.0 (RSS Advisory Board), RFC 4287 (Atom), and JSON Feed 1.1. The practical layer — what makes a feed actually portable — lives in the *RSS Best Practices Profile*, which both the [W3C Feed Validation Service](https://validator.w3.org/feed/) and the RSS Validator use to flag warnings.
+The conventions are old and stable. The base specs are RSS 2.0 (RSS Advisory Board), RFC 4287 (Atom), and JSON Feed 1.1. The practical layer — what makes a feed actually portable — lives in the *RSS Best Practices Profile*, which the [RSS Validator](https://www.rssboard.org/rss-validator/) uses to flag warnings.
 
 ## Why it matters
 
@@ -94,7 +94,7 @@ Atom and JSON Feed have direct equivalents for all of the above — JSON Feed's 
 
 ## Common mistakes
 
-- Missing `atom:link rel="self"`. Both validators warn on it, and most production feeds in the wild still don't ship it.
+- Missing `atom:link rel="self"`. Validators warn on it, and most production feeds in the wild still don't ship it.
 - Generating a fresh GUID per build instead of per item. Every reader re-floods subscribers on every deploy.
 - Mismatched dates — `pubDate` newer than `lastBuildDate`, or per-item timestamps in the future. Some aggregators silently drop the item.
 - Declaring a cadence (`<sy:updatePeriod>hourly</sy:updatePeriod>`) the site does not actually meet. Aggregators back off if the feed is stale relative to the declared cadence.
@@ -103,8 +103,8 @@ Atom and JSON Feed have direct equivalents for all of the above — JSON Feed's 
 
 ## Verification
 
-- Paste the feed URL into [validator.w3.org/feed](https://validator.w3.org/feed/) — expect a clean pass.
-- Paste it into [rssboard.org/rss-validator](https://www.rssboard.org/rss-validator/) — the second-opinion validator catches things the W3C one misses.
+- Paste the feed URL into [rssboard.org/rss-validator](https://www.rssboard.org/rss-validator/) — expect a clean pass. It checks RSS and Atom.
+- The W3C Feed Validation Service, the usual second opinion, is offline: W3C [suspended its validators](https://www.w3.org/blog/2026/security-incident-of-19-20-december-2026/) after a security incident on 19–20 December 2026 (checked 26 December).
 - `curl -s https://example.com/feed.xml | grep -i 'rel="self"'` should return your self-link.
 - Subscribe in two different readers (NetNewsWire and a web reader). Trigger a deploy that does not change content. Confirm no item duplicates appear in either reader.
 - Inspect a few items: each `<guid>` should be stable across builds for the same post.
