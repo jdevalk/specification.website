@@ -7,7 +7,7 @@ status: recommended
 order: 110
 appliesTo: [all]
 relatedSlugs: [feed-hygiene, websub, open-graph, canonical-url, machine-readable-formats, llms-txt, markdown-source-endpoints]
-updated: "2026-06-18T00:00:00.000Z"
+updated: "2026-12-26T00:00:00.000Z"
 sources:
   - title: "HTML Living Standard — Link types: alternate"
     url: "https://html.spec.whatwg.org/multipage/links.html#link-type-alternate"
@@ -43,7 +43,7 @@ For feeds specifically:
 </head>
 ```
 
-The browser, [feed readers](https://en.wikipedia.org/wiki/Comparison_of_feed_aggregators), and tools like the [W3C Feed Validation Service](https://validator.w3.org/feed/) pick these up automatically. The `title` attribute is what the user sees in the subscribe UI — make it specific.
+[Feed readers](https://en.wikipedia.org/wiki/Comparison_of_feed_aggregators) and other tools pick these up automatically. The `title` attribute is what the user sees in the subscribe UI — make it specific.
 
 ## Why it matters
 
@@ -82,7 +82,7 @@ Useful for non-HTML responses (e.g. an API root) where there is no `<head>`.
 ## Common mistakes
 
 - Using `type="text/xml"` or `application/xml` for an RSS feed. Some readers ignore it.
-- Linking to a feed that 404s, redirects, or fails validation. Run `https://validator.w3.org/feed/` on every feed URL before shipping.
+- Linking to a feed that 404s, redirects, or fails validation. Run the [RSS Validator](https://www.rssboard.org/rss-validator/) on every RSS or Atom feed URL before shipping.
 - Pointing all `<link rel="alternate">` entries at the same URL "to be safe". Each entry must describe a distinct representation.
 - Omitting `title` and letting the reader guess.
 - Putting `rel="alternate"` on an `<a>` link in the body. It only carries discovery semantics inside `<head>`.
@@ -91,5 +91,5 @@ Useful for non-HTML responses (e.g. an API root) where there is no `<head>`.
 
 - `curl -s https://example.com/ | grep -i 'rel="alternate"'` returns each declared alternate.
 - Paste the homepage URL into a feed reader's "Add subscription" dialog — it should resolve to the correct feed without you typing the feed URL.
-- The W3C [feed validator](https://validator.w3.org/feed/) returns no errors on the linked feed.
+- The [RSS Validator](https://www.rssboard.org/rss-validator/) returns no errors on the linked RSS or Atom feed.
 - View source on a per-language page and confirm `rel="alternate" hreflang="…"` siblings sit alongside any feed alternates without conflicting.

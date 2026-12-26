@@ -7,7 +7,7 @@ status: recommended
 order: 70
 appliesTo: [all]
 relatedSlugs: [agent-readiness-overview, markdown-source-endpoints, llms-txt, llms-full-txt, xml-sitemaps]
-updated: "2026-12-25T00:00:00.000Z"
+updated: "2026-12-26T00:00:00.000Z"
 sources:
   - title: "RSS 2.0 Specification"
     url: "https://www.rssboard.org/rss-specification"
@@ -110,7 +110,7 @@ This site ships it: the whole [checklist](/checklist/) is available as [JSON](/e
 
 ## Verification
 
-- Validate RSS at [validator.w3.org/feed](https://validator.w3.org/feed/).
+- Validate RSS and Atom with the [RSS Validator](https://www.rssboard.org/rss-validator/).
 - Validate JSON Feed against the [spec](https://www.jsonfeed.org/version/1.1/).
 - Fetch each data file with `curl -I` and check the `Content-Type`. Parse the CSV with a real parser and check that every row has as many fields as the header.
 - Subscribe to your own feed in a reader and confirm new posts appear.
