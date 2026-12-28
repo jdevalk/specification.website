@@ -7,7 +7,7 @@ status: recommended
 order: 45
 appliesTo: [all]
 relatedSlugs: [locale-content, lang-attribute, hreflang]
-updated: "2026-05-29T18:54:03.000Z"
+updated: "2026-12-28T00:00:00.000Z"
 sources:
   - title: "Unicode CLDR — Language Plural Rules"
     url: "https://cldr.unicode.org/index/cldr-spec/plural-rules"
@@ -56,7 +56,7 @@ const messages = {
 const text = messages[ar.select(n)].replace("{n}", n);
 ```
 
-Use `Intl.PluralRules` with `{ type: "ordinal" }` for "1st / 2nd / 3rd / 4th" — these follow a different CLDR rule set from cardinals. Pair the result with `Intl.NumberFormat` so digits are rendered for the locale too (Arabic-Indic digits in `ar-EG`, Latin digits in `ar-SA`).
+Use `Intl.PluralRules` with `{ type: "ordinal" }` for "1st / 2nd / 3rd / 4th" — these follow a different CLDR rule set from cardinals. Pair the result with `Intl.NumberFormat` so digits are rendered for the locale too (Arabic-Indic digits in `ar-EG` and `ar-SA`, Latin digits in `ar-AE` and `ar-MA`).
 
 Any serious translation file format already encodes this: ICU MessageFormat (`{count, plural, one {1 file} other {# files}}`), Fluent, and gettext's `Plural-Forms` header all map a number to a category at runtime. Use one of those formats so translators can author the forms their language needs without touching code.
 
