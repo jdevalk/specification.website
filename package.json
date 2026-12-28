@@ -44,7 +44,7 @@
     "@google-cloud/bigquery": "^9.7.2",
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.5.2",
-    "dompurify": "^3.5.1",
+    "dompurify": "^3.5.2",
     "tailwindcss": "^4.3.0"
   },
   "devDependencies": {
