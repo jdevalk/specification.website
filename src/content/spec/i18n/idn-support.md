@@ -7,7 +7,7 @@ status: optional
 order: 50
 appliesTo: [all]
 relatedSlugs: [hreflang, lang-attribute, locale-content, international-url-structure]
-updated: "2026-05-29T18:54:03.000Z"
+updated: "2026-12-28T00:00:00.000Z"
 sources:
   - title: "RFC 5891 — IDNA 2008: Protocol"
     url: "https://www.rfc-editor.org/rfc/rfc5891"
@@ -53,7 +53,7 @@ Most sites only consume IDNs; few operate them. Either way, get the basics right
 
 **If your site accepts hostnames as input (email, URLs, webhooks):**
 
-- Normalise with **IDNA 2008 + UTS #46** before storing. Use a library (`idna` in Python, `url.domainToASCII` in Node, `IDN` in the JDK) rather than hand-rolling the algorithm.
+- Normalise with **IDNA 2008 + UTS #46** before storing. Use a library (`idna` in Python, `url.domainToASCII` in Node, ICU's `IDNA` class in Java) rather than hand-rolling the algorithm. Check which version of the standard it follows: [`java.net.IDN`](https://docs.oracle.com/en/java/javase/25/docs/api/java.base/java/net/IDN.html) in the JDK still implements the older IDNA 2003, which turns `faß.de` into `fass.de`. That is a different domain from the `xn--fa-hia.de` a browser opens.
 - Store the A-label (`xn--…`) as the canonical key and display the U-label (Unicode) to users.
 - Apply your platform's spoofing protection: mixed-script detection, confusable-character checks, and the [Unicode confusables data](https://www.unicode.org/Public/security/latest/confusables.txt).
 
@@ -65,4 +65,4 @@ Most sites only consume IDNs; few operate them. Either way, get the basics right
 - Accepting an IDN at registration but not on login because two libraries normalise differently.
 - Assuming the address bar always shows Unicode. Browser policy may downgrade to Punycode, which is fine.
 - Issuing a certificate only for the U-label. Certificates must cover the A-label encoding.
-- Treating IDN as a green-light for arbitrary Unicode. IDNA 2008 disallows many code points (symbols, emoji, joiners) for safety.
+- Treating IDN as a green-light for arbitrary Unicode. IDNA 2008 disallows many code points, such as symbols and emoji, and permits the zero-width joiners only in [specific contexts](https://www.rfc-editor.org/rfc/rfc5892#appendix-A).
