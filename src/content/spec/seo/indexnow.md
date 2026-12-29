@@ -7,7 +7,7 @@ status: optional
 order: 120
 appliesTo: [all]
 relatedSlugs: [xml-sitemaps, sitemap-index, robots-txt]
-updated: "2026-06-08T00:00:00.000Z"
+updated: "2026-12-29T00:00:00.000Z"
 sources:
   - title: "IndexNow protocol"
     url: "https://www.indexnow.org/documentation"
@@ -33,7 +33,7 @@ Content-Type: application/json
 
 {
   "host": "example.com",
-  "key": "abc123...xyz",
+  "key": "abc123xyz",
   "keyLocation": "https://example.com/abc123xyz.txt",
   "urlList": [
     "https://example.com/articles/csp",
@@ -74,5 +74,5 @@ Trigger the submission from whatever fires on content change — the same event 
 ## Verification
 
 - `curl https://example.com/<key>.txt` should return the key as plain text.
-- The endpoint returns `200 OK` on accepted submissions, `202` if quarantined, and `400`/`403`/`422` on errors. Log the response.
+- The endpoint returns `200 OK` when the submission succeeded, and `202 Accepted` when it has the URLs but has not validated your key yet. If `202` keeps coming back, check that the key file is reachable. `400`, `403` and `422` are errors, and `429` means you are sending too much. Log the response.
 - Bing Webmaster Tools shows IndexNow activity under "URL Submission" — confirm the URLs appear there.
