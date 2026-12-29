@@ -7,10 +7,13 @@ status: recommended
 order: 65
 appliesTo: [all]
 relatedSlugs: [meta-robots, structured-data, soft-404, core-web-vitals, agent-readiness-overview, graceful-degradation]
-updated: "2026-06-08T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Understand the JavaScript SEO basics"
     url: "https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics"
+    publisher: "Google Search Central"
+  - title: "What Is Googlebot"
+    url: "https://developers.google.com/search/docs/crawling-indexing/googlebot"
     publisher: "Google Search Central"
   - title: "Rendering on the Web"
     url: "https://web.dev/articles/rendering-on-the-web"
@@ -39,6 +42,19 @@ The cost is concrete: pages that index late or not at all, link previews that fa
 - Put real `<a href>` links in the markup so crawlers can follow them; do not rely on click handlers for navigation.
 - Send the correct HTTP status with the rendered document — a missing route returns `404`, not a `200` shell (see [soft 404s](/spec/seo/soft-404/)).
 
+## Keep the HTML well under 2 MB
+
+Having the content in the HTML is not enough if the HTML is too long. Googlebot reads the first 2 MB of a page, counting the HTTP response headers, and ignores the rest. The page is not rejected and no error appears: Google processes the part it has as if it were the whole document.
+
+The limit applies to the **uncompressed** size, so compression does not make a large page fit. Each stylesheet and script has a 2 MB limit of its own and does not count towards the page's.
+
+Few pages come close. One thing that pushes them there is server-side rendering itself: many frameworks write the content into the HTML, then write the same data again as a block of JSON for hydration. Base64 images and large inline styles or scripts add to it.
+
+- Send only the data the page needs for hydration, and move large styles, scripts and images into files.
+- Put `<title>`, the canonical link, robots directives and structured data early in the document, ahead of anything that can grow.
+
+Google says the figure may change, so treat it as a reason to keep HTML small and not as a target.
+
 ## Common mistakes
 
 - **Assuming "Google renders JavaScript" settles it.** Rendering is deferred and budget-limited, and it does nothing for the non-Google consumers that drive previews and AI answers.
@@ -49,4 +65,5 @@ The cost is concrete: pages that index late or not at all, link previews that fa
 
 - `curl -s https://example.com/ | grep -i '<title'` — your title, main copy, and canonical link should be present without a browser.
 - Disable JavaScript in DevTools and reload: primary content and navigation should still be there.
+- `curl -s --compressed https://example.com/ | wc -c` prints the uncompressed size in bytes. Check your longest page, not only the home page, and stay well below 2,000,000.
 - Use Search Console's URL Inspection → "View crawled page" to see the HTML Google actually received, and confirm your content is in it.
