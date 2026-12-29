@@ -7,7 +7,7 @@ status: recommended
 order: 30
 appliesTo: [all]
 relatedSlugs: [https-tls, frame-ancestors, subresource-integrity, permissions-policy, mixed-content, cross-origin-isolation, reporting-endpoints, trusted-types, x-xss-protection]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Content Security Policy Level 3"
     url: "https://www.w3.org/TR/CSP3/"
@@ -45,6 +45,7 @@ Content-Security-Policy:
   script-src 'nonce-{random}' 'strict-dynamic' https: 'unsafe-inline';
   object-src 'none';
   base-uri 'none';
+  form-action 'self';
   frame-ancestors 'none';
   require-trusted-types-for 'script';
   report-to csp-endpoint
@@ -54,14 +55,19 @@ That `script-src` looks self-contradicting: it lists `'unsafe-inline'` and `http
 
 Key directives:
 
-- **`default-src 'self'`** — fallback for all fetch directives. Allow your own origin by default.
+- **`default-src 'self'`** — fallback for all fetch directives, and only for those. `form-action`, `base-uri` and `frame-ancestors` do not inherit from it: leave one out and it is unrestricted, even under `default-src 'none'`.
 - **`script-src`** — controls JavaScript. Use a per-response nonce; the `strict-dynamic` keyword lets a trusted script load further trusted scripts.
 - **`style-src`** — controls CSS. Same nonce model where possible.
 - **`img-src`, `font-src`, `connect-src`, `media-src`** — list the third parties you actually use.
 - **`frame-ancestors 'none'`** — replaces `X-Frame-Options`. See [Clickjacking protection](/spec/security/frame-ancestors/).
 - **`object-src 'none'`** — kills Flash and plugin embeds.
 - **`base-uri 'none'`** — blocks `<base>` tag injection attacks.
+- **`form-action 'self'`** — limits where forms on the page may submit. Injected HTML needs no script to do harm: a planted `<form>` that posts to another site can collect a password, and `script-src` has no say in it.
 - **`report-to`** — endpoint that receives violation reports as JSON.
+
+List every origin your forms legitimately post to, and test the ones that redirect. If a form submits to your own server and is then redirected to a payment provider or a sign-in page, Chrome and Safari check the redirect target against `form-action` as well. Firefox does not, so a missing origin breaks the flow in some browsers only.
+
+This site ships it: our policy includes `form-action 'self'`.
 
 Generate a fresh nonce per response and embed it in every inline `<script>` tag.
 
@@ -70,6 +76,7 @@ Generate a fresh nonce per response and embed it in every inline `<script>` tag.
 - **`unsafe-inline` or `unsafe-eval` standing alone.** As above, `'unsafe-inline'` only degrades safely with a nonce and `'strict-dynamic'` beside it; by itself it neutralises the protection, and `'unsafe-eval'` re-enables `eval()`. Use nonces or hashes.
 - **Wildcards like `script-src *` or `https:` alone.** Almost as bad as no policy at all.
 - **No `frame-ancestors`.** Leaves clickjacking open.
+- **No `form-action`, on the assumption that `default-src` covers it.** It does not. Forms may then submit anywhere.
 - **Forgetting the nonce on server-rendered inline scripts.** The browser will block them and the page breaks.
 - **Shipping a report-only policy forever.** Use `Content-Security-Policy-Report-Only` to test, then switch to enforcing.
 
