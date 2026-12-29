@@ -7,7 +7,7 @@ status: recommended
 order: 40
 appliesTo: [all]
 relatedSlugs: [hreflang, lang-attribute, rtl-support, plural-rules]
-updated: "2026-11-19T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "ECMA-402 — ECMAScript Internationalization API Specification"
     url: "https://tc39.es/ecma402/"
@@ -21,6 +21,9 @@ sources:
   - title: "MDN — Accept-Language header"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Accept-Language"
     publisher: "MDN"
+  - title: "Text size in translation"
+    url: "https://www.w3.org/International/articles/article-text-size.en"
+    publisher: "W3C Internationalization"
 ---
 
 ## What it is
@@ -67,8 +70,29 @@ new Intl.ListFormat(locale, { type: "conjunction" }).format(["a", "b", "c"]);
 - Plurals — `Intl.PluralRules` (English has 2 forms, Arabic has 6). Covered in detail in [plural-rules](/spec/i18n/plural-rules/).
 - Lists — `Intl.ListFormat`.
 
+### Leave room for longer text
+
+Translated text rarely has the length of the original, and the shortest texts change the most. W3C quotes these IBM averages for English into other European languages:
+
+| English source      | Average length in translation |
+| ------------------- | ----------------------------- |
+| Up to 10 characters | 200–300%                      |
+| 11–20 characters    | 180–200%                      |
+| Over 70 characters  | 130%                          |
+
+So paragraphs mostly look after themselves. Buttons, tabs, menus and table headings break. "Views" becomes "visualizzazioni" in Italian, three times as long.
+
+- **Let the text set the size.** Use padding and `min-width` or `min-height`, not a fixed `width` or `height`. Let button rows and tabs wrap onto a second line.
+- **Plan for long words.** German, Dutch and Finnish join words together: "Input processing features" can become "Eingabeverarbeitungsfunktionen", which has no space to break at. `hyphens: auto` with a correct [`lang`](/spec/foundations/html-lang/) helps in running text, and `overflow-wrap: break-word` stops the word from sticking out.
+- **Allow more height.** Thai, Arabic, Hindi and other scripts are taller and need more space between lines. A fixed-height box clips them.
+- **Do not abbreviate to make English fit.** Other languages may have no short form.
+- **Never hide the overflow of a label.** A price or a button cut off with "…" can lose the part that matters.
+
+You can test this before any translation exists. Replace the interface texts with a longer version of themselves, such as "Save" with "[Šåvé šåvé šåvé]", and look for overlap, clipping and boxes that push others away.
+
 ## Common mistakes
 
+- Setting button and tab widths to fit the English label.
 - Concatenating strings like `` `${day}/${month}/${year}` `` instead of using a formatter.
 - Hard-coding currency symbols rather than `currency` and `currencyDisplay`.
 - Using `toLocaleString()` with no locale argument, which depends on the runtime's default and is inconsistent server vs. client.
