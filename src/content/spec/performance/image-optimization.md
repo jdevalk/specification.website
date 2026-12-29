@@ -7,7 +7,7 @@ status: required
 order: 20
 appliesTo: [all]
 relatedSlugs: [lazy-loading, core-web-vitals, preload-prefetch-preconnect]
-updated: "2026-10-19T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "HTML Standard — 4.8.4 Images"
     url: "https://html.spec.whatwg.org/multipage/images.html"
@@ -61,6 +61,8 @@ Keep the `<picture>` chain anyway. "Widely available" describes browser versions
 **Serve responsive sizes.** Generate the same image at several widths and let `srcset` plus `sizes` pick the right one. A 4000px image in a 400px slot wastes ~99% of the bytes.
 
 **Always set `width` and `height`.** The browser computes the aspect ratio and reserves the slot, preventing CLS when the image loads.
+
+**Give the LCP image a higher priority.** Browsers do not know which image matters most until layout. Put [`fetchpriority="high"`](/spec/performance/preload-prefetch-preconnect/) on that one image.
 
 **Compress aggressively.** Quality 75–80 in WebP is visually indistinguishable from quality 95 for photos. Use tools such as `sharp`, `squoosh`, or `cwebp`.
 

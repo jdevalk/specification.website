@@ -2,13 +2,16 @@
 title: "Preload, prefetch, preconnect"
 slug: preload-prefetch-preconnect
 category: performance
-summary: "Resource hints let you tell the browser what is coming. Preload the LCP image and critical fonts, preconnect to third-party origins, prefetch the next navigation."
+summary: "Resource hints let you tell the browser what is coming. Preload late-discovered images and critical fonts, raise the priority of the LCP image, preconnect to third-party origins, prefetch the next navigation."
 status: recommended
 order: 40
 appliesTo: [all]
 relatedSlugs: [resource-hints, early-hints, core-web-vitals, font-loading]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
+  - title: "HTML Standard — 2.5.9 Fetch priority attributes"
+    url: "https://html.spec.whatwg.org/multipage/urls-and-fetching.html#fetch-priority-attributes"
+    publisher: "WHATWG"
   - title: "MDN — <link>: The External Resource Link element"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link"
     publisher: "MDN"
@@ -17,6 +20,9 @@ sources:
     publisher: "web.dev"
   - title: "web.dev — Establish network connections early to improve perceived page speed"
     url: "https://web.dev/articles/preconnect-and-dns-prefetch"
+    publisher: "web.dev"
+  - title: "Optimize resource loading with the Fetch Priority API"
+    url: "https://web.dev/articles/fetch-priority"
     publisher: "web.dev"
   - title: "MDN — rel=preload"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/preload"
@@ -48,7 +54,15 @@ But a hint does not add bandwidth or make the connection faster. `preload` in pa
 
 ## How to implement
 
-**Preload the LCP image.** If your LCP is a hero image, preload it. Combine with `fetchpriority="high"` so it jumps the queue. Do not preload images that already appear early in the HTML — the preload scanner finds them anyway.
+**Put `fetchpriority="high"` on the LCP image.** Finding an image early and fetching it early are different things. The preload scanner finds an `<img>` in the HTML straight away, but Chrome starts images at low or medium priority and only raises them after layout shows that they are visible. The attribute skips that wait:
+
+```html
+<img src="/hero.avif" width="1200" height="600" alt="…" fetchpriority="high">
+```
+
+Use it on one image, or two at most: priority is relative, so raising everything raises nothing. In a carousel, set `high` on the first slide and `low` on the ones that start hidden. The attribute is a hint, and has been Baseline newly available since October 2024.
+
+**Preload the LCP image only if the HTML does not contain it**, for example when it is a CSS background or a script inserts it. A preload fixes discovery, not priority, so it needs `fetchpriority="high"` as well.
 
 **Preload critical fonts — selectively.** Fonts requested from inside CSS are discovered late, so preloading shortens the path: `as="font" type="font/woff2" crossorigin`. The `crossorigin` attribute is mandatory even for same-origin fonts. The preload competes with critical CSS for bandwidth though, so reserve it for fonts that style above-the-fold text, and always pair with `font-display: swap` or `optional` — see [Web font loading](/spec/performance/font-loading/) for the full tradeoff.
 
@@ -69,10 +83,11 @@ But a hint does not add bandwidth or make the connection faster. `preload` in pa
 - Forgetting `crossorigin` on font preloads — the browser then fetches the font twice.
 - Preconnecting to origins you don't actually use.
 - Preloading a stylesheet then forgetting to add `<link rel="stylesheet">`. The preload sits unused; Chrome logs a warning.
+- Setting `fetchpriority="high"` on every image above the fold, or on one that is also `loading="lazy"`.
 - Using prefetch for the LCP image of the current page. That is preload's job.
 
 ## Verification
 
-- DevTools → Network → look at the priority and start time of LCP and font requests.
+- DevTools → Network → add the Priority column and look at the priority and start time of LCP and font requests. The LCP image should start at High, not change to it later.
 - Chrome logs `<link rel="preload"> was preloaded using link preload but not used within a few seconds` for misused hints.
 - Lighthouse "Preload key requests" and "Preconnect to required origins" surface missing hints.
