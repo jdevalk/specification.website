@@ -7,7 +7,7 @@ status: recommended
 order: 70
 appliesTo: [all]
 relatedSlugs: [preload-prefetch-preconnect, critical-css, core-web-vitals, text-wrap]
-updated: "2026-12-18T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "CSS Fonts Module Level 4"
     url: "https://www.w3.org/TR/css-fonts-4/"
@@ -20,6 +20,9 @@ sources:
     publisher: "web.dev"
   - title: "MDN — font-display"
     url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/font-display"
+    publisher: "MDN"
+  - title: "MDN — unicode-range"
+    url: "https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/At-rules/@font-face/unicode-range"
     publisher: "MDN"
 ---
 
@@ -49,7 +52,7 @@ Fonts can also be heavy. A single weight of a Latin font is ~30KB in WOFF2; a fu
 
 **Use WOFF2 only.** All modern browsers support it. WOFF2 is pre-compressed (do not gzip), 30% smaller than WOFF, and 50% smaller than TTF.
 
-**Subset to what you use.** Google Fonts' default Latin subset covers most English-language sites. If your content is English only, drop Cyrillic, Greek, and Vietnamese subsets — that can halve the file. Tools: `pyftsubset`, `glyphhanger`, `subfont`.
+**Subset to what you use.** Google Fonts' default Latin subset covers most English-language sites. If your content is English only, drop Cyrillic, Greek, and Vietnamese subsets — that can halve the file. Tools: `pyftsubset`, `glyphhanger`, `subfont`. Before you drop a subset, read [what happens to the characters you leave out](#characters-the-font-does-not-have).
 
 **Preload the critical face — when it pays off.** A `<link rel="preload">` issues a high-priority fetch before CSS is parsed, so it competes with the HTML and critical CSS for bandwidth. Worth it when the font styles above-the-fold text *and* you have inlined critical CSS to free up the budget. On slow connections — or when you ship a heavy variable font and only need one weight up top — the preload steals bandwidth from more important requests and can delay first paint. If you use `font-display: optional` with a well-matched fallback, the preload usually buys nothing.
 
@@ -65,6 +68,44 @@ Fonts can also be heavy. A single weight of a Latin font is ~30KB in WOFF2; a fu
 
 **Match metrics to reduce shift.** Use `size-adjust`, `ascent-override`, `descent-override`, and `line-gap-override` on the fallback `@font-face` so the swap doesn't reflow the layout. The three override descriptors have been Baseline newly available since 14 December 2026: Chrome 87 and Firefox 89 have had them since 2020–2021, but Safari only added them in 27.3, having supported `size-adjust` alone since Safari 17 (September 2023). In older Safari the overrides are ignored, so the fallback matches in width but can still shift vertically when the font swaps.
 
+### Characters the font does not have
+
+"Our site is in English" describes your own text. It does not describe names, addresses, comments, quotations or product names, which bring letters such as ł, ő and ễ, or another script altogether.
+
+Subsetting does not make those characters disappear. For each character that a font lacks, the browser goes to the next font in `font-family`. The word "Wałęsa" is then drawn in two fonts, with two letters that do not match. If no font on the device has the character, the reader sees an empty box.
+
+Split the font by script instead of throwing the rest away, and declare each part with `unicode-range`:
+
+```css
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+2000-206F, U+20AC, U+2122;
+}
+@font-face {
+  font-family: "Inter";
+  src: url("/fonts/inter-latin-ext.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0100-0130, U+0132-0151, U+0154-024F, U+1E00-1EFF;
+}
+
+body {
+  font-family: "Inter", system-ui, sans-serif;
+}
+```
+
+The browser downloads a file only when the page uses a character in its range. An English page pays for the first file only, and a page with a Polish name gets the second one as well. `unicode-range` is Baseline widely available: every major browser has supported it since July 2015.
+
+- **Keep the ranges and the files in step.** The range decides whether the file is fetched. The file decides whether the character is there.
+- **End every font stack with a generic family.** It covers the scripts that your font never had.
+- **Preload the main file only.** A preload ignores `unicode-range` and always downloads.
+- **Test with real names**, not with the alphabet.
+
+This site does not split its fonts. It ships one font in two weights, and its stack ends in the system font for anything else.
+
 ## Common mistakes
 
 - Loading from `fonts.googleapis.com` and a self-host preload. Double-fetch.
@@ -74,9 +115,11 @@ Fonts can also be heavy. A single weight of a Latin font is ~30KB in WOFF2; a fu
 - `font-display: block` (or the default `auto`). Causes invisible text for up to 3 seconds.
 - Shipping six static weights when a variable font covers all of them; or shipping a variable font when one or two static weights would do.
 - Loading the full multi-script font for a Latin-only site.
+- Subsetting to basic Latin on a site that shows people's names.
 
 ## Verification
 
 - DevTools → Network → filter by Font. Count requests; check sizes; confirm WOFF2.
+- Put "Wałęsa, Erdős, Nguyễn, Ελλάδα" in a heading. In DevTools → Elements → Computed, "Rendered Fonts" shows which fonts drew it.
 - DevTools → Rendering → Emulate "Slow 4G" and reload. Watch for FOIT or large layout shifts.
 - Lighthouse "Ensure text remains visible during webfont load" flags missing `font-display`.
