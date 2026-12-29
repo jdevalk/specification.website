@@ -7,7 +7,7 @@ status: recommended
 order: 110
 appliesTo: [all]
 relatedSlugs: [https-tls, hsts, dnssec, for-sale-dns, rpki, dane]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 8659 — DNS Certification Authority Authorization (CAA) Resource Record"
     url: "https://www.rfc-editor.org/rfc/rfc8659"
@@ -18,6 +18,9 @@ sources:
   - title: "RFC 8657 — CAA Record Extensions for Account URI and ACME Method Binding"
     url: "https://www.rfc-editor.org/rfc/rfc8657"
     publisher: "IETF"
+  - title: "Latest Baseline Requirements"
+    url: "https://cabforum.org/working-groups/server/baseline-requirements/requirements/"
+    publisher: "CA/Browser Forum"
 ---
 
 ## What it is
@@ -61,14 +64,31 @@ example.com.    300    IN    CAA    0 issue "letsencrypt.org"
 example.com.    300    IN    CAA    0 issue "sectigo.com"
 ```
 
-Some CAs support extra parameters that pin the policy to a specific account or validation method. Let's Encrypt documents the `accounturi` and `validationmethods` extensions, which let you lock issuance to a specific ACME account.
+### Bind issuance to your own account
 
-Pair CAA with [DNSSEC](/spec/security/dnssec/) where possible. CAA without DNSSEC still helps — CAs check it — but DNSSEC stops an attacker from spoofing the DNS response.
+`issue "letsencrypt.org"` names a certificate authority, not a customer. It keeps other CAs out, but anyone who can briefly pass a domain check, for example from a hacked web server or a hijacked network route, can still get a certificate from the CA you allowed. Two parameters from RFC 8657 close that gap:
+
+```
+example.com.    300    IN    CAA    0 issue "letsencrypt.org; accounturi=https://acme-v02.api.letsencrypt.org/acme/acct/1234567890; validationmethods=dns-01"
+```
+
+- **`accounturi`** — only this account at the CA may request a certificate. Your ACME client can show you the address of its account.
+- **`validationmethods`** — only these ways of proving control count, as a comma-separated list such as `dns-01,http-01`.
+
+Until now this depended on the CA. From 15 March 2027 the CA/Browser Forum rules oblige every publicly trusted CA to honour both parameters. Before that date, check that yours documents support; Let's Encrypt does.
+
+Two things to watch:
+
+- CAA records add up. A second, plain `issue "letsencrypt.org"` record allows every account again. If you issue wildcards, put the parameters on the `issuewild` record too.
+- A new account is a new address. When you change host, rebuild a server or move to another ACME client, update the record first, or renewal fails. If your host or CDN requests certificates for you, the account is theirs: ask for its address before you set this.
+
+Pair CAA with [DNSSEC](/spec/security/dnssec/) where possible. CAA without DNSSEC still helps — CAs check it — but DNSSEC stops an attacker from spoofing the DNS response. Since 15 March 2026 CAs have to validate DNSSEC when they look up your CAA records.
 
 ## Common mistakes
 
 - **No CAA record at all.** Every public CA may issue. Set at least one record.
 - **Forgetting `issuewild`.** Without it, issuance of wildcards inherits the `issue` tag, which may be more permissive than you intend.
+- **Believing that a CA in the record means only you can use it.** Without `accounturi`, any customer of that CA who passes the domain check can.
 - **Listing a CA you no longer use.** Audit the records when you change provider.
 - **Setting CAA on a subdomain you do not control issuance for.** Records at the apex are usually enough; only override per-subdomain when needed.
 
