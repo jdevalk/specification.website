@@ -7,7 +7,7 @@ status: recommended
 order: 50
 appliesTo: [all]
 relatedSlugs: [error-pages, maintenance-pages, third-party-scripts, ipv6]
-updated: "2026-10-15T12:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Google SRE Book — Monitoring Distributed Systems"
     url: "https://sre.google/sre-book/monitoring-distributed-systems/"
@@ -46,6 +46,8 @@ For synthetic monitoring, pick one external service and run checks every minute 
 - **Self-hosted**: Uptime Kuma, Healthchecks.io.
 
 Check more than the homepage. A login flow, a search endpoint, and a checkout step catch problems the home page does not. Validate the response body, not just the status code, so a `200 OK` returning the maintenance page still trips an alert.
+
+Check the TLS certificate's expiry date as well, and alert when less than a quarter of its lifetime is left. [Certificate lifetimes are getting shorter](/spec/security/https-tls/), so a renewal job that has stopped working takes the site down sooner than it used to.
 
 For RUM, send Core Web Vitals (LCP, INP, CLS) and JavaScript errors to a collector. The `web-vitals` library, Sentry, Datadog RUM, and Cloudflare Web Analytics all do this in a few kilobytes.
 
