@@ -7,60 +7,70 @@ status: recommended
 order: 10
 appliesTo: [all]
 relatedSlugs: [llms-txt, markdown-source-endpoints, robots-for-ai-crawlers, tdmrep, stable-urls, structured-data-for-agents, machine-readable-formats, agent-skills-discovery, mcp-and-tool-discovery, a2a-agent-cards, web-bot-auth, webmcp, nlweb, server-side-rendering, agentic-resource-discovery, auth-md, universal-commerce-protocol, agentic-commerce-protocol, search-for-agents]
-updated: "2026-12-11T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
-  - title: "Is It Agent Ready?"
+  - title: "Google's Guide to Optimizing for Generative AI Features on Google Search"
+    url: "https://developers.google.com/search/docs/fundamentals/ai-optimization-guide"
+    publisher: "Google Search Central"
+  - title: "Build agent-friendly websites"
+    url: "https://web.dev/articles/ai-agent-site-ux"
+    publisher: "web.dev"
+  - title: "Lighthouse agentic browsing scoring"
+    url: "https://developer.chrome.com/docs/lighthouse/agentic-browsing/scoring"
+    publisher: "Chrome for Developers"
+  - title: "Is Your Site Agent-Ready?"
     url: "https://isitagentready.com/"
-    publisher: "Is It Agent Ready?"
-  - title: "The /llms.txt proposal"
-    url: "https://llmstxt.org/"
-    publisher: "llmstxt.org"
-  - title: "Overview of Google crawlers and fetchers"
-    url: "https://developers.google.com/crawling/docs/crawlers-fetchers/overview-google-crawlers"
-    publisher: "Google Crawling Infrastructure"
+    publisher: "Cloudflare"
 ---
 
 ## What it is
 
-Agent readiness is a loose umbrella term for the choices that make a website legible to AI agents — chat assistants, autonomous browsers, retrieval pipelines, and any other non-human client that reads the web at scale. None of it is a single formal standard. It is a collection of existing web fundamentals plus a few emerging conventions.
+Agent readiness is a loose term for the choices that let software read and use your website on somebody's behalf. No single standard defines it. Most of it is ordinary good web practice, and the rest is a set of new conventions that few agents use yet.
 
-The clearest checklist is published at [isitagentready.com](https://isitagentready.com/), which scores sites against a small set of agent-friendly signals.
+**You do not need special files to appear in AI answers.** That is the usual assumption, and it leads people to start with `llms.txt`. Google says its Search, AI features included, [ignores `llms.txt`](https://developers.google.com/search/docs/fundamentals/ai-optimization-guide) and similar files. They do no harm there, and other tools may read them. What every agent needs is a page it can fetch and understand.
+
+Two kinds of agent matter here, and they need different things:
+
+- **Fetchers and crawlers** download a page and take the text out of it. Many never run your JavaScript.
+- **Browser agents** open the page in a real browser, then click and type for the user. They work from the HTML, from screenshots and from the accessibility tree, which is the same structure a screen reader uses.
 
 ## Why it matters
 
-Agents read the same HTML as browsers, but they read it differently. They:
-
-- Fetch a page, often without executing JavaScript.
-- Strip away navigation, ads, and chrome to extract the main content.
-- Follow links, structured data, and well-known endpoints to discover more.
-- Cache and quote your content in answers, with or without a link back.
-
-If your content is locked behind client-side rendering, your URLs change every release, or your robots.txt blocks the assistants your customers use, you are invisible in that surface. The pages that win in agent answers are the ones that are easy to fetch, easy to parse, and easy to trust.
+If your content only appears after a script has run, a fetcher sees an empty page. If a button is a styled `<div>`, a browser agent may not know it can be pressed. In both cases the user hears that your site could not help them.
 
 ## How to implement
 
-There is no single switch. The items in this category each cover one part:
+Start with the first list. It helps every agent, and it helps people too. Pick from the second list only when you have a reason.
 
-- **Stable URLs** so cached answers stay valid.
-- **Structured data** (JSON-LD) so agents can extract entities without guessing.
-- **Clean semantic HTML** so content extraction does not pull in navigation.
-- **A robots.txt that names AI crawlers explicitly** so your policy is unambiguous.
-- **/llms.txt** as a curated index of your most important content (emerging).
-- **Machine-readable endpoints** — sitemaps, RSS, JSON feeds — where they fit.
-- **[Keyword search over HTTP](/spec/agent-readiness/search-for-agents/)** so agents can find a passage without fetching every page.
-- **MCP server endpoints** for sites that expose tools or actions (emerging).
+### Works today
 
-Most of these also benefit traditional search engines and accessibility. Agent readiness rarely conflicts with the rest of the spec; it just raises the priority of things that have always been good practice.
+- [Server-side rendering](/spec/seo/server-side-rendering/), so the content is in the HTML you send.
+- [Stable URLs](/spec/agent-readiness/stable-urls/), so links and quoted answers keep working.
+- [Semantic HTML](/spec/accessibility/semantic-html/), [native buttons and links](/spec/accessibility/native-interactive-elements/) and [form labels](/spec/accessibility/form-labels/), so an agent can tell what each control does.
+- A layout that does not jump while the page loads. See [Core Web Vitals](/spec/performance/core-web-vitals/).
+- [Structured data](/spec/agent-readiness/structured-data-for-agents/) for facts such as prices, dates and authors. Google does not require it for AI answers.
+- [A robots.txt that says what AI crawlers may do](/spec/agent-readiness/robots-for-ai-crawlers/).
+
+### Emerging, for a specific need
+
+- **People use your content through developer tools or chat clients:** [`/llms.txt`](/spec/agent-readiness/llms-txt/) and [Markdown versions of pages](/spec/agent-readiness/markdown-source-endpoints/).
+- **Agents need to look something up in a large site:** [search over HTTP](/spec/agent-readiness/search-for-agents/).
+- **Agents need to do something, such as book or file a request:** an [MCP server](/spec/agent-readiness/mcp-and-tool-discovery/), or [WebMCP](/spec/agent-readiness/webmcp/) for tools inside the page.
+- **Agents need to find those services:** [Agentic Resource Discovery](/spec/agent-readiness/agentic-resource-discovery/).
+
+This site ships most of the second list, because it is a worked example and developers read it with these tools. That is not a reason for a restaurant to do the same.
 
 ## Common mistakes
 
-- Treating agent readiness as a separate project from SEO and accessibility. The work overlaps heavily.
-- Assuming AI crawlers will execute JavaScript. Most do not, or do it inconsistently.
-- Writing for the model rather than the reader. Agents quote what humans would quote.
-- Blocking every AI crawler by default, then wondering why your brand has no presence in assistants.
+- Starting with `llms.txt` or an MCP server while the main content still depends on JavaScript.
+- Treating agent readiness as separate from accessibility and SEO. Most of the work is the same.
+- Chasing a checker's score. Many checks cover new conventions your site may have no use for.
+- Rewriting pages for the model. Google says this is not needed.
+- Blocking every AI crawler by default, then wondering why assistants never mention you.
 
 ## Verification
 
-- Run your site through [isitagentready.com](https://isitagentready.com/).
-- Fetch a key page with `curl` and confirm the main content is in the initial HTML.
-- Check `/robots.txt` lists the crawlers you intend to allow or block.
+- Fetch a key page with `curl` and confirm the main content is in the response.
+- Complete your most important task with the keyboard and a screen reader. A browser agent depends on much of the same information.
+- Run Lighthouse's Agentic Browsing category. It reports how many checks pass and gives no score out of 100. Chrome marks it as experimental, and one check looks for `llms.txt`.
+- Scan the site with [isitagentready.com](https://isitagentready.com/), run by Cloudflare. It mostly tests for emerging standards, so read each failure as a question and not as a fault.
