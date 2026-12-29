@@ -7,7 +7,7 @@ status: optional
 order: 45
 appliesTo: [all]
 relatedSlugs: [robots-for-ai-crawlers, content-signals, agent-readiness-overview, link-headers, well-known-overview, universal-commerce-protocol, agent-name-service]
-updated: "2026-09-10T00:00:00.000Z"
+updated: "2026-12-29T00:00:00.000Z"
 sources:
   - title: "RFC 9421 — HTTP Message Signatures"
     url: "https://www.rfc-editor.org/rfc/rfc9421"
@@ -15,9 +15,9 @@ sources:
   - title: "draft-ietf-webbotauth-httpsig-protocol — HTTP Message Signatures for automated traffic"
     url: "https://datatracker.ietf.org/doc/draft-ietf-webbotauth-httpsig-protocol/"
     publisher: "IETF Web Bot Auth Working Group"
-  - title: "IETF Web Bot Auth (webbotauth) Working Group"
-    url: "https://datatracker.ietf.org/wg/webbotauth/about/"
-    publisher: "IETF"
+  - title: "Cloudflare — Web Bot Auth"
+    url: "https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/"
+    publisher: "Cloudflare"
   - title: "Cloudflare — Forget IPs: using cryptography to verify bot and agent traffic"
     url: "https://blog.cloudflare.com/web-bot-auth/"
     publisher: "Cloudflare"
@@ -51,15 +51,38 @@ Treat it as `optional` for now. The draft is pre-RFC, the verifier ecosystem is 
 **If you operate a bot:**
 
 - **Generate an asymmetric signing keypair.** The draft restricts you to algorithms in the RFC 9421 registry and rules out shared-secret HMAC outright — a symmetric key would have to be handed to every site that wants to verify, which defeats the point.
-- **Publish the public key** as a JWK Set. For default directory discovery, serve it at `https://bot.example/.well-known/http-message-signatures-directory` with media type `application/http-message-signatures-directory+json`. Send `Signature-Agent: sig1="https://bot.example"`: the value is an HTTPS **origin**, not the well-known file's URL. For a direct JWK Set URL instead, send `Signature-Agent: sig1="https://bot.example/keys.json";type=jwks_uri`.
-- **Use the same label** (`sig1` here) in `Signature`, `Signature-Input` and `Signature-Agent`. Cover the matching dictionary member with `"signature-agent";key="sig1"` in `Signature-Input`, alongside the required target component. See [draft sections 5.2.1 and 5.5](https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-00#section-5.2.1).
+- **Publish the public key** as a JWK Set. Serve it at `https://bot.example/.well-known/http-message-signatures-directory` with media type `application/http-message-signatures-directory+json`. The draft also allows a JWK Set at any other HTTPS URL, but only the well-known URI ties the key to your domain.
+- **Name that URL in `Signature-Agent`, in the form your verifier accepts.** The current draft and Cloudflare, one of the main verifiers, disagree; see [below](#the-signature-agent-header-has-two-forms).
 - **Sign every request** with `Signature` and `Signature-Input` per RFC 9421, covering `@authority` or `@target-uri` and carrying the `created`, `expires`, `keyid`, and `tag` parameters. `tag` must be `web-bot-auth`, which is what lets a verifier tell this profile apart from other uses of message signatures on the same connection.
 - **Rotate keys** without breaking verifiers: allow for cached directories and outstanding signatures when overlapping keys; remove compromised keys promptly.
+
+### The Signature-Agent header has two forms
+
+`Signature-Agent` tells the verifier where your keys are. Its format changed while the draft was being written, and a request in one form can fail at a verifier that expects the other.
+
+**The current draft** ([revision 01, 29 October 2026](https://datatracker.ietf.org/doc/html/draft-ietf-webbotauth-httpsig-protocol-01#section-5.2.1)) uses a dictionary. The value is the full URL of the key set, which the verifier fetches as it stands and without following redirects. The label (`sig1` here) must match the one in `Signature` and `Signature-Input`, and the signature must cover that member:
+
+```http
+Signature-Agent: sig1="https://bot.example/.well-known/http-message-signatures-directory"
+Signature-Input: sig1=("@authority" "signature-agent";key="sig1");created=…;expires=…;keyid="…";tag="web-bot-auth"
+```
+
+Revision 00 let you send only the origin, or add a `type` parameter such as `;type=jwks_uri`. Both are gone. A bare origin is now fetched as if it were the key set, and verifiers must ignore a member that carries parameters.
+
+**[Cloudflare](https://developers.cloudflare.com/bots/reference/bot-verification/web-bot-auth/)** still implements an earlier draft. As checked on 29 December 2026, it expects one quoted string holding the origin, and rejects both the dictionary form and the `key` parameter:
+
+```http
+Signature-Agent: "https://bot.example"
+Signature-Input: sig1=("@authority" "signature-agent");created=…;expires=…;keyid="…";tag="web-bot-auth"
+```
+
+The draft lets verifiers keep accepting the string form, but tells signers to send the dictionary. Until verifiers catch up, choose the form by destination and check each verifier's documentation.
 
 ## Common mistakes
 
 - Blocking unsigned traffic as a default. The standard is opt-in for bots; legitimate non-signing clients (including most browsers) will be locked out.
 - Skipping `created` and `expires`, or accepting stale timestamps. Both are mandatory signature parameters in the draft; without a freshness window a captured signature replays forever.
+- Copying a `Signature-Agent` example without checking which draft it follows. The request looks correct and fails verification.
 - Verifying only the homepage. Bots fetch internal pages too; the policy has to apply site-wide.
 - Assuming a signature authenticates `User-Agent`. It protects only the components it covers; the profile does not require that header to be signed.
 
