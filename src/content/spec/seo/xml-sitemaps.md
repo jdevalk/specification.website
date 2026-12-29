@@ -7,13 +7,16 @@ status: recommended
 order: 20
 appliesTo: [all]
 relatedSlugs: [sitemap-index, image-sitemaps, robots-txt, canonical-url, schemamap]
-updated: "2026-12-17T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "Sitemaps XML format"
     url: "https://www.sitemaps.org/protocol.html"
     publisher: "sitemaps.org"
   - title: "Build and submit a sitemap"
     url: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/build-sitemap"
+    publisher: "Google Search Central"
+  - title: "Create a News Sitemap"
+    url: "https://developers.google.com/search/docs/crawling-indexing/sitemaps/news-sitemap"
     publisher: "Google Search Central"
   - title: "HTML Standard — Interactions with XPath and XSLT"
     url: "https://html.spec.whatwg.org/multipage/infrastructure.html#interactions-with-xpath-and-xslt"
@@ -64,6 +67,38 @@ Follow the spec:
 Generate sitemaps dynamically from your content source, not by crawling your own site — that way you cannot accidentally include orphaned or redirected URLs.
 
 **This site ships it.** `specification.website` generates [`/sitemap-index.xml`](/sitemap-index.xml) at build time from the content collection, and sets each `<lastmod>` from the entry's `updated` front matter — the same field the [RSS feed](/rss.xml) uses — rather than the build timestamp, so the date only moves when the content actually changes.
+
+## News publishers: the news extension
+
+If you publish news, Google supports a sitemap extension that names the publication and gives each article's title and original publication date. Other sites do not need it.
+
+```xml
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">
+  <url>
+    <loc>https://example.com/news/bridge-reopens</loc>
+    <news:news>
+      <news:publication>
+        <news:name>The Example Times</news:name>
+        <news:language>en</news:language>
+      </news:publication>
+      <news:publication_date>2026-12-25T08:00:00+00:00</news:publication_date>
+      <news:title>Bridge reopens after two years</news:title>
+    </news:news>
+  </url>
+</urlset>
+```
+
+It works differently from an ordinary sitemap in one respect: it is a list of what is new, not of what exists.
+
+- **Include only articles created in the last two days.** Remove older ones, or remove their `<news:news>` element. They stay in your normal sitemap.
+- **An empty file is fine** if you have published nothing for two days. Search Console may warn about it; Google says it causes no problem.
+- **Stop at 1,000 `<news:news>` elements per file**, not the usual 50,000 URLs.
+- **Update one file as you publish.** Do not create a new sitemap for each article.
+- **`<news:name>` must match** the name of your publication on Google News exactly.
+- **`<news:publication_date>` is when the article first appeared**, not when it entered the sitemap or was last edited.
+
+A separate file is optional, but it lets Search Console report on news separately. This site does not ship one: we do not publish news.
 
 ## Do not attach an XSL stylesheet
 
