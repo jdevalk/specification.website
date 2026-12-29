@@ -6,8 +6,8 @@ summary: "Every page must have an explicit, correct indexing policy — either i
 status: required
 order: 75
 appliesTo: [all]
-relatedSlugs: [robots-txt, canonical-url, redirects, soft-404, xml-sitemaps, server-side-rendering]
-updated: "2026-05-29T09:55:11.000Z"
+relatedSlugs: [robots-txt, canonical-url, redirects, soft-404, xml-sitemaps, server-side-rendering, robots-for-ai-crawlers]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "HTML Living Standard — Other metadata names"
     url: "https://html.spec.whatwg.org/multipage/semantics.html#other-metadata-names"
@@ -76,12 +76,35 @@ Public pages are required to be indexable; non-public pages are required to be n
 | `noimageindex` | Don't index images on this page |
 | `unavailable_after:[date]` | Drop from the index after this RFC 822 / ISO 8601 date |
 
-**Target a specific crawler when you need to.** Replace `robots` with `googlebot`, `bingbot`, `applebot`, or another user-agent token. A `robots` directive applies to all; a named-bot directive overrides it for that bot.
+**Target a specific crawler when you need to.** Replace `robots` with `googlebot`, `bingbot`, `applebot`, or another user-agent token. A `robots` directive applies to all. A named-bot directive adds to it and does not replace it: Google combines the restrictions from both, so you cannot use `googlebot` to undo a `noindex` set under `robots`.
 
 ```html
-<meta name="robots" content="noindex">
-<meta name="googlebot-news" content="noindex, nofollow">
+<meta name="robots" content="max-image-preview:large">
+<meta name="googlebot-news" content="noindex">
 ```
+
+### Snippet rules also limit AI answers
+
+At Google, `nosnippet` and `max-snippet` decide more than the grey text under your link. They also cover AI Overviews and AI Mode:
+
+- **`nosnippet`** keeps the page from being used as direct input to those answers.
+- **`max-snippet:[n]`** limits how much of the page may be used that way.
+- **`data-nosnippet`** does the same for one part of a page. It is an attribute on a `span`, `div` or `section`:
+
+```html
+<p>Our prices start at €20 a month.</p>
+<div data-nosnippet>
+  <p>Subscribers pay €15.</p>
+</div>
+```
+
+**No tag refuses the AI answer but keeps the normal snippet.** The same rules govern both, so `nosnippet` also removes the description that persuades people to click. If you want to leave Google's AI features and keep your snippets, for a whole site or a section of it, use the [Search generative AI control](https://support.google.com/webmasters/answer/16908024) in Search Console.
+
+Two limits to know about. These rules do not touch structured data, apart from `description` values, so a price in your markup can still be shown. And put `data-nosnippet` in the HTML you send, because Google may read the page before your scripts have run.
+
+None of this governs training, which has [its own controls](https://developers.google.com/search/docs/fundamentals/gen-ai-controls). See [robots.txt for AI crawlers](/spec/agent-readiness/robots-for-ai-crawlers/).
+
+### Other rules to follow
 
 **Use `X-Robots-Tag` for non-HTML.** Cloudflare, Nginx, Apache, and CDN edge config can all set it per-path. Required for PDFs you don't want indexed.
 
@@ -99,6 +122,7 @@ X-Robots-Tag: noindex, nofollow
 - `Disallow: /` in robots.txt on a staging site instead of `noindex`. The page may still appear in results with the URL but no snippet. Use `noindex` and let the crawler fetch and see it.
 - Shipping a launch with `<meta name="robots" content="noindex, nofollow">` left over from staging. Diff every deploy.
 - Conflicting directives: `<meta name="robots" content="index">` paired with `X-Robots-Tag: noindex`. The most restrictive wins; the result is usually not what was intended.
+- Adding `nosnippet` site-wide to stay out of AI Overviews, then losing the snippet on every ordinary result too.
 - Using `nofollow` to "save crawl budget" by stopping internal link discovery. It does not save budget; it just throws away signals.
 - Relying on `noindex` to protect sensitive data. It is a request, not an access control. Use authentication.
 
