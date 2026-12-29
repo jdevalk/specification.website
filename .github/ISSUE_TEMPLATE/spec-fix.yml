@@ -3,6 +3,8 @@ description: Report a problem with an existing spec page.
 title: "[Fix] "
 labels: ["fix"]
 body:
+  # Spec pages link here with ?page=<url>, so renaming this id breaks the prefill
+  # (see reportUrl in src/layouts/SpecLayout.astro).
   - type: input
     id: page
     attributes:
