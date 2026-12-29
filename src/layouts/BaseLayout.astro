@@ -24,6 +24,8 @@ interface Props {
   jsonldUrl?: string;
   /** Root-relative path to the page's social image. Defaults to /og-default.png. */
   ogImage?: string;
+  /** Wording on that image, where it differs from `title`. Used for alt text. */
+  ogImageText?: string;
 }
 
 const {
@@ -37,6 +39,7 @@ const {
   markdownUrl,
   jsonldUrl,
   ogImage,
+  ogImageText,
 } = Astro.props;
 
 const websiteJsonLd = {
@@ -117,6 +120,7 @@ const webmcpSrc = versioned("/webmcp.js", webmcpSri);
       markdownUrl={markdownUrl}
       jsonldUrl={jsonldUrl}
       ogImage={ogImage}
+      ogImageText={ogImageText}
     />
     {
       /* GlitchTip error + performance telemetry (src/diagnostics/client.ts),

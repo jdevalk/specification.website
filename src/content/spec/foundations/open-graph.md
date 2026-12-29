@@ -7,7 +7,7 @@ status: recommended
 order: 100
 appliesTo: [all]
 relatedSlugs: [title, meta-description, canonical-url, favicons, localised-metadata]
-updated: "2026-06-09T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "The Open Graph protocol"
     url: "https://ogp.me/"
@@ -45,6 +45,7 @@ Open Graph (OG) is a set of `<meta>` tags, originally introduced by Facebook in 
 <meta property="og:image" content="https://example.com/og/html-lang.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="675" />
+<meta property="og:image:alt" content="Social card with the heading “The lang attribute”" />
 <meta property="og:url" content="https://example.com/foundations/html-lang" />
 <meta property="og:type" content="article" />
 ```
@@ -79,6 +80,7 @@ Other constraints, regardless of which size you pick:
 - **Format: PNG or JPEG is the safe universal choice.** WebP is now accepted by virtually every modern unfurler (Facebook, LinkedIn, Discord, iMessage, Slack, Mastodon, Bluesky, X, WhatsApp) and is a good pick when you need to stay under WhatsApp's 300 KB cap on a denser image. AVIF is *not* yet safe — only Facebook, Threads, Pinterest, and WhatsApp render AVIF previews today; the rest will silently drop them. If your CMS auto-converts uploads to AVIF, force the `og:image` URL to stay PNG/JPEG/WebP.
 - No critical content within 60 pixels of any edge — platforms crop differently.
 - Declare `og:image:width` and `og:image:height`. Some platforms refuse to use images they cannot pre-size.
+- Describe the image in `og:image:alt`. The protocol says a page with an `og:image` should have one. It is a description of what the picture shows, not a caption and not a second `og:description`.
 - Serve over HTTPS. HTTP images are rejected.
 - Use absolute URLs. Relative `og:image` paths are not portable.
 - **Host it on a stable, branded URL you control.** Serve `og:image` from your own domain (or a branded asset subdomain), not a third-party image host or a signed CDN URL that expires. Platforms cache the card and re-fetch the image later, so the URL has to stay put and stay public: the crawler fetches with no cookies, so a login wall, hotlink/referer protection, or bot blocking makes the image silently disappear from the preview.

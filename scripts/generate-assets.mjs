@@ -270,7 +270,8 @@ console.log(
 
 // Marketing / standalone pages — each gets a bespoke OG with the same brand
 // frame so the set reads as a family on social timelines. Wired up by passing
-// `ogImage` to BaseLayout on the matching page.
+// `ogImage` to BaseLayout on the matching page. The page repeats `title` as
+// `ogImageText` for the image's alt text, so change both together.
 const marketingPages = [
   {
     slug: "spec",
