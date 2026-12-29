@@ -83,7 +83,7 @@ The cost is small and the upside compounds: every consumer that does not have to
   <link rel="alternate" type="application/feed+json" title="Blog" href="/feed.json">
   ```
 
-  JSON Feed has its own media type, `application/feed+json`. Use it in the link and as the file's `Content-Type`. Feed readers must also accept `application/json`, but that type does not say the file is a feed. See [feed discovery](/spec/foundations/feed-discovery/).
+  JSON Feed has its own media type, `application/feed+json`. Use it in the link and as the file's `Content-Type`. Feed readers should also accept `application/json` as a fallback, but that type does not say the file is a feed. See [feed discovery](/spec/foundations/feed-discovery/).
 
 - **Markdown sources.** For documentation, serve `page.md` alongside `page.html` — see [Per-page Markdown source endpoints](/spec/agent-readiness/markdown-source-endpoints/) for the full pattern, including `Accept: text/markdown` content negotiation done correctly with `Vary: Accept`.
 - **Content negotiation.** Powerful, but easy to misuse. Always set `Vary: Accept` on every representation, otherwise caches will pin the wrong one for every subsequent visitor. When the formats are very different (HTML vs JSON), distinct URLs are usually simpler.
