@@ -7,7 +7,7 @@ status: required
 order: 60
 appliesTo: [all]
 relatedSlugs: [url-structure, canonical-url, soft-404, deprecation-and-sunset]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-12-29T00:00:00.000Z"
 sources:
   - title: "RFC 9110 — HTTP Semantics, redirection 3xx"
     url: "https://www.rfc-editor.org/rfc/rfc9110.html#name-redirection-3xx"
@@ -49,7 +49,8 @@ Getting this wrong is one of the most common SEO mistakes. A 302 on a URL that h
 Rules of thumb:
 
 - **URL has moved for good → 301 (or 308 if the method matters).**
-- **Site is in maintenance, A/B test, or geo-redirect → 302 (or 307).**
+- **A/B test or another short detour → 302 (or 307).** Do not [redirect by location automatically](/spec/i18n/avoid-auto-geo-redirects/).
+- **Site is down for maintenance → no redirect.** Answer every URL except `robots.txt` with [`503` and a `Retry-After` header](/spec/resilience/maintenance-pages/). A redirect to a maintenance page that returns `200` tells crawlers the site is working and that this is its content.
 - **HTTPS upgrade → 301** from `http://` to `https://`.
 - **Trailing-slash or case canonicalisation → 301.**
 - **Old domain → new domain → 301.** Keep the old domain registered indefinitely so the redirect keeps working.
