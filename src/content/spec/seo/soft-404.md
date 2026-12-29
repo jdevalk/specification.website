@@ -7,7 +7,7 @@ status: avoid
 order: 70
 appliesTo: [all]
 relatedSlugs: [redirects, url-structure, server-side-rendering]
-updated: "2026-11-30T07:30:00.000Z"
+updated: "2026-12-29T00:00:00.000Z"
 sources:
   - title: "How HTTP status codes affect Google's crawlers"
     url: "https://developers.google.com/crawling/docs/troubleshooting/http-status-codes"
@@ -40,7 +40,7 @@ Crawlers use the status code as the source of truth. When they see `200`, they a
 
 Once Google's quality systems notice the pattern, they reclassify the URL as a soft 404 and drop it from the index, often along with similar URLs across the site. Search Console's "Soft 404" report exists specifically to surface these. A site with many soft 404s gets crawled less, because the crawler stops trusting the status codes.
 
-It is also an accessibility and user-experience problem. Screen readers and browser back-button behaviour rely on status codes being accurate.
+Other software is misled in the same way. Link checkers, uptime monitors, caches and AI agents read the status code, so a soft 404 looks like a working page to all of them. Visitors do not see the code at all, including those who use a screen reader. For them, the page has to say in its title and main heading that the content is missing.
 
 ## How to detect
 
