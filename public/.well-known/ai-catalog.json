@@ -1,5 +1,5 @@
 {
-  "specVersion": "1.0",
+  "specVersion": "0.9",
   "host": {
     "displayName": "The Website Specification",
     "identifier": "specification.website",
@@ -8,10 +8,9 @@
   },
   "entries": [
     {
-      "identifier": "urn:ai:specification.website:mcp:specification-website",
+      "identifier": "urn:air:specification.website:specification-website:mcp",
       "displayName": "The Website Specification — MCP server",
       "description": "Read-only MCP server exposing every spec page as queryable tools — search, list_topics, get_topic, get_checklist, get_categories — plus an audit_url prompt.",
-      "mediaType": "application/mcp-server-card+json",
       "type": "application/mcp-server-card+json",
       "url": "https://specification.website/.well-known/mcp/server-card.json",
       "representativeQueries": [
@@ -25,14 +24,12 @@
         "audit",
         "discovery"
       ],
-      "version": "0.1.0",
-      "updatedAt": "2026-06-19T00:00:00Z"
+      "updatedAt": "2026-12-25T00:00:00Z"
     },
     {
-      "identifier": "urn:ai:specification.website:a2a:specification-website",
+      "identifier": "urn:air:specification.website:specification-website:a2a",
       "displayName": "The Website Specification — A2A agent",
       "description": "Read-only A2A agent that answers natural-language questions about The Website Specification and returns matching topics with status, canonical URL, and a body excerpt.",
-      "mediaType": "application/a2a-agent-card+json",
       "type": "application/a2a-agent-card+json",
       "url": "https://specification.website/.well-known/agent-card.json",
       "representativeQueries": [
@@ -46,15 +43,13 @@
         "audit",
         "discovery"
       ],
-      "version": "0.1.0",
-      "updatedAt": "2026-06-19T00:00:00Z"
+      "updatedAt": "2026-12-25T00:00:00Z"
     },
     {
-      "identifier": "urn:ai:specification.website:skill:specification-website",
+      "identifier": "urn:air:specification.website:specification-website:skill",
       "displayName": "The Website Specification — Agent Skill",
-      "description": "Agent Skill teaching a compatible agent when and how to query The Website Specification — the per-page Markdown over HTTP, llms.txt, and the MCP server. Served as SKILL.md (text/markdown, not a packaged zip) and discoverable via /.well-known/agent-skills/index.json.",
-      "mediaType": "text/markdown",
-      "type": "text/markdown",
+      "description": "Agent Skill teaching a compatible agent when and how to query The Website Specification — the per-page Markdown over HTTP, llms.txt, and the MCP server. Served as a single SKILL.md file, not a packaged zip, and discoverable via /.well-known/agent-skills/index.json.",
+      "type": "application/agent-skills+md",
       "url": "https://specification.website/.well-known/agent-skills/specification-website/SKILL.md",
       "representativeQueries": [
         "how do I audit a URL against the website specification",
@@ -67,14 +62,12 @@
         "audit",
         "discovery"
       ],
-      "version": "0.1.0",
-      "updatedAt": "2026-06-19T00:00:00Z"
+      "updatedAt": "2026-12-25T00:00:00Z"
     },
     {
-      "identifier": "urn:ai:specification.website:bundle:okf",
+      "identifier": "urn:air:specification.website:okf:bundle",
       "displayName": "The Website Specification — OKF bundle",
       "description": "The entire specification as an Open Knowledge Format bundle: one Markdown concept per check, a mirrored concept per cited standard, plus index and change-log files. Browsable at /okf/ or downloadable as a single gzipped tar. The media type is interim and unregistered pending a blessed OKF media type.",
-      "mediaType": "application/okf-bundle+gzip",
       "type": "application/okf-bundle+gzip",
       "url": "https://specification.website/okf.tar.gz",
       "representativeQueries": [
@@ -88,8 +81,7 @@
         "web-standards",
         "discovery"
       ],
-      "version": "0.1.0",
-      "updatedAt": "2026-06-19T00:00:00Z"
+      "updatedAt": "2026-12-25T00:00:00Z"
     }
   ]
 }
