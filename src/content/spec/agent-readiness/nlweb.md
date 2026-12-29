@@ -75,7 +75,7 @@ The convention is still early and driven by a single project. Treat NLWeb as `op
 - **Stream only when asked.** The specification uses Server-Sent Events for clients that send `Accept: text/event-stream`.
 - **Tell agents where it is.** Name the endpoint in [/llms.txt](/spec/agent-readiness/llms-txt/) and in your documentation. Add the `rel="nlweb"` link if you like, as an extra.
 - **Mirror as an MCP tool.** If you already ship an [MCP server](/spec/agent-readiness/mcp-and-tool-discovery/), register a tool named `ask` that wraps the same endpoint. Agents that speak MCP but not NLWeb get the same capability.
-- **Cite, always.** Give every item a `url`, and use the optional `grounding` field for the sources behind it. Answers without citations train users (and agents) to mistrust the surface.
+- **Cite, always.** Give every item that points to a page a `url` (a summary item needs none), and use the optional `grounding` field for the sources behind it. Answers without citations train users (and agents) to mistrust the surface.
 
 ## Common mistakes
 
