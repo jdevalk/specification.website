@@ -7,7 +7,7 @@ status: recommended
 order: 20
 appliesTo: [all]
 relatedSlugs: [sitemap-index, image-sitemaps, robots-txt, canonical-url, schemamap]
-updated: "2026-12-17T00:00:00.000Z"
+updated: "2026-12-29T00:00:00.000Z"
 sources:
   - title: "Sitemaps XML format"
     url: "https://www.sitemaps.org/protocol.html"
@@ -47,7 +47,7 @@ Crawlers find URLs by following links. A sitemap is a shortcut: it lists every c
 
 A sitemap does not make a page rank, and inclusion is not a promise it will be indexed. It is a discovery and scheduling hint, nothing more: a URL can sit in the sitemap for weeks and stay out of the index if the search engine judges it thin or duplicate. Indexing and ranking are decided after the crawl, on the page itself, not on its presence in a list.
 
-A sitemap is also the cleanest way to surface translation pairs, image and video metadata, and large archives. It is the main signal that powers crawl scheduling on Bing and the IndexNow protocol.
+A sitemap is also the cleanest way to surface translation pairs, image and video metadata, and large archives. [IndexNow](/spec/seo/indexnow/) is a separate mechanism: you push each changed URL to the search engine, and it does not read your sitemap.
 
 ## How to implement
 
