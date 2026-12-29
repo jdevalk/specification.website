@@ -7,7 +7,7 @@ status: required
 order: 60
 appliesTo: [all]
 relatedSlugs: [cache-control, vary, http3, conditional-requests, compression-dictionary-transport, tls-configuration]
-updated: "2026-10-15T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 7932 — Brotli Compressed Data Format"
     url: "https://www.rfc-editor.org/rfc/rfc7932"
@@ -45,7 +45,7 @@ The common algorithms:
 
 ## Why it matters
 
-Text resources — HTML, CSS, JavaScript, JSON, SVG, XML — compress to 20–30% of their original size. On a 200KB JavaScript bundle, that is 140KB saved per request, multiplied by every user. Compression is one of the cheapest performance wins available, and a Lighthouse audit failure if missing.
+Text resources — HTML, CSS, JavaScript, JSON, SVG, XML — compress to 20–30% of their original size. On a 200KB JavaScript bundle, that is 140KB saved per request, multiplied by every user. Compression is one of the cheapest performance wins available.
 
 ## How to implement
 
@@ -65,7 +65,7 @@ Text resources — HTML, CSS, JavaScript, JSON, SVG, XML — compress to 20–30
 
 ## Common mistakes
 
-- Compression off entirely. Lighthouse "Enable text compression" fails immediately.
+- Compression off entirely, or on for HTML only. Since version 13 (October 2025) Lighthouse tests just the HTML document, in its "Document request latency" insight, so uncompressed CSS and JavaScript no longer show up there.
 - gzip only — a 20% saving left on the table for every brotli-capable browser.
 - Compressing images or video. Pure waste.
 - Missing `Vary: Accept-Encoding` behind a CDN. Cache poisoning waiting to happen.

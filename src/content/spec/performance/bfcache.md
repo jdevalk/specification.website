@@ -7,7 +7,7 @@ status: recommended
 order: 110
 appliesTo: [all]
 relatedSlugs: [core-web-vitals, cache-control, script-loading, speculation-rules]
-updated: "2026-05-29T16:40:22.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "WHATWG HTML — Navigation and session history"
     url: "https://html.spec.whatwg.org/multipage/nav-history-apis.html"
@@ -15,9 +15,9 @@ sources:
   - title: "web.dev — Back/forward cache"
     url: "https://web.dev/articles/bfcache"
     publisher: "Google"
-  - title: "MDN — bfcache"
-    url: "https://developer.mozilla.org/en-US/docs/Glossary/bfcache"
-    publisher: "MDN"
+  - title: "Deprecating the unload event"
+    url: "https://developer.chrome.com/docs/web-platform/deprecating-unload"
+    publisher: "Chrome for Developers"
   - title: "Chrome for Developers — Test back/forward cache in DevTools"
     url: "https://developer.chrome.com/docs/devtools/application/back-forward-cache"
     publisher: "Google"
@@ -39,9 +39,9 @@ This page is mostly about *not breaking* a feature you get for free.
 
 ## How to implement
 
-**Never listen for `unload`.** This is the single most common disqualifier. Use `pagehide` for cleanup and `visibilitychange` for "user left the tab" semantics. Both fire reliably and neither blocks BFCache.
+**Never listen for `unload`.** Since version 155 (6 October 2026) Chrome on desktop and Android no longer fires the event, unless the site opts back in with `Permissions-Policy: unload`. Code that saves data or sends analytics from an `unload` handler therefore no longer runs there. Safari often skips it too, and Firefox runs it but keeps the page out of BFCache in return. Use `pagehide` for cleanup, and save data when `visibilitychange` reports `hidden`, which is the last moment you can rely on. Neither blocks BFCache. Do not opt back in: on a phone the event never fired reliably anyway.
 
-**Do not set `Cache-Control: no-store` on HTML.** All major browsers refuse to cache `no-store` responses for BFCache. `no-cache` is fine — it forces revalidation on a real navigation, but the page is still eligible to be restored from memory on back/forward. See [Cache-Control](/spec/performance/cache-control/).
+**Do not set `Cache-Control: no-store` on HTML that is not sensitive.** Browsers have traditionally kept `no-store` pages out of BFCache. Chrome [relaxed this in April 2025](https://developer.chrome.com/docs/web-platform/bfcache-ccns): it stores them for up to 3 minutes and drops them when cookies change. Others may still refuse. `no-cache` is fine — it forces revalidation on a real navigation, but the page is still eligible to be restored from memory on back/forward. See [Cache-Control](/spec/performance/cache-control/).
 
 **Close stateful connections in `pagehide`.** Open IndexedDB transactions, WebSockets, and `BroadcastChannel`s can block eligibility or get torn down on eviction. Close them when the page hides; reopen them in `pageshow` if the page is restored.
 
@@ -59,8 +59,8 @@ window.addEventListener("pageshow", (event) => {
 
 ## Common mistakes
 
-- A single `addEventListener("unload", ...)` anywhere on the page — often from a legacy analytics shim or a third-party widget. One listener disqualifies the whole document.
-- `Cache-Control: no-store` applied site-wide to "be safe". It silently turns off the fastest navigation the browser has.
+- A single `addEventListener("unload", ...)` anywhere on the page — often from a legacy analytics shim or a third-party widget. In Firefox one listener disqualifies the whole document; in Chrome the listener is silently ignored.
+- `Cache-Control: no-store` applied site-wide to "be safe". It silently turns off or shortens the fastest navigation the browser has.
 - Running analytics only on `DOMContentLoaded`. BFCache restores skip it, so session metrics under-report back navigations. Send a pageview on `pageshow` when `persisted` is true.
 - Assuming the cache is permanent. Browsers evict aggressively under memory pressure and after a timeout (Chrome currently caps around 10 minutes). Design for "usually instant", not "always instant".
 - Third-party scripts that register their own `unload` handler. Audit them; some vendors offer a `pagehide`-based mode.

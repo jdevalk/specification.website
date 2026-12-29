@@ -7,7 +7,7 @@ status: recommended
 order: 40
 appliesTo: [all]
 relatedSlugs: [resource-hints, early-hints, core-web-vitals, font-loading]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "MDN — <link>: The External Resource Link element"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/link"
@@ -75,4 +75,4 @@ But a hint does not add bandwidth or make the connection faster. `preload` in pa
 
 - DevTools → Network → look at the priority and start time of LCP and font requests.
 - Chrome logs `<link rel="preload"> was preloaded using link preload but not used within a few seconds` for misused hints.
-- Lighthouse "Preload key requests" and "Preconnect to required origins" surface missing hints.
+- Lighthouse's "Network dependency tree" insight lists the origins you preconnect to and suggests others. Nothing in Lighthouse reports a missing preload: the "Preload key requests" audit was removed in version 13 (October 2025) because it risked recommending too many.

@@ -7,7 +7,7 @@ status: recommended
 order: 30
 appliesTo: [all]
 relatedSlugs: [image-optimization, core-web-vitals, preload-prefetch-preconnect]
-updated: "2026-05-29T09:51:43.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "MDN — <img> loading attribute"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img#loading"
@@ -41,7 +41,7 @@ The `loading` attribute lets the browser defer fetching a resource until it is c
 
 Valid values: `lazy` (defer), `eager` (load immediately — the default).
 
-`<img>` has supported `loading="lazy"` since Chrome 77 (2019) and is universally available across modern browsers. `<iframe>` followed shortly after. **`<video loading="lazy">` is the newest member** — added to the HTML Living Standard in 2026 and shipping in Chromium-based browsers; treat it as progressive enhancement, since older browsers simply ignore the attribute and fall back to the element's existing `preload` behaviour.
+`<img>` has supported `loading="lazy"` since Chrome 77 (2019) and is universally available across modern browsers. `<iframe>` followed shortly after. **`<video loading="lazy">` is the newest member** — added to the HTML Living Standard in 2026. Chrome and Edge support it fully since version 150 (June and July 2026); versions 148 and 149 ignored it on videos that use `<source>`. As of December 2026 it is not Baseline: Firefox has it behind a preference and Safari does not have it. Treat it as progressive enhancement, since a browser without it ignores the attribute and falls back to the element's existing `preload` behaviour.
 
 ## Why it matters
 
@@ -81,5 +81,5 @@ A typical article page has a dozen images below the fold that the user may never
 ## Verification
 
 - DevTools → Network → throttle to "Slow 4G", reload, watch which images fetch immediately and which wait for scroll.
-- Lighthouse audit: "Largest Contentful Paint image was lazily loaded" is a hard failure to fix.
+- Lighthouse's "LCP request discovery" insight fails when the LCP image is lazy-loaded. (Before Lighthouse 13 this was the "Largest Contentful Paint image was lazily loaded" audit.)
 - View source: every below-the-fold `<img>` and `<iframe>` should have `loading="lazy"`.
