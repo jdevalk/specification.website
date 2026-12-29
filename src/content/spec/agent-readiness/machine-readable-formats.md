@@ -7,7 +7,7 @@ status: recommended
 order: 70
 appliesTo: [all]
 relatedSlugs: [agent-readiness-overview, markdown-source-endpoints, llms-txt, llms-full-txt, xml-sitemaps]
-updated: "2026-12-25T00:00:00.000Z"
+updated: "2026-12-29T00:00:00.000Z"
 sources:
   - title: "RSS 2.0 Specification"
     url: "https://www.rssboard.org/rss-specification"
@@ -80,8 +80,10 @@ The cost is small and the upside compounds: every consumer that does not have to
 
   ```html
   <link rel="alternate" type="application/rss+xml" title="Blog" href="/feed.xml">
-  <link rel="alternate" type="application/json" title="Blog" href="/feed.json">
+  <link rel="alternate" type="application/feed+json" title="Blog" href="/feed.json">
   ```
+
+  JSON Feed has its own media type, `application/feed+json`. Use it in the link and as the file's `Content-Type`. Feed readers should also accept `application/json` as a fallback, but that type does not say the file is a feed. See [feed discovery](/spec/foundations/feed-discovery/).
 
 - **Markdown sources.** For documentation, serve `page.md` alongside `page.html` — see [Per-page Markdown source endpoints](/spec/agent-readiness/markdown-source-endpoints/) for the full pattern, including `Accept: text/markdown` content negotiation done correctly with `Vary: Accept`.
 - **Content negotiation.** Powerful, but easy to misuse. Always set `Vary: Accept` on every representation, otherwise caches will pin the wrong one for every subsequent visitor. When the formats are very different (HTML vs JSON), distinct URLs are usually simpler.
