@@ -6,8 +6,8 @@ summary: "Cache-Control tells browsers and CDNs how long to keep a response. Use
 status: required
 order: 50
 appliesTo: [all]
-relatedSlugs: [compression, core-web-vitals, vary, no-vary-search, conditional-requests, compression-dictionary-transport]
-updated: "2026-08-01T00:00:00.000Z"
+relatedSlugs: [compression, core-web-vitals, bfcache, vary, no-vary-search, conditional-requests, compression-dictionary-transport]
+updated: "2026-12-25T00:00:00.000Z"
 sources:
   - title: "RFC 9111 — HTTP Caching"
     url: "https://www.rfc-editor.org/rfc/rfc9111"
@@ -24,6 +24,9 @@ sources:
   - title: "MDN — Vary"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Vary"
     publisher: "MDN"
+  - title: "OWASP ASVS 5.0 — V14 Data Protection"
+    url: "https://github.com/OWASP/ASVS/blob/master/5.0/en/0x23-V14-Data-Protection.md"
+    publisher: "OWASP"
 ---
 
 ## What it is
@@ -68,15 +71,19 @@ Cache-Control: public, max-age=31536000, immutable
 Cache-Control: public, max-age=0, must-revalidate
 ```
 
-or, for highly dynamic pages:
+A page that changes every minute needs nothing stronger. `max-age=0` or `no-cache` already makes the browser check before it reuses a copy. Pair with a validator so revalidation is cheap — see [conditional requests](/spec/performance/conditional-requests/).
+
+**Per-user content — private.** Anything personalised needs `private` to prevent shared caches from leaking one user's data to another.
+
+**Sensitive pages — `no-store`.** Bank statements, medical results, account and payment details: on these, a copy left on disk is the problem, and `private` allows one. Send:
 
 ```http
 Cache-Control: no-store
 ```
 
-Pair with a validator so revalidation is cheap — see [conditional requests](/spec/performance/conditional-requests/).
+This is about the content, not about how often it changes. `no-store` has a cost, because browsers may also keep the page out of the [back/forward cache](/spec/performance/bfcache/) and reload it in full when the visitor presses back. For a sensitive page that is a fair price, and often what you want after sign-out. On an ordinary page it buys nothing. It covers HTTP caches only: a service worker that stores the response itself ignores the header, so exclude these pages there too.
 
-**Per-user content — private.** Anything personalised needs `private` to prevent shared caches from leaking one user's data to another.
+**Do not let the CDN overrule you.** A CDN rule that caches by file extension ("cache everything ending in `.css`") can store a private page. If `/account/anything.css` returns the account page, an attacker only has to get a signed-in visitor to open that link, then request the same address and read the stored copy. This is web cache deception. Let the CDN follow your `Cache-Control` header, and answer an address that does not exist with a [404](/spec/resilience/error-pages/), not with the nearest page that does.
 
 **Set [`Vary`](/spec/performance/vary/) correctly.** If the response varies by `Accept-Encoding` or `Accept-Language`, set `Vary` accordingly. Missing `Vary` causes a CDN to serve gzip to a client that asked for brotli.
 
@@ -95,12 +102,14 @@ Note that `stale-if-error` is overridden by `must-revalidate` (RFC 9111 forbids 
 - No `Cache-Control` at all. Browsers then use heuristic caching, which is unpredictable.
 - `max-age=31536000` on HTML. Users get stale pages and you can't fix bugs without changing the URL.
 - `no-cache` mistaken for "do not cache". It only means "revalidate first". Use `no-store` to actually prevent storage.
+- `no-store` on every page "to be safe". Keep it for sensitive content.
 - Missing `Vary: Accept-Encoding` when serving brotli/gzip via a CDN.
 - Fingerprinted URL without `immutable` — Firefox will still revalidate on reload.
 
 ## Verification
 
 - `curl -I https://example.com/app.4f3a2b.js` — confirm `Cache-Control` is set.
+- Request a signed-in page with a made-up suffix, such as `/account/test.css`. Expect a 404, and no cache-hit header on a second request.
 - `curl -I https://example.com/sitemap-index.xml` — confirm the responses you rely on carry `stale-if-error`.
 - DevTools → Network → Size column shows "(memory cache)" or "(disk cache)" for cached resources.
 - Webhint and Lighthouse flag inefficient cache policy.
