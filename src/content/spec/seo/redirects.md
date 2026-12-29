@@ -50,7 +50,7 @@ Rules of thumb:
 
 - **URL has moved for good → 301 (or 308 if the method matters).**
 - **A/B test or another short detour → 302 (or 307).** Do not [redirect by location automatically](/spec/i18n/avoid-auto-geo-redirects/).
-- **Site is down for maintenance → no redirect.** Answer every URL with [`503` and a `Retry-After` header](/spec/resilience/maintenance-pages/). A redirect to a maintenance page that returns `200` tells crawlers the site is working and that this is its content.
+- **Site is down for maintenance → no redirect.** Answer every URL except `robots.txt` with [`503` and a `Retry-After` header](/spec/resilience/maintenance-pages/). A redirect to a maintenance page that returns `200` tells crawlers the site is working and that this is its content.
 - **HTTPS upgrade → 301** from `http://` to `https://`.
 - **Trailing-slash or case canonicalisation → 301.**
 - **Old domain → new domain → 301.** Keep the old domain registered indefinitely so the redirect keeps working.
