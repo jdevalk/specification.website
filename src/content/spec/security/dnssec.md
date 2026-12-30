@@ -7,7 +7,7 @@ status: optional
 order: 120
 appliesTo: [all]
 relatedSlugs: [caa-records, https-tls, hsts, for-sale-dns, dane, rpki]
-updated: "2026-08-08T00:00:00.000Z"
+updated: "2026-12-30T00:00:00.000Z"
 sources:
   - title: "RFC 4033 — DNS Security Introduction and Requirements"
     url: "https://www.rfc-editor.org/rfc/rfc4033"
@@ -25,7 +25,7 @@ sources:
 
 ## What it is
 
-DNS Security Extensions add cryptographic signatures to DNS records. A signed zone publishes a public key (`DNSKEY`); each record set is signed (`RRSIG`); the parent zone publishes a hash of your key (`DS`) so a resolver can build a chain of trust from the DNS root down to your domain. Defined originally in RFC 4033 and 4035, with operational guidance in RFC 9364.
+DNS Security Extensions add cryptographic signatures to DNS records. A signed zone publishes a public key (`DNSKEY`); each record set is signed (`RRSIG`); the parent zone publishes a hash of your key (`DS`) so a resolver can build a chain of trust from the DNS root down to your domain. Defined in RFC 4033, 4034 and 4035; RFC 9364 (BCP 237) lists the documents that make up DNSSEC today and states that using it is best current practice.
 
 A validating resolver that asks for `www.example.com` checks every signature on the way and refuses to return a forged answer.
 
@@ -51,8 +51,10 @@ Example records (truncated):
 ```
 example.com.    3600    IN    DNSKEY    257 3 13 mdsswUyr3DPW132mOi8V9xESWE8j...
 example.com.    3600    IN    RRSIG     A 13 2 3600 20260701000000 20260601000000 12345 example.com. ...
-com.            86400   IN    DS        12345 13 2 1F987CC6583E92DF0890718C42...
+example.com.    86400   IN    DS        12345 13 2 1F987CC6583E92DF0890718C42...
 ```
+
+The first two records sit in your own zone. The `DS` carries your domain's name too, but it is published in the parent zone (`com` here), which is why it goes through the registrar.
 
 Algorithm 13 (ECDSA P-256 with SHA-256) is the recommended modern default; it is small, fast, and widely supported.
 
