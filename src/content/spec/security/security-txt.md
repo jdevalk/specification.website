@@ -7,7 +7,7 @@ status: recommended
 order: 40
 appliesTo: [all]
 relatedSlugs: [well-known-overview, https-tls, hsts]
-updated: "2026-06-08T12:00:00.000Z"
+updated: "2026-12-30T00:00:00.000Z"
 sources:
   - title: "RFC 9116 — A File Format to Aid in Security Vulnerability Disclosure"
     url: "https://www.rfc-editor.org/rfc/rfc9116"
@@ -33,7 +33,7 @@ A minimal file:
 
 ```
 Contact: mailto:security@example.com
-Expires: 2027-01-01T00:00:00Z
+Expires: 2027-06-30T00:00:00Z
 ```
 
 ## Why it matters
@@ -47,7 +47,7 @@ Bug-bounty platforms, automated scanners, and security teams check for it. Publi
 Create the file at `/.well-known/security.txt`. Serve it over HTTPS with `Content-Type: text/plain; charset=utf-8`. RFC 9116 fields:
 
 - **`Contact:`** — required. One or more `mailto:`, `https:`, or `tel:` URIs. Use a monitored mailbox or form.
-- **`Expires:`** — required. ISO 8601 timestamp. Set it to roughly a year out and update it before it lapses.
+- **`Expires:`** — required. ISO 8601 timestamp. RFC 9116 recommends a date less than a year ahead, so that stale details do not linger. Update it before it lapses.
 - **`Encryption:`** — optional. URL to a PGP key for encrypted reports.
 - **`Preferred-Languages:`** — optional. Comma-separated BCP 47 tags.
 - **`Canonical:`** — optional. The canonical HTTPS URL of the file itself; helps when the file is mirrored.
@@ -60,7 +60,7 @@ Full example:
 ```
 Contact: mailto:security@example.com
 Contact: https://example.com/security/report
-Expires: 2027-05-29T00:00:00Z
+Expires: 2027-06-30T00:00:00Z
 Encryption: https://example.com/.well-known/pgp-key.txt
 Preferred-Languages: en, nl
 Canonical: https://example.com/.well-known/security.txt
@@ -80,5 +80,5 @@ RFC 9116 allows the file to be cryptographically signed with an inline PGP signa
 
 - `curl -s https://example.com/.well-known/security.txt` should return the file.
 - The response must be `200` and `Content-Type: text/plain`.
-- Parse it with the validator at [securitytxt.org](https://securitytxt.org/).
+- Run the [Internet.nl website test](https://internet.nl/), which includes a `security.txt` check. The form at [securitytxt.org](https://securitytxt.org/) generates a file; it does not check the one you publish.
 - Check the `Expires:` date in your monitoring.
