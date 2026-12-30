@@ -2,12 +2,12 @@
 title: "The lang attribute on <html>"
 slug: html-lang
 category: foundations
-summary: "Set a valid BCP 47 language tag on the <html> element so screen readers, translators, search engines, and browsers know what language the page is in."
+summary: "Set a valid BCP 47 language tag on the <html> element so screen readers, translators, and browsers know what language the page is in."
 status: required
 order: 20
 appliesTo: [all]
 relatedSlugs: [doctype, meta-charset, title]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-12-25T00:00:00.000Z"
 wcag:
   covers: ["3.1.1"]
   partly: ["3.1.2"]
@@ -24,6 +24,9 @@ sources:
   - title: "WCAG 3.1.1 — Language of Page (Level A)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-page.html"
     publisher: "W3C"
+  - title: "HTTP headers, meta elements and language information"
+    url: "https://www.w3.org/International/questions/qa-http-and-lang"
+    publisher: "W3C Internationalization"
 ---
 
 ## What it is
@@ -42,12 +45,13 @@ The language of the page is metadata that many systems rely on:
 
 - **Screen readers** switch pronunciation engines based on `lang`. Without it, VoiceOver and NVDA read English text with a Dutch accent, or vice versa, making content unintelligible.
 - **Browsers** offer translation prompts ("Translate this page from French?") only when they know the source language.
-- **Search engines** use it as one signal for which audience to show the page to.
 - **Spell checkers** in `<textarea>` and `contenteditable` fields use the document language as their default.
 - **CSS** can match `:lang(en-GB)` to apply locale-specific typography (quotation marks, hyphenation).
 - **WCAG 3.1.1 Level A** requires the human language of every page to be programmatically determinable.
 
 A missing `lang` is one of the most common accessibility failures, and one of the easiest to fix.
+
+Do not count on it for search. Google [works out the language from the visible text](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites) and says that it does not use `lang`. To connect language versions of a page, use [hreflang](/spec/i18n/hreflang/).
 
 ## How to implement
 
@@ -79,6 +83,24 @@ For right-to-left scripts (Arabic, Hebrew), pair `lang` with `dir`:
 ```html
 <html lang="ar" dir="rtl">
 ```
+
+### `Content-Language` is not a substitute
+
+There is also an HTTP response header with a similar name. They answer different questions:
+
+|         | `lang` on `<html>`            | `Content-Language` header                        |
+| ------- | ----------------------------- | ------------------------------------------------ |
+| Says    | which language the text is in | which readers the page is meant for              |
+| Values  | one language                  | one or more, such as `en, cy`                    |
+| Used by | screen readers, browsers, CSS | tools that tell language versions of a page apart |
+
+[RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html#section-8.5) gives the example of a first lesson in Latin for English readers. Its header is `Content-Language: en`, however much Latin is on the page. The Latin passages each get their own `lang="la"`.
+
+- **Always set `lang`.** It wins over the header. Browsers fall back to the header only when there is no `lang`, only if it names a single language, and not in the same way everywhere.
+- **Send `Content-Language` when one URL can return different languages**, together with [`Vary: Accept-Language`](/spec/performance/vary/). Otherwise it is optional.
+- **Do not use `<meta http-equiv="content-language">`.** The HTML Standard marks it as non-conforming and points to `lang` instead.
+
+This site sets `lang` and does not send `Content-Language`: it has one language, and each URL has one version.
 
 ## Common mistakes
 
