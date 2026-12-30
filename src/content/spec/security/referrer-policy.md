@@ -7,7 +7,7 @@ status: recommended
 order: 70
 appliesTo: [all]
 relatedSlugs: [content-security-policy, permissions-policy, cookie-attributes]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-12-30T00:00:00.000Z"
 sources:
   - title: "Referrer Policy (W3C Candidate Recommendation)"
     url: "https://www.w3.org/TR/referrer-policy/"
@@ -32,7 +32,9 @@ The header is defined by the W3C Referrer Policy specification. Modern Chrome, E
 
 ## Why it matters
 
-URLs leak. A path like `/account/reset?token=abc123` or `/internal/customers/4711/edit` should never end up in the access logs of an unrelated third party. Without a referrer policy, every outbound link and every third-party subresource carries the full URL of the page the user was on.
+URLs leak. A path like `/account/reset?token=abc123` or `/internal/customers/4711/edit` should never end up in the access logs of an unrelated third party.
+
+Current browsers already prevent the worst of this when you set nothing, because their default trims the header to the origin on cross-origin requests. The full URL still leaks where a site has loosened that default, with `unsafe-url` or `no-referrer-when-downgrade`, and in older browsers whose default was looser. Setting the header yourself covers the older browsers and records the choice, so nobody loosens it by accident.
 
 A sensible policy keeps internal URLs internal, hands cross-site requests only the origin (`https://example.com`), and gives partners and analytics tools enough context to be useful without exposing path or query parameters.
 
