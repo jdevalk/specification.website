@@ -7,7 +7,7 @@ status: optional
 order: 15
 appliesTo: [all]
 relatedSlugs: [hreflang, international-url-structure, xml-sitemaps, sitemap-index]
-updated: "2026-05-29T18:54:03.000Z"
+updated: "2026-12-28T00:00:00.000Z"
 sources:
   - title: "Google Search Central — Tell Google about localized versions"
     url: "https://developers.google.com/search/docs/specialty/international/localized-versions"
@@ -15,6 +15,9 @@ sources:
   - title: "sitemaps.org — XML sitemap protocol"
     url: "https://www.sitemaps.org/protocol.html"
     publisher: "sitemaps.org"
+  - title: "Search Console Help — The International Targeting report is deprecated"
+    url: "https://support.google.com/webmasters/answer/12474899"
+    publisher: "Google"
   - title: "BCP 47 — Tags for Identifying Languages"
     url: "https://www.rfc-editor.org/info/bcp47"
     publisher: "IETF"
@@ -79,4 +82,4 @@ The signal is equivalent. Google, Bing and Yandex all read `<xhtml:link>` entrie
 
 - Fetch the sitemap and confirm the `xhtml` namespace is declared on `<urlset>`.
 - Pick one URL and confirm every alternate listed there reciprocally lists it back.
-- Use Search Console's International Targeting report (or equivalent) to confirm clusters are detected without "no return tags" errors.
+- Check return links across the whole sitemap with a script or a crawler: if A lists B, B must list A. Search Console no longer does this for you. Google [retired its International Targeting report](https://support.google.com/webmasters/answer/12474899), which used to flag missing return links, and still supports `hreflang` itself.
