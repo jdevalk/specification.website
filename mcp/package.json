@@ -20,7 +20,7 @@
     "esbuild": "0.28.2",
     "miniflare": "5.20261216.0",
     "typescript": "^7.1.2",
-    "wrangler": "^4.176.0",
+    "wrangler": "^4.177.0",
     "yaml": "^2.9.1"
   },
   "overrides": {
