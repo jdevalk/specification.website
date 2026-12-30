@@ -41,9 +41,9 @@ SRI applies to `<script>` and `<link rel="stylesheet">`, and also `<link rel="pr
 
 Every external script you load runs with full access to your origin. If the CDN is compromised, if an attacker buys an abandoned npm package, or if a CDN ops mistake swaps a file, that script can read cookies, exfiltrate form data, and rewrite the DOM. SRI shifts trust from "the CDN is currently honest" to "the file is byte-for-byte the one we audited".
 
-That makes it the standard defence when a file changes on someone else's server after you chose it, which is how Magecart groups have planted card skimmers in shared third-party scripts. It is not a defence against every supply-chain attack:
+That makes it the standard defence when a file changes on someone else's server after you chose it. That is one way Magecart groups have planted card skimmers in shared third-party scripts. It is not a defence against every supply-chain attack:
 
-- **A bad package in your own bundle.** The malicious `event-stream` release of 2018 arrived through npm and was built into applications. The hash of a bundle that already contains the attack matches perfectly. Lockfiles and dependency review cover that risk.
+- **A bad package in your own bundle.** The malicious `event-stream` release of 2018 arrived through npm and was built into applications. The hash of a bundle that already contains the attack matches perfectly. Lockfiles and dependency review are the tools for that risk, though a lockfile will happily pin a malicious version once you have adopted it.
 - **A script that varies by design.** Polyfill.io sent different code to different browsers, so there was no single hash to pin. When a script cannot be pinned, host a fixed copy yourself or drop it.
 
 CSP can restrict which hosts you trust; SRI restricts which specific files you trust on those hosts.
