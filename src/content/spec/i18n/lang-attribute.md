@@ -7,10 +7,13 @@ status: required
 order: 20
 appliesTo: [all]
 relatedSlugs: [hreflang, rtl-support, locale-content, language-switcher, localised-metadata, translate-attribute]
-updated: "2026-12-25T00:00:00.000Z"
+updated: "2026-12-28T00:00:00.000Z"
 wcag:
   covers: ["3.1.2"]
 sources:
+  - title: "HTML Standard — The lang and xml:lang attributes"
+    url: "https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes"
+    publisher: "WHATWG"
   - title: "WCAG 3.1.2 — Language of Parts (Level AA)"
     url: "https://www.w3.org/WAI/WCAG22/Understanding/language-of-parts.html"
     publisher: "W3C"
@@ -68,5 +71,5 @@ Rules of thumb:
 
 - Tagging every loanword. "Café" and "ad hoc" in English text are English now.
 - Using invalid codes like `lang="english"` or `lang="UK"`. Use `en` or `en-GB`.
-- Setting `lang=""` (empty) on an element to "unset" it — that is only valid on `<html>` when the language is genuinely unknown.
+- Setting `lang=""` (empty) on an element to "unset" it. An empty value does not restore the page language: it declares the language [explicitly unknown](https://html.spec.whatwg.org/multipage/dom.html#the-lang-and-xml:lang-attributes), so software may no longer pick the right voice or font. It is valid on any element, but keep it for text whose language you genuinely do not know. To return to the page language inside a foreign passage, repeat its tag, such as `lang="en-GB"`.
 - Forgetting the script subtag for CJK content, which causes wrong font rendering.
