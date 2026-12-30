@@ -7,7 +7,7 @@ status: optional
 order: 45
 appliesTo: [all]
 relatedSlugs: [resource-hints, preload-prefetch-preconnect, http3, server-timing]
-updated: "2026-06-29T00:00:00.000Z"
+updated: "2026-12-26T00:00:00.000Z"
 sources:
   - title: "RFC 8297 — An HTTP Status Code for Indicating Hints"
     url: "https://www.rfc-editor.org/rfc/rfc8297.html"
@@ -49,6 +49,7 @@ Most pages spend their first moments on _server think-time_ — the database que
 - Emit a `103` response carrying `Link: …; rel=preload` or `rel=preconnect` for the handful of resources the page genuinely needs first — the LCP image, the critical stylesheet, a font origin.
 - Repeat the same `Link` headers on the final response, so clients that ignore `103` still get the hint.
 - Only send `103` over **HTTP/2 or later**. Some HTTP/1.1 intermediaries mishandle informational responses, so most clients act on Early Hints only over [HTTP/2 or HTTP/3](/spec/performance/http3/).
+- Send `preconnect` as well as `preload` when critical resources come from another origin. It is the only one of the two that Safari acts on.
 - Hint sparingly. As with any preload, hinting twenty things just makes them fight for bandwidth.
 
 Many CDNs and edge platforms can synthesise the `103` automatically from the `Link` headers you already set on the final response, so this is often a configuration toggle rather than application code.
@@ -63,4 +64,4 @@ Many CDNs and edge platforms can synthesise the `103` automatically from the `Li
 
 - DevTools → Network: a hinted resource starts loading before the document response completes, and its initiator is the Early Hints response.
 - `curl -I --http2` against the URL shows the `103` block ahead of the `200`.
-- Browser support is uneven — Chromium acts on `103`; other engines currently ignore it harmlessly — so measure the gain, treat it as a progressive enhancement, and never depend on it.
+- Browser support differs by hint (checked December 2026). `preconnect` in a `103` works in Chrome and Edge 103, Firefox 120 and Safari 17. `preload` works in Chrome and Edge 103 and Firefox 123, but not in Safari. Check a preloaded stylesheet in Chrome or Firefox, not in Safari. An unsupported hint is ignored harmlessly, so treat Early Hints as a progressive enhancement and measure the gain.
