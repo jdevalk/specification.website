@@ -7,7 +7,7 @@ status: recommended
 order: 95
 appliesTo: [all]
 relatedSlugs: [core-web-vitals, preload-prefetch-preconnect, view-transitions, http3, resource-hints, no-vary-search]
-updated: "2026-06-10T00:00:00.000Z"
+updated: "2026-12-26T00:00:00.000Z"
 sources:
   - title: "MDN — Speculation Rules API"
     url: "https://developer.mozilla.org/en-US/docs/Web/API/Speculation_Rules_API"
@@ -21,6 +21,9 @@ sources:
   - title: "web.dev — Prefetching, prerendering, and service worker precaching"
     url: "https://web.dev/learn/performance/prefetching-prerendering-precaching"
     publisher: "web.dev"
+  - title: "WebKit — Disable Speculation Rules API while we fix some issues"
+    url: "https://github.com/WebKit/WebKit/commit/647ea2f9c"
+    publisher: "WebKit"
 ---
 
 > **This site ships it.** Every page emits a `<script type="speculationrules">` block from `BaseLayout.astro` — `prerender` on `moderate` for HTML same-origin links, `prefetch` on `conservative` as a fallback. The CSP allows the block via `'inline-speculation-rules'` (no `'unsafe-inline'`), and our bot logger drops requests with `Sec-Purpose: prefetch` so the stats stay honest.
@@ -87,11 +90,12 @@ if (document.prerendering) {
 - `eagerness: "eager"` on every link in the nav. Burns bandwidth and DB load.
 - Prerendering pages whose analytics fire on script load instead of `prerenderingchange` — every prerender now counts as a fake pageview.
 - Speculation rules that prefetch a page the server treats as cacheable but personalises silently (e.g. session-dependent content). The user lands on stale data.
-- Forgetting that prerender is currently Chromium-only. Other browsers ignore the rules entirely — there is no regression, but the upside is browser-specific. Don't take a hard dependency on it.
+- Assuming that a browser either prerenders or ignores the rules. Safari 27.3 acts on `prefetch` and skips `prerender`, so a `prefetch` rule written as a fallback for Chrome runs there as the main rule. Test it on its own.
 - Conflicting `Cache-Control: no-store` headers on the target page. Browsers refuse to prerender no-store responses by design.
 
 ## Verification
 
+- Support, as of December 2026: not Baseline. Chrome and Edge support both actions. Safari 27.3 (14 December 2026) [added `prefetch` only](https://developer.apple.com/documentation/safari-release-notes/safari-27_3-release-notes). Four days later WebKit [switched it off again](https://github.com/WebKit/WebKit/commit/647ea2f9c) in its development code, everywhere except Safari Technology Preview, after Shopify reported blank pages and stuck navigations, "especially on iOS". Apple's release notes do not yet name a Safari version that carries that change, so test same-site navigation on an iPhone running 27.3 before relying on `prefetch` rules. Firefox supports neither action in its release builds.
 - Chrome DevTools → Application → Speculative Loads. Lists every rule, what it matched, and whether the prerender succeeded.
 - `chrome://prerender-internals` for low-level state.
 - After implementation, the "Next-page navigation" line in Chrome User Experience Report drops sharply.
