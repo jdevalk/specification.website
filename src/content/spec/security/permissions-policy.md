@@ -65,10 +65,10 @@ Permissions-Policy: fullscreen=(self "https://player.vimeo.com"), autoplay=(self
 And the iframe has to be granted the feature with the `allow` attribute:
 
 ```html
-<iframe src="https://player.vimeo.com/video/123" allow="fullscreen; autoplay"></iframe>
+<iframe src="https://player.vimeo.com/video/123" allow="fullscreen; autoplay" allowfullscreen></iframe>
 ```
 
-Leave out either one and the embed is refused, at least in Chromium. In Firefox and Safari the `allow` attribute alone decides, so keep it as narrow as the header.
+Once your header names a feature, both halves are needed in Chromium: leave out either one and the embed is refused. With no header at all, `allow` alone would grant it, which is why the header matters as the ceiling. In Firefox the `allow` attribute alone decides, so keep it as narrow as the header. Safari reads only `camera`, `microphone`, `display-capture` and `screen-wake-lock` from `allow`, not `fullscreen` or `autoplay`, which is why the example also carries `allowfullscreen`.
 
 ## Common mistakes
 
