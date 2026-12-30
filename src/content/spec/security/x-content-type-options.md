@@ -7,7 +7,7 @@ status: required
 order: 50
 appliesTo: [all]
 relatedSlugs: [content-security-policy, frame-ancestors, referrer-policy, x-xss-protection]
-updated: "2026-05-29T09:13:20.000Z"
+updated: "2026-12-30T00:00:00.000Z"
 sources:
   - title: "MDN — X-Content-Type-Options"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/X-Content-Type-Options"
@@ -15,6 +15,9 @@ sources:
   - title: "Fetch Standard — MIME type checks"
     url: "https://fetch.spec.whatwg.org/#x-content-type-options-header"
     publisher: "WHATWG"
+  - title: "RFC 9239 — Updates to ECMAScript Media Types"
+    url: "https://www.rfc-editor.org/rfc/rfc9239"
+    publisher: "IETF"
   - title: "OWASP Secure Headers Project"
     url: "https://owasp.org/projects/secure-headers-project"
     publisher: "OWASP"
@@ -56,7 +59,7 @@ Express (Node.js) — Helmet sets it by default.
 
 In a CDN or edge worker, add the header to every response. There is no separate "report-only" mode — it is enforce-only.
 
-Pair `nosniff` with correct `Content-Type` headers on every response. The directive only helps if your server actually labels responses properly. JavaScript files must be served as `application/javascript` (or `text/javascript`), CSS as `text/css`, JSON as `application/json`, and so on.
+Pair `nosniff` with correct `Content-Type` headers on every response. The directive only helps if your server actually labels responses properly. Serve JavaScript as `text/javascript`, CSS as `text/css`, JSON as `application/json`, and so on. Many guides still give `application/javascript` as the correct type for scripts, but RFC 9239 (May 2022) made that an obsolete alias of `text/javascript`. Browsers accept both, so the old label does not break under `nosniff`.
 
 ## Common mistakes
 
