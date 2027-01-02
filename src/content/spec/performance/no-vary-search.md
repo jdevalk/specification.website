@@ -7,7 +7,7 @@ status: recommended
 order: 55
 appliesTo: [all]
 relatedSlugs: [cache-control, vary, canonical-url, speculation-rules, view-transitions, url-structure]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2027-01-02T00:00:00.000Z"
 sources:
   - title: "draft-ietf-httpbis-no-vary-search — The No-Vary-Search HTTP Caching Extension"
     url: "https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-no-vary-search"
@@ -33,14 +33,23 @@ No-Vary-Search: params=("utm_source" "utm_medium" "utm_campaign" "utm_term" "utm
 The directives are small and precise:
 
 - `params=("a" "b")` — these specific parameters do not change the response.
-- `params` (no value) — none of the query parameters change the response.
-- `except=("page")` — every parameter except these does not change the response (inverse form).
 - `key-order` — the order of parameters in the URL does not matter.
+
+There is also an inverse form, "ignore every parameter except these", but do not use it yet. The IETF draft changed its syntax in February 2026, and browsers have not followed:
+
+| Meaning                      | Browsers today (Chrome 159, Firefox) | Current draft      |
+| ---------------------------- | ------------------------------------ | ------------------ |
+| Ignore all but `page`        | `params, except=("page")`            | `except=("page")`  |
+| Ignore every query parameter | `params`                             | `except=()`        |
+
+Each side treats the other's `except` form as invalid and falls back to matching the exact URL. Nothing breaks, but the header does nothing. `params=("a" "b")` and `key-order` mean the same in both, so build on those.
+
+Support is not Baseline. Chrome and Edge 141 (September and October 2025) and Firefox 154 (August 2026) apply the header to their HTTP cache. Chromium has used it for speculative prefetches since version 121. Safari does not support it as of January 2027, and simply fetches each URL variant as before.
 
 ## Why it matters
 
 - **Prefetch hits land more often.** Pages prefetched via [Speculation Rules](/spec/performance/speculation-rules/) only count as a hit if the final URL matches. Without `No-Vary-Search`, a click that adds `?utm_source=newsletter` misses the prefetch and re-fetches the page.
-- **CDN cache hit rate improves.** The same logic applies to shared caches: declaring that tracking params do not vary the response lets one cached object serve every campaign.
+- **Shared caches can use it too.** A CDN that implements the header can serve every campaign from one cached object. Do not assume yours does: until its documentation says so, strip tracking parameters from the cache key in the CDN's own settings.
 - **Less duplicate work for archives and crawlers.** Search engines treat URL variants as distinct pages by default; the [canonical link](/spec/foundations/canonical-url/) collapses them for indexing, but `No-Vary-Search` collapses them at the HTTP layer too.
 - **Cheap to ship.** It is one response header. No code changes, no URL rewriting, no redirects to debug.
 
@@ -50,8 +59,7 @@ The directives are small and precise:
 - **Set the header at the edge.** Like [Cache-Control](/spec/performance/cache-control/), this belongs in CDN or reverse-proxy config so it applies to every response in the matched path.
 
 ```http
-No-Vary-Search: params=("utm_source" "utm_medium" "utm_campaign" "utm_content" "utm_term"
-                        "gclid" "fbclid" "msclkid"), key-order
+No-Vary-Search: params=("utm_source" "utm_medium" "utm_campaign" "gclid" "fbclid"), key-order
 ```
 
 - **Add `key-order` unless ordering matters.** It almost never does for query strings, and it catches the common case where the same parameters arrive in different orders.
@@ -62,7 +70,8 @@ No-Vary-Search: params=("utm_source" "utm_medium" "utm_campaign" "utm_content" "
 
 ## Common mistakes
 
-- Listing a parameter that does change the response. Adding `page` or `sort` to `params=` collapses different pages into one cached entry. Use `except=` to be safe when in doubt.
+- Listing a parameter that does change the response. Adding `page` or `sort` to `params=` collapses different pages into one cached entry. When in doubt, leave it out.
+- Copying an `except=` example. Which spelling works depends on whether the example follows the browsers or the draft. List the ignorable parameters with `params=(…)` instead.
 - Forgetting that the directive is per-response. The header has to ship on the response that should be reused; setting it only on the variant URL has no effect.
 - Treating `No-Vary-Search` as a substitute for `rel="canonical"`. The two solve different problems: this one tells caches not to vary; the canonical tells search engines which URL to index. Ship both.
 - Shipping the header without testing prefetch hits. Use Chrome DevTools' Application → Speculative loads panel; a hit will be labelled accordingly.
@@ -71,5 +80,5 @@ No-Vary-Search: params=("utm_source" "utm_medium" "utm_campaign" "utm_content" "
 
 - `curl -sI https://example.com/ | grep -i ^no-vary-search` returns the configured directives.
 - In Chrome DevTools, prefetch a URL via Speculation Rules, then navigate to the same URL with extra UTM parameters appended. The Application panel logs it as a prefetch hit.
-- Hit the page twice with different UTM strings while watching the CDN's cache-status header (`Cf-Cache-Status`, `X-Cache`, etc.) — both should be `HIT` after the first miss.
+- If your CDN documents support, request the page twice with different UTM strings and watch its cache-status header. The second should be a `HIT`.
 - A cache analytics dashboard shows fewer near-duplicate URL entries.
