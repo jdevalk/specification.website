@@ -7,7 +7,7 @@ status: optional
 order: 115
 appliesTo: [all]
 relatedSlugs: [core-web-vitals, lazy-loading, image-optimization, script-loading]
-updated: "2026-07-06T00:00:00.000Z"
+updated: "2027-01-02T00:00:00.000Z"
 sources:
   - title: "CSS Containment Module Level 2"
     url: "https://drafts.csswg.org/css-contain-2/"
@@ -31,10 +31,12 @@ Two platform primitives for "do work only when content is actually visible".
 
 **Intersection Observer** is a Web API that fires a callback when an element crosses a configurable threshold relative to the viewport (or another scroll root). It replaces hand-rolled `scroll` and `resize` listeners that ran on every frame.
 
+Intersection Observer has been Baseline widely available since September 2021. `content-visibility` is newer: Baseline newly available since 15 September 2025 (Chrome and Edge 108, Firefox 130, Safari 26). Older browsers ignore it and render everything as usual, so it is safe to add.
+
 ## Why it matters
 
 - **Long pages and card grids get cheaper.** A page with hundreds of sections, product cards, or comments pays the layout and paint cost for all of them on every change. `content-visibility: auto` reduces that to just what is on screen, often a multiple-times reduction in rendering time on initial load and interaction.
-- **Scroll handlers stop being the bottleneck.** `scroll` listeners fire dozens of times per second on the main thread. Intersection Observer hands the work to the browser's compositor and only wakes your code at the threshold you asked for.
+- **Scroll handlers stop being the bottleneck.** `scroll` listeners fire dozens of times per second on the main thread. With Intersection Observer the browser does the geometry itself, once per frame as part of rendering, and only wakes your code when a threshold you asked for is crossed. Your callback still runs on the main thread, so keep it short.
 - **Built-in primitives beat libraries.** Lazy-init for embeds, "load more" triggers, viewport-driven analytics, and reveal animations all collapse to the same small API.
 
 ## How to implement
