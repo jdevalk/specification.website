@@ -7,7 +7,7 @@ status: recommended
 order: 135
 appliesTo: [all]
 relatedSlugs: [core-web-vitals, scrollbar-gutter, meta-viewport, view-transitions, container-queries]
-updated: "2026-11-16T00:00:00.000Z"
+updated: "2027-01-02T00:00:00.000Z"
 sources:
   - title: "CSS Values and Units Module Level 4 — Viewport-relative lengths"
     url: "https://drafts.csswg.org/css-values-4/#viewport-relative-lengths"
@@ -28,7 +28,7 @@ The three height units differ in which mobile viewport they measure:
 
 - **`lvh`** — the **large** viewport: the screen with the browser's URL bar and toolbar *retracted*. `100lvh` is the same as the legacy `100vh`.
 - **`svh`** — the **small** viewport: the screen with that chrome *fully shown*. `100svh` is always the safe maximum that fits without scrolling.
-- **`dvh`** — the **dynamic** viewport: whatever is visible *right now*. It updates live as the toolbar slides in and out while the user scrolls.
+- **`dvh`** — the **dynamic** viewport: whatever is visible *right now*. It updates as the toolbar slides in and out, though not on every frame: browsers throttle it, and some wait until the gesture ends.
 
 ```css
 .hero { min-height: 100svh; }   /* never overflows */
@@ -52,7 +52,8 @@ This site ships it: the ⌘K search overlay and the mobile navigation menu are c
 
 ## Common mistakes
 
-- **Animating `dvh`-sized layout.** Because `dvh` changes as the toolbar slides, an element whose `height` is in `dvh` reflows continuously during the scroll, which can look jittery and shift content. For large always-on regions in the scroll flow, prefer `svh`; reserve `dvh` for elements where live tracking is the point. (Capping a modal or menu with `max-height: …dvh` is safe — it's only an upper bound, and an open `<dialog>` locks background scrolling, so the toolbar isn't moving while it shows. That's how this site uses it.)
+- **Expecting `dvh` to shrink for the on-screen keyboard.** It only follows the browser's own toolbars. By default the keyboard covers the page without changing any of these units, so a button pinned to the bottom of a `100dvh` form can still end up behind it. See [`interactive-widget`](/spec/foundations/meta-viewport/) for the setting that changes this.
+- **Animating `dvh`-sized layout.** Because `dvh` changes as the toolbar slides, an element whose `height` is in `dvh` reflows during the scroll, which can look jittery and shift content. For large always-on regions in the scroll flow, prefer `svh`; reserve `dvh` for elements where live tracking is the point. (Capping a modal or menu with `max-height: …dvh` is safe — it's only an upper bound, and an open `<dialog>` locks background scrolling, so the toolbar isn't moving while it shows. That's how this site uses it.)
 - **Using `100vh` for a hero and assuming it fits.** It does on desktop and lies on mobile. Switch to `svh`.
 - **Reaching for a JavaScript `--vh` hack.** That pattern predates these units and is now pure technical debt.
 
