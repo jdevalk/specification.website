@@ -15,9 +15,6 @@ sources:
   - title: "web.dev — Extract critical CSS"
     url: "https://web.dev/articles/extract-critical-css"
     publisher: "web.dev"
-  - title: "web.dev — Defer non-critical CSS"
-    url: "https://web.dev/articles/defer-non-critical-css"
-    publisher: "web.dev"
   - title: "MDN — Render-blocking resources"
     url: "https://developer.mozilla.org/en-US/docs/Glossary/Render_blocking"
     publisher: "MDN"
@@ -56,7 +53,7 @@ Inlining the critical CSS removes one round-trip from the critical path. The non
 
 **Load the rest without blocking.** Only stylesheets in `<head>` hold back the first paint. One placed at the end of `<body>`, as above, lets the browser paint the content before it first. It needs no JavaScript.
 
-You will often see this pattern instead:
+You will often see [this pattern](https://web.dev/articles/defer-non-critical-css) instead:
 
 ```html
 <link rel="preload" href="/site.css" as="style" onload="this.onload=null;this.rel='stylesheet'">
