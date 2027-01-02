@@ -7,7 +7,7 @@ status: optional
 order: 125
 appliesTo: [all]
 relatedSlugs: [view-transitions, core-web-vitals, visibility-aware-rendering, reduced-motion]
-updated: "2026-11-03T00:00:00.000Z"
+updated: "2027-01-02T00:00:00.000Z"
 sources:
   - title: "CSS Scroll-driven Animations Module Level 1"
     url: "https://drafts.csswg.org/scroll-animations-1/"
@@ -36,7 +36,7 @@ Anonymous shorthands cover the common cases without naming a timeline:
 - `animation-timeline: scroll()` — bind to the nearest scrollable ancestor.
 - `animation-timeline: view()` — bind to this element's own viewport intersection.
 
-The colour status is `optional` because nothing breaks if you ship none of this. Where motion is part of the design, however, it is the right answer: it replaces a category of janky JavaScript with a declarative primitive that the compositor can run.
+The status is `optional` because nothing breaks if you ship none of this. Where motion is part of the design, however, it is the right answer: it replaces a category of janky JavaScript with a declarative primitive that the compositor can run.
 
 Scroll-driven animations became Baseline newly available on 27 October 2026 (Chrome and Edge 115, Safari 26, Firefox 159). Older versions ignore `animation-timeline`, so the animation runs on its normal duration: with none set, a reveal jumps straight to its end state. Gate anything that would look wrong that way, such as the progress bar below, behind `@supports (animation-timeline: scroll())`.
 
@@ -93,5 +93,5 @@ For a top-of-page reading-progress bar, use `scroll()` instead:
 
 - Chrome DevTools → Animations panel records scroll-driven timelines and lets you scrub them.
 - Toggle `prefers-reduced-motion: reduce` in DevTools → Rendering. The motion must disappear, not merely shorten.
-- Run a Lighthouse or Web Vitals check. INP should be unaffected; if it regresses, you are animating the wrong property.
+- Check INP in field data, or interact with the page while the DevTools Performance panel shows live metrics. A standard Lighthouse page-load run cannot tell you: it does not interact with the page, so it reports no INP. If INP regresses, you are probably animating a layout property.
 - Confirm the page still works with JavaScript disabled — scroll-driven animations are pure CSS and should degrade gracefully where unsupported.
