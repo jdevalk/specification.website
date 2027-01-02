@@ -7,10 +7,10 @@ status: required
 order: 100
 appliesTo: [all]
 relatedSlugs: [https-tls, hsts, frame-ancestors, referrer-policy, clear-site-data, fetch-metadata, storage-access-api]
-updated: "2026-07-09T00:00:00.000Z"
+updated: "2027-01-02T00:00:00.000Z"
 sources:
-  - title: "draft-ietf-httpbis-rfc6265bis — Cookies: HTTP State Management Mechanism"
-    url: "https://datatracker.ietf.org/doc/html/draft-ietf-httpbis-rfc6265bis"
+  - title: "RFC 10025 — Cookies: HTTP State Management Mechanism"
+    url: "https://www.rfc-editor.org/rfc/rfc10025"
     publisher: "IETF"
   - title: "MDN — Set-Cookie"
     url: "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie"
@@ -31,7 +31,7 @@ Cookies carry session state, authentication, and preferences. The `Set-Cookie` r
 Set-Cookie: __Host-session=abc123; Path=/; Secure; HttpOnly; SameSite=Lax
 ```
 
-The attributes below are specified in RFC 6265bis (the in-progress update to RFC 6265).
+The attributes below are specified in [RFC 10025](https://www.rfc-editor.org/rfc/rfc10025), published in December 2026. It replaces RFC 6265 from 2011, which did not define `SameSite` or the cookie name prefixes.
 
 ## Why it matters
 
