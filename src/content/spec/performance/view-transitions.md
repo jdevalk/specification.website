@@ -6,8 +6,8 @@ summary: "Animate between states (same-document) or between pages (cross-documen
 status: optional
 order: 105
 appliesTo: [all]
-relatedSlugs: [speculation-rules, core-web-vitals, critical-css]
-updated: "2026-12-11T00:00:00.000Z"
+relatedSlugs: [speculation-rules, core-web-vitals, critical-css, reduced-motion]
+updated: "2027-01-02T00:00:00.000Z"
 sources:
   - title: "MDN — View Transition API"
     url: "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API"
@@ -49,7 +49,7 @@ if (document.startViewTransition) {
 }
 ```
 
-When the user navigates from page A to page B and both pages have this rule, the browser captures A, replaces it with B, and cross-fades. No JavaScript required.
+When the user navigates from page A to page B and both pages have this rule, the browser captures A, replaces it with B, and cross-fades. No JavaScript required. Both pages must be on the same origin, and a redirect through another origin on the way cancels the transition: `www.example.com` to `shop.example.com` just navigates.
 
 **This site ships it.** [`global.css`](https://github.com/jdevalk/specification.website/blob/main/src/styles/global.css) carries `@view-transition { navigation: auto }`, so cross-document navigations between any two pages on `specification.website` cross-fade on supporting browsers. The matching `prefers-reduced-motion: reduce` rule zeroes `animation-duration` on the view-transition pseudo-elements, so reduced-motion users get an instant swap. Pairs with our [Speculation Rules](/spec/performance/speculation-rules/) prerender — the next page is already in memory, then it animates in.
 
@@ -72,7 +72,7 @@ You shape the animation with the `::view-transition-*` pseudo-elements:
 - **Replaces a stack of dependencies.** Framer Motion, GSAP page transitions, hand-rolled FLIP — replaced by a CSS declaration and a pseudo-element.
 - **Bridges MPA and SPA UX.** Cross-document view transitions give a traditional multi-page site the feel of an SPA without an SPA's complexity, JavaScript weight, or accessibility regressions.
 - **Pairs with [Speculation Rules](/spec/performance/speculation-rules/).** A prerendered next page + a cross-document view transition is the closest the platform gets to "instant, animated" navigation.
-- **Respects user preferences.** Browsers honour `prefers-reduced-motion: reduce` and skip the animation. You should still check it explicitly when you customise.
+- **Does not respect reduced motion by itself.** It is easy to assume the browser skips the animation for people who set `prefers-reduced-motion: reduce`. It does not: the default cross-fade runs at full length. Switching it off is your job, and the rule [below](#how-to-implement) does it.
 
 ## How to implement
 
@@ -122,10 +122,10 @@ The same name on both old and new DOM signals "this is the same conceptual eleme
 
 ## Common mistakes
 
-- Same `view-transition-name` on multiple elements at once. The browser logs an error and skips the morph.
+- Same `view-transition-name` on multiple elements at once. The browser skips the _whole_ transition, not just that element's morph. The DOM update still happens, without animation.
 - Animating layout-dependent properties (width, height) when you could animate transforms. Transforms compositor-only, layout properties trigger reflow.
 - Long animations on data-heavy navigations. The user is waiting for the page, not for your animation. Cap at ~250ms.
-- Ignoring `prefers-reduced-motion`. People with vestibular disorders should not be motion-tested for a route change.
+- Ignoring `prefers-reduced-motion`, or assuming the browser handles it. People with vestibular disorders should not be motion-tested for a route change.
 - Same-document transitions that swallow exceptions in the callback. Wrap with try/catch and re-throw on transition rejection.
 
 ## Verification
@@ -133,4 +133,4 @@ The same name on both old and new DOM signals "this is the same conceptual eleme
 - DevTools → Animations panel. Records every view transition with timing.
 - Support: same-document transitions are Baseline newly available since 14 October 2025 (Firefox 144, after Chrome 111 and Safari 18). Cross-document transitions are Baseline newly available since 8 December 2026 (Firefox 162, after Chrome 126 and Safari 18.2). Browsers that ignore `@view-transition` still navigate normally. For same-document transitions, call the DOM update directly if `document.startViewTransition` is missing.
 - Toggle `prefers-reduced-motion: reduce` in DevTools → Rendering. The transition must disappear, not just shorten.
-- Run a Lighthouse audit on the destination page — adding view transitions must not regress LCP or INP. If it does, your animation is too long or too expensive.
+- Compare LCP and INP before and after in field data. A standard Lighthouse page-load run reports LCP but not INP, because nobody interacts with the page. If either regresses, your animation is too long or too expensive.
