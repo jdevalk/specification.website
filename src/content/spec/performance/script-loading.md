@@ -7,7 +7,7 @@ status: recommended
 order: 85
 appliesTo: [all]
 relatedSlugs: [critical-css, core-web-vitals, preload-prefetch-preconnect, resource-hints, lazy-loading]
-updated: "2026-11-16T00:00:00.000Z"
+updated: "2027-01-02T00:00:00.000Z"
 sources:
   - title: "HTML Living Standard — The script element"
     url: "https://html.spec.whatwg.org/multipage/scripting.html#the-script-element"
@@ -51,7 +51,7 @@ A `<script>` in `<head>` with no `async`, `defer`, or `type="module"` halts HTML
 
 The four modes:
 
-- **Blocking** — parser stops, browser fetches, browser executes, parser resumes. Catastrophic in `<head>`. Acceptable only for tiny inline scripts that must run before paint (e.g. a critical CSP nonce setter, a colour-scheme fix).
+- **Blocking** — parser stops, browser fetches, browser executes, parser resumes. Catastrophic in `<head>`. Acceptable only for tiny inline scripts that must run before paint (e.g. applying a saved colour scheme).
 - **`async`** — parser does not stop; script downloads in parallel; runs as soon as it arrives, *in arrival order*, possibly mid-parse. Right for self-contained third-party code that doesn't depend on your DOM (analytics, error reporters).
 - **`defer`** — parser does not stop; script downloads in parallel; runs in document order *after* the parser finishes, before `DOMContentLoaded`. Right for your application code that depends on the DOM and on other scripts in order.
 - **`type="module"`** — `defer` semantics by default; supports `import`; runs in strict mode; deduplicates by URL. Right for modern ES modules.
@@ -101,7 +101,7 @@ See [resource hints](/spec/performance/resource-hints/) for the decision table.
 
 **Drop the legacy `nomodule` shim.** Every shipping browser in 2026 supports `type="module"`. The `nomodule` fallback was useful in 2018; it now ships a second bundle for users who don't exist.
 
-**Inline tiny critical scripts in `<head>` if and only if** they must run before paint and are small enough that the cost of inlining is less than the cost of a separate request. Theme colour application, CSP setup, FOUC prevention — yes. A 50 KB framework runtime — no.
+**Inline tiny critical scripts in `<head>` if and only if** they must run before paint and are small enough that the cost of inlining is less than the cost of a separate request. Applying a saved theme, preventing a flash of unstyled content — yes. Give each one a nonce or hash if you have a strict [CSP](/spec/security/content-security-policy/). A 50 KB framework runtime — no.
 
 **Combine with `fetchpriority`** for the rare case you have a script that's deferred but critical:
 
@@ -113,6 +113,7 @@ See [resource hints](/spec/performance/resource-hints/) for the decision table.
 
 ## Common mistakes
 
+- Putting `defer` or `async` on an inline classic script. Both only work together with `src`; without it the browser ignores them and runs the script at once. An inline `type="module"` script _is_ deferred.
 - `<script src="…">` in `<head>` with no attribute. Blocks paint until the script downloads and executes.
 - Scripts at the end of `<body>` instead of `<head>` with `defer`. Modern advice is `<head>` + `defer`: the browser discovers the URL earlier and starts the fetch sooner. The body-end pattern is a hold-over from when `defer` was unreliable.
 - `async` on a script that depends on another `async` script. Order is racy; you may get a working build by luck on your machine and broken in production.
