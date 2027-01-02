@@ -7,7 +7,7 @@ status: avoid
 order: 92
 appliesTo: [all]
 relatedSlugs: [http3, image-optimization, critical-css, script-loading, compression-dictionary-transport]
-updated: "2026-06-20T00:00:00.000Z"
+updated: "2027-01-02T00:00:00.000Z"
 sources:
   - title: "RFC 9113 — HTTP/2"
     url: "https://www.rfc-editor.org/rfc/rfc9113"
@@ -28,13 +28,13 @@ Three habits were invented to dodge one HTTP/1.1 limitation: a browser opens onl
 - **Image sprites** — combining many small images into one big sheet and using CSS `background-position` to show slices, turning dozens of requests into one.
 - **Concatenation** — bundling many CSS or JS files into one file, again to cut the request count.
 
-[HTTP/2 and HTTP/3](/spec/performance/http3/) multiplex unlimited concurrent requests over one connection, so the request count is no longer the thing to optimise for. **Sharding and sprites are now net-negative — drop them. Bundling is different**: the old reason for it is gone, but a new one — compression — has taken its place.
+[HTTP/2 and HTTP/3](/spec/performance/http3/) multiplex many concurrent requests over one connection. The server sets the limit, and [RFC 9113](https://www.rfc-editor.org/rfc/rfc9113#section-6.5.2) recommends allowing at least 100, so the request count is rarely the thing to optimise for. **Sharding and sprites are now net-negative — drop them. Bundling is different**: the old reason for it is gone, but a new one — compression — has taken its place.
 
 ## Why it matters
 
 Sharding and sprites actively fight a multiplexed connection:
 
-- **Sharding** adds DNS lookups, TLS handshakes, and connections, and defeats HTTP/2's single-connection coalescing — the very thing that makes it fast. QUIC's connection migration and 0-RTT only help when traffic stays on one origin.
+- **Sharding** adds DNS lookups, TLS handshakes, and connections, and splits traffic that belongs on one connection. Each connection starts slowly and learns the available bandwidth on its own, and the browser can no longer rank all your files against each other, because priorities only work within a connection.
 - **Sprites** force every page to download every icon, including ones it never shows, and bust the whole sheet when one icon changes. Individual images, inline SVG, or an icon font are smaller and cache better.
 
 Bundling is the nuanced case. Stop concatenating to cut requests; that is free now. But compression ratio rises sharply with input size — Brotli and Zstd share a dictionary across the whole stream — so many tiny files each compress in their own weak context and lose to a few larger ones, which also cut per-file parse and decompression overhead. Set against that, one giant bundle busts its cache entry on every edit and ships code for routes the visitor never opens.
